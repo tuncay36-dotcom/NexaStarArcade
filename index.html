@@ -80,7 +80,7 @@
     <button class="btn-primary" id="playBtn" onclick="start3DRun()">🚀 START 3D RACE (-1 ⚡)</button>
     <button class="btn-glass" onclick="openPanel('mining')">⛏️ Mining & VIP Wheel (<span id="spinCountBtn">3</span>)</button>
     <button class="btn-glass" style="border-color:#f59e0b;color:#fde047;" onclick="openPanel('stars')">⭐ Telegram Stars Store</button>
-    <button class="btn-glass" onclick="shareInvite()">🎁 Invite Friends (+2 ⚡ & +1 🎰)</button>
+    <button class="btn-glass" onclick="shareInvite()">🎁 Invite Friends (<span id="refCountBtn">0</span> Refs)</button>
     <button id="adminMenuBtn" class="btn-glass hidden" style="border-color:#ef4444;color:#fca5a5;" onclick="openPanel('admin')">⚙️ Admin Control Panel</button>
   </div>
 
@@ -133,7 +133,7 @@
     name: userName, username: userHandle, balance: 0, vault: 250,
     energy: 5, maxEnergy: 5, spins: 3, bestDist: 0, multiplier: 1,
     minerLevel: 1, minedPending: 0, isVip: false,
-    lastMineTime: Date.now(), lastEnergyTime: Date.now(), referrals: 0
+    lastMineTime: Date.now(), lastEnergyTime: Date.now(), referrals: 0, referredBy: ""
   };
   let appConfig = { announce: "", minWithdraw: 100 };
 
@@ -145,9 +145,19 @@
     if (h > 0) { userState.minedPending = (userState.minedPending || 0) + (h * getHourlyMineRate()); userState.lastMineTime = now; }
   }
 
+  function getStartParam() {
+    const tg = getTg();
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) return String(tg.initDataUnsafe.start_param);
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get("tgWebAppStartParam") || urlParams.get("startapp") || "";
+  }
+
   async function initBackend() {
     syncTelegramUser();
     userState.name = userName; userState.username = userHandle;
+    const sp = getStartParam();
+    const refId = sp.startsWith("ref_") ? sp.replace("ref_", "").trim() : "";
+
     try {
       const res = await fetch(FIREBASE_DB_URL + "/nexa3d/users/" + userId + ".json");
       const data = await res.json();
@@ -159,15 +169,14 @@
           userState.lastEnergyTime = Date.now();
         }
         calculateOfflineMining();
-      } else {
-        const tg = getTg();
-        const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
-        if (sp.startsWith("ref_")) {
-          const refId = sp.replace("ref_", "");
-          if (refId && refId !== userId) rewardReferrer(refId);
-        }
-        saveState();
       }
+      // Reward referrer if user hasn't been referred before
+      if (refId && refId !== userId && !userState.referredBy) {
+        userState.referredBy = refId;
+        userState.vault = (userState.vault || 0) + 250;
+        await rewardReferrer(refId);
+      }
+      await saveState();
       loadConfig();
     } catch (e) {}
     updateHUD();
@@ -180,7 +189,12 @@
       if (d) {
         await fetch(FIREBASE_DB_URL + "/nexa3d/users/" + refId + ".json", {
           method: "PATCH",
-          body: JSON.stringify({ energy: (d.energy || 0) + 2, spins: (d.spins || 0) + 1, vault: (d.vault || 0) + 500, referrals: (d.referrals || 0) + 1 })
+          body: JSON.stringify({
+            energy: (d.energy || 0) + 2,
+            spins: (d.spins || 0) + 1,
+            vault: (d.vault || 0) + 500,
+            referrals: (d.referrals || 0) + 1
+          })
         });
       }
     } catch (e) {}
@@ -216,6 +230,7 @@
     document.getElementById("hudEnergy").innerText = userState.energy + "/" + userState.maxEnergy;
     document.getElementById("hudSpins").innerText = userState.spins;
     document.getElementById("spinCountBtn").innerText = userState.spins;
+    document.getElementById("refCountBtn").innerText = userState.referrals || 0;
     document.getElementById("runScoreHud").innerText = "Best: " + userState.bestDist + "m | Mining: " + getHourlyMineRate().toFixed(2) + "/hr";
     document.getElementById("playBtn").disabled = userState.energy <= 0;
   }
@@ -598,7 +613,7 @@
               <div class="card-title">${u.isVip ? '👑 ' : ''}${u.name || 'Pilot'} (@${u.username || 'yok'})</div>
               <span style="color:#4ade80;font-weight:800;">${(u.balance || 0).toFixed(2)} 🪙</span>
             </div>
-            <div class="card-sub">💎 ${Math.floor(u.vault || 0)} | Rig Lv.${u.minerLevel || 1} | ID: ${uid}</div>
+            <div class="card-sub">💎 ${Math.floor(u.vault || 0)} | Refs: ${u.referrals || 0} | ID: ${uid}</div>
             <div style="display:flex;gap:8px;margin-top:8px;">
               <button class="btn-small btn-green" style="flex:1;" onclick="adminGiftUser('${uid}', 'coin')">+100 🪙 Ver</button>
               <button class="btn-small btn-stars" style="flex:1;" onclick="adminGiftUser('${uid}', 'vip')">👑 VIP Yap</button>
