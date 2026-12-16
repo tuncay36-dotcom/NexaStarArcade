@@ -22,6 +22,7 @@
       z-index: 1;
     }
 
+    /* Üst Bilgi Çubuğu */
     .top-hud {
       position: fixed;
       top: 10px; left: 10px; right: 10px;
@@ -49,12 +50,13 @@
       position: fixed;
       top: 52px; left: 50%; transform: translateX(-50%);
       z-index: 10;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      padding: 6px 16px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; color: #fde68a;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      padding: 7px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; color: #fde68a;
       pointer-events: none;
       white-space: nowrap;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.6);
     }
 
     .announce-bar {
@@ -123,7 +125,7 @@
       position: fixed; inset: 0; bottom: 62px; z-index: 22;
       background: rgba(3, 7, 18, 0.97);
       backdrop-filter: blur(12px);
-      padding: 62px 14px 20px; overflow-y: auto;
+      padding: 58px 14px 20px; overflow-y: auto;
       display: flex; flex-direction: column; align-items: center;
     }
     .modal-panel h2 {
@@ -153,40 +155,49 @@
     .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
     .btn-red { background: linear-gradient(135deg, #ef4444, #b91c1c); }
 
-    input, select {
+    input {
       width: 100%; padding: 11px 12px; margin: 6px 0;
       border-radius: 10px; border: 1px solid #334155;
       background: #0f172a; color: #fff; font-size: 13px;
     }
 
-    .wheel-box {
-      width: 195px; height: 195px; border-radius: 50%;
-      border: 6px solid #fbbf24;
-      background: conic-gradient(
-        #0284c7 0deg 60deg,
-        #7c3aed 60deg 120deg,
-        #059669 120deg 180deg,
-        #dc2626 180deg 240deg,
-        #d97706 240deg 300deg,
-        #2563eb 300deg 360deg
-      );
-      box-shadow: 0 0 30px rgba(251, 191, 36, 0.35);
+    /* Yeni VIP Şans Çarkı Tasarımı */
+    .wheel-wrapper {
+      position: relative;
+      width: 256px; height: 256px;
+      margin: 8px auto 14px;
       display: flex; align-items: center; justify-content: center;
-      margin: 10px 0 14px;
-      transition: transform 3.2s cubic-bezier(0.15, 0.85, 0.2, 1);
     }
-    .wheel-center {
-      width: 58px; height: 58px; border-radius: 50%;
-      background: #0f172a; border: 3px solid #fbbf24;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 11px; color: #fbbf24;
+    .wheel-outer-ring {
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle, #1e293b 60%, #fbbf24 65%, #b45309 100%);
+      box-shadow: 0 0 35px rgba(251, 191, 36, 0.45), inset 0 0 15px rgba(0,0,0,0.8);
+    }
+    .wheel-svg {
+      width: 232px; height: 232px;
+      border-radius: 50%;
+      z-index: 2;
+      transition: transform 3.8s cubic-bezier(0.12, 0.85, 0.18, 1);
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.6));
     }
     .wheel-pointer {
+      position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+      z-index: 6;
       width: 0; height: 0;
-      border-left: 11px solid transparent;
-      border-right: 11px solid transparent;
-      border-top: 20px solid #fbbf24;
-      margin-bottom: -8px; z-index: 5;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 28px solid #ef4444;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.8));
+    }
+    .wheel-hub {
+      position: absolute; z-index: 5;
+      width: 56px; height: 56px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fde047, #d97706);
+      border: 4px solid #0f172a;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 11px; color: #0f172a;
+      box-shadow: 0 0 15px rgba(251, 191, 36, 0.8);
     }
   </style>
 </head>
@@ -194,6 +205,7 @@
 
   <canvas id="canvas3d"></canvas>
 
+  <!-- Üst Bilgi Çubuğu -->
   <div class="top-hud">
     <div class="pill">💵 <span class="green-text" id="hudBalance">0.00</span></div>
     <div class="pill">💎 <span class="gold-text" id="hudVault">250</span></div>
@@ -201,20 +213,22 @@
     <div class="pill">🎰 <span class="gold-text" id="hudSpins">3</span></div>
   </div>
 
-  <div id="liveRunHud" class="run-hud hidden">Mesafe: 0m | Ganimet: +0 💎</div>
+  <div id="liveRunHud" class="run-hud hidden">🛡️ Kalkan: 3 | Mesafe: 0m | +0 💎</div>
   <div id="announceBar" class="announce-bar hidden"></div>
 
+  <!-- Ana 3D Başlangıç Ekranı -->
   <div id="homeOverlay" class="center-overlay">
     <div class="brand-title">NEXASTAR 3D</div>
-    <div class="subtitle">3D Siber Uzayda yarış, madencilik cihazlarını çalıştır, çark çevir ve kasalara baskın yap!</div>
+    <div class="subtitle">3 Kalkanla rahatça yarış, altın kristalleri topla, VIP şans çarkını çevir ve madencilik yap!</div>
     <div style="margin-bottom:12px; font-size:12px; color:#38bdf8;" id="runScoreHud">Rekor: 0m | Maden Hızı: 1.50/saat</div>
     <button class="btn-primary" id="playBtn" onclick="start3DRun()">🚀 3D SÜRÜŞÜ BAŞLAT (-1 ⚡)</button>
-    <button class="btn-glass" onclick="openPanel('mining')">⛏️ Madencilik & Çark (<span id="spinCountBtn">3</span> Hak)</button>
+    <button class="btn-glass" onclick="openPanel('mining')">🎰 VIP Çark & Madencilik (<span id="spinCountBtn">3</span> Hak)</button>
     <button class="btn-glass" onclick="openPanel('wallet')">💳 Para Yatır / Çek & Hak Satın Al</button>
     <button class="btn-glass" onclick="shareInvite()">🎁 Arkadaş Davet Et (+2 ⚡ & +1 🎰)</button>
     <button id="adminMenuBtn" class="btn-glass hidden" style="border-color:#ef4444;color:#fca5a5;" onclick="openPanel('admin')">⚙️ Admin Kontrol Paneli</button>
   </div>
 
+  <!-- 3D Sürüş Bitti Ekranı -->
   <div id="resultOverlay" class="center-overlay hidden">
     <div class="brand-title">SÜRÜŞ TAMAMLANDI</div>
     <div class="subtitle" id="resultSummary">Toplanan Enerji: +0 💎</div>
@@ -223,11 +237,13 @@
     <button class="btn-glass" onclick="goHome()">🏠 Ana Üs</button>
   </div>
 
+  <!-- Dinamik Sekme Paneli -->
   <div id="panelModal" class="modal-panel hidden"></div>
 
+  <!-- 5'li Alt Navigasyon -->
   <div class="bottom-nav">
     <div class="nav-btn active" id="nav-home" onclick="goHome()"><span>🚀</span><span>3D Yarış</span></div>
-    <div class="nav-btn" id="nav-mining" onclick="openPanel('mining')"><span>⛏️</span><span>Maden/Çark</span></div>
+    <div class="nav-btn" id="nav-mining" onclick="openPanel('mining')"><span>🎰</span><span>Çark/Maden</span></div>
     <div class="nav-btn" id="nav-shop" onclick="openPanel('shop')"><span>🛒</span><span>Hak Al</span></div>
     <div class="nav-btn" id="nav-wallet" onclick="openPanel('wallet')"><span>💳</span><span>Cüzdan</span></div>
     <div class="nav-btn" id="nav-raid" onclick="openPanel('raid')"><span>⚔️</span><span>Baskın</span></div>
@@ -376,7 +392,7 @@
 
   function shareInvite() {
     const link = "https://t.me" + BOT_USERNAME + "/game?startapp=ref_" + userId;
-    const text = encodeURIComponent("🚀 NexaStar 3D'ye katıl! 3D yarış, madencilik ve şans çarkıyla kazanmaya başla!");
+    const text = encodeURIComponent("🚀 NexaStar 3D'ye katıl! 3D yarış, madencilik ve VIP şans çarkıyla kazanmaya başla!");
     if (tg) tg.openTelegramLink("https://t.me" + encodeURIComponent(link) + "&text=" + text);
   }
 
@@ -396,6 +412,49 @@
     updateHUD();
   }
 
+  // VIP Çark Dilimleri (6 Renkli Dilim + Yazılı Etiketler)
+  const WHEEL_SLICES = [
+    { text: "+500 💎", color: "#0284c7", full: "+500 💎 Kasa Bonusu!", apply: () => { userState.vault += 500; } },
+    { text: "+2 ⚡", color: "#7c3aed", full: "+2 ⚡ Ekstra Enerji!", apply: () => { userState.energy += 2; } },
+    { text: "+5.00 💵", color: "#16a34a", full: "+5.00 💵 Cüzdan Ödülü!", apply: () => { userState.balance = (userState.balance || 0) + 5; } },
+    { text: "+250 💎", color: "#d97706", full: "+250 💎 Hızlı Kazanç!", apply: () => { userState.vault += 250; } },
+    { text: "+2 🎰", color: "#db2777", full: "+2 🎰 Ekstra Çark Hakkı!", apply: () => { userState.spins += 2; } },
+    { text: "+1000 💎", color: "#2563eb", full: "+1.000 💎 MEGA ÖDÜL!", apply: () => { userState.vault += 1000; } }
+  ];
+
+  function buildWheelSVG() {
+    const cx = 120, cy = 120, r = 114;
+    let paths = "";
+    WHEEL_SLICES.forEach((s, i) => {
+      const startDeg = i * 60 - 90;
+      const endDeg = startDeg + 60;
+      const startRad = (startDeg * Math.PI) / 180;
+      const endRad = (endDeg * Math.PI) / 180;
+      const x1 = cx + r * Math.cos(startRad);
+      const y1 = cy + r * Math.sin(startRad);
+      const x2 = cx + r * Math.cos(endRad);
+      const y2 = cy + r * Math.sin(endRad);
+
+      const midDeg = startDeg + 30;
+      const midRad = (midDeg * Math.PI) / 180;
+      const tx = cx + (r * 0.64) * Math.cos(midRad);
+      const ty = cy + (r * 0.64) * Math.sin(midRad);
+
+      paths += `
+        <path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z" fill="${s.color}" stroke="#fbbf24" stroke-width="2.5"/>
+        <text x="${tx}" y="${ty}" fill="#ffffff" font-size="13" font-weight="900" text-anchor="middle" dominant-baseline="middle"
+              transform="rotate(${midDeg + 90}, ${tx}, ${ty})">${s.text}</text>
+      `;
+    });
+    // Dış çember ışık noktaları
+    let dots = "";
+    for (let d = 0; d < 12; d++) {
+      const a = (d * 30 * Math.PI) / 180;
+      dots += `<circle cx="${cx + 106 * Math.cos(a)}" cy="${cy + 106 * Math.sin(a)}" r="3.5" fill="#fef08a"/>`;
+    }
+    return `<svg id="wheelEl" class="wheel-svg" viewBox="0 0 240 240">${paths}${dots}</svg>`;
+  }
+
   let wheelAngle = 0;
   let isSpinning = false;
 
@@ -412,7 +471,19 @@
       calculateOfflineMining();
       const upgradeMineCost = (userState.minerLevel || 1) * 50;
       panel.innerHTML = `
-        <h2>⛏️ SİBER MADENCİLİK & ÇARK</h2>
+        <h2>🎰 VIP ŞANS ÇARKI</h2>
+        <div class="wheel-wrapper">
+          <div class="wheel-pointer"></div>
+          <div class="wheel-outer-ring"></div>
+          ${buildWheelSVG()}
+          <div class="wheel-hub">NEXA</div>
+        </div>
+        <div id="spinResult" style="font-size:15px;font-weight:800;color:#4ade80;min-height:22px;margin-bottom:8px;"></div>
+        <button class="btn-primary" id="spinBtn" ${userState.spins <= 0 ? 'disabled' : ''} onclick="spinWheel()">
+          🎯 ÇARKI ÇEVİR (${userState.spins} Hak)
+        </button>
+
+        <h2 style="margin-top:16px;">⛏️ SİBER MADENCİLİK</h2>
         <div class="card-col" style="border-color:#4ade80;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <div>
@@ -425,14 +496,6 @@
             ⬆️ Rig Seviyesini Yükselt (${upgradeMineCost} 💵)
           </button>
         </div>
-
-        <h2 style="margin-top:8px;">🎰 ŞANS ÇARKI</h2>
-        <div class="wheel-pointer"></div>
-        <div class="wheel-box" id="wheelEl"><div class="wheel-center">NEXA</div></div>
-        <div id="spinResult" style="font-size:14px;font-weight:800;color:#38bdf8;min-height:22px;margin-bottom:8px;"></div>
-        <button class="btn-primary" id="spinBtn" ${userState.spins <= 0 ? 'disabled' : ''} onclick="spinWheel()">
-          🎯 ÇARKI ÇEVİR (${userState.spins} Hak)
-        </button>
       `;
     }
 
@@ -556,6 +619,39 @@
         ${reqHtml}
       `;
     }
+  }
+
+  function spinWheel() {
+    if (isSpinning || userState.spins <= 0) return;
+    isSpinning = true;
+    userState.spins--;
+    updateHUD();
+
+    const winIndex = Math.floor(Math.random() * WHEEL_SLICES.length);
+    const win = WHEEL_SLICES[winIndex];
+    // Seçilen dilimi tam üstteki kırmızı ibrenin altına hizala
+    const targetSliceAngle = 360 - (winIndex * 60 + 30);
+    const currentMod = wheelAngle % 360;
+    const extraSpin = 1800 + ((targetSliceAngle - currentMod + 360) % 360);
+    wheelAngle += extraSpin;
+
+    const wheelEl = document.getElementById("wheelEl");
+    if (wheelEl) wheelEl.style.transform = `rotate(${wheelAngle}deg)`;
+
+    setTimeout(() => {
+      win.apply();
+      isSpinning = false;
+      const resEl = document.getElementById("spinResult");
+      if (resEl) resEl.innerText = "🎉 Tebrikler: " + win.full;
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+      updateHUD();
+      saveState();
+      const btn = document.getElementById("spinBtn");
+      if (btn) {
+        btn.innerText = `🎯 ÇARKI ÇEVİR (${userState.spins} Hak)`;
+        btn.disabled = userState.spins <= 0;
+      }
+    }, 3900);
   }
 
   function claimMining() {
@@ -694,40 +790,6 @@
     openPanel("admin");
   }
 
-  function spinWheel() {
-    if (isSpinning || userState.spins <= 0) return;
-    isSpinning = true;
-    userState.spins--;
-    updateHUD();
-
-    const prizes = [
-      { label: "+500 💎 Kasa Bonusu!", apply: () => { userState.vault += 500; } },
-      { label: "+2 ⚡ Ekstra Enerji!", apply: () => { userState.energy += 2; } },
-      { label: "+5.00 💵 Cüzdan Bonusu!", apply: () => { userState.balance = (userState.balance || 0) + 5; } },
-      { label: "+250 💎 Hızlı Kazanç!", apply: () => { userState.vault += 250; } },
-      { label: "+2 🎰 Ekstra Çark Hakkı!", apply: () => { userState.spins += 2; } },
-      { label: "+1.000 💎 Siber Hazine!", apply: () => { userState.vault += 1000; } }
-    ];
-    const win = prizes[Math.floor(Math.random() * prizes.length)];
-    wheelAngle += 1440 + Math.floor(Math.random() * 360);
-    const wheelEl = document.getElementById("wheelEl");
-    if (wheelEl) wheelEl.style.transform = `rotate(${wheelAngle}deg)`;
-
-    setTimeout(() => {
-      win.apply();
-      isSpinning = false;
-      const resEl = document.getElementById("spinResult");
-      if (resEl) resEl.innerText = "🎉 " + win.label;
-      updateHUD();
-      saveState();
-      const btn = document.getElementById("spinBtn");
-      if (btn) {
-        btn.innerText = `🎯 ÇARKI ÇEVİR (${userState.spins} Hak)`;
-        btn.disabled = userState.spins <= 0;
-      }
-    }, 3300);
-  }
-
   async function raidUser(targetId, targetName, targetVault) {
     if (userState.energy <= 0) { alert("Baskın için en az 1 ⚡ enerjin olmalı!"); return; }
     userState.energy--;
@@ -745,7 +807,7 @@
     openPanel("raid");
   }
 
-  // ============ DENGELENMİŞ 3D PERSPEKTİF MOTORU ============
+  // ============ KOLAYLAŞTIRILMIŞ 3D PERSPEKTİF MOTORU (3 KALKANLI) ============
   const canvas = document.getElementById("canvas3d");
   const ctx = canvas.getContext("2d");
   let W, H;
@@ -761,7 +823,9 @@
   let targetX = 0;
   let runLoot = 0;
   let runDist = 0;
-  let speed = 0.0065;
+  let shields = 3; // Her sürüşte 3 kalkan hakkı
+  let hitFlash = 0;
+  let speed = 0.0042;
   let gridOffset = 0;
   let objects3D = [];
   let stars = [];
@@ -776,7 +840,7 @@
 
   function setTargetFromTouch(clientX) {
     const norm = (clientX / W) * 2 - 1;
-    targetX = Math.max(-0.88, Math.min(0.88, norm * 1.15));
+    targetX = Math.max(-0.85, Math.min(0.85, norm * 1.1));
   }
   window.addEventListener("touchmove", e => { if (isRunning) setTargetFromTouch(e.touches[0].clientX); }, { passive: true });
   window.addEventListener("touchstart", e => { if (isRunning) setTargetFromTouch(e.touches[0].clientX); }, { passive: true });
@@ -797,7 +861,9 @@
     objects3D = [];
     runLoot = 0;
     runDist = 0;
-    speed = 0.0065;
+    shields = 3;
+    hitFlash = 0;
+    speed = 0.0042; // Çok daha rahat ve kolay başlangıç hızı
     shipX = 0;
     targetX = 0;
     isRunning = true;
@@ -806,7 +872,7 @@
   function end3DRun() {
     isRunning = false;
     document.getElementById("liveRunHud").classList.add("hidden");
-    const earned = Math.floor((runLoot + Math.floor(runDist / 10)) * userState.multiplier);
+    const earned = Math.floor((runLoot + Math.floor(runDist / 8)) * userState.multiplier);
     userState.vault += earned;
     if (Math.floor(runDist) > userState.bestDist) userState.bestDist = Math.floor(runDist);
     updateHUD();
@@ -818,7 +884,7 @@
   }
 
   function project3D(worldX, z, horizonY, camShiftX) {
-    const scale = Math.pow(z, 1.75);
+    const scale = Math.pow(z, 1.65);
     const roadHalfW = W * 0.62 * scale;
     const screenX = W / 2 + (worldX - camShiftX) * roadHalfW;
     const screenY = horizonY + (H - horizonY) * scale;
@@ -850,21 +916,24 @@
       ctx.fillRect(sx, s.y * H, s.s, s.s);
     });
 
-    const activeSpeed = isRunning ? speed : 0.004;
+    const activeSpeed = isRunning ? speed : 0.0035;
     gridOffset = (gridOffset + activeSpeed) % 0.1;
 
     if (isRunning) {
       frame++;
-      runDist += speed * 65;
-      speed = Math.min(0.018, 0.0065 + runDist * 0.000004);
-      document.getElementById("liveRunHud").innerText = `Mesafe: ${Math.floor(runDist)}m | Ganimet: +${runLoot} 💎`;
+      runDist += speed * 85;
+      speed = Math.min(0.011, 0.0042 + runDist * 0.000002); // Yumuşak hızlanma
+      document.getElementById("liveRunHud").innerText =
+        `🛡️ ${"❤️".repeat(shields)} | ${Math.floor(runDist)}m | +${runLoot} 💎`;
 
-      shipX += (targetX - shipX) * 0.15;
-      if (frame % Math.max(24, Math.floor(46 - speed * 800)) === 0) {
+      shipX += (targetX - shipX) * 0.18; // Çok daha hassas ve kolay sağ-sol kontrol
+      if (frame % 48 === 0) {
+        const lanes = [-0.6, 0, 0.6]; // 3 net şerit
+        const chosenLane = lanes[Math.floor(Math.random() * lanes.length)];
         objects3D.push({
-          x: (Math.random() - 0.5) * 1.65,
+          x: chosenLane,
           z: 0.04,
-          isCrystal: Math.random() < 0.5,
+          isCrystal: Math.random() < 0.70, // %70 oranında ödül kristali
           rot: 0
         });
       }
@@ -872,11 +941,11 @@
       shipX = Math.sin(Date.now() * 0.0015) * 0.25;
     }
 
-    const camShift = shipX * 0.45;
+    const camShift = shipX * 0.42;
 
     ctx.strokeStyle = "rgba(56, 189, 248, 0.28)";
     ctx.lineWidth = 1.5;
-    for (let lane = -1.2; lane <= 1.21; lane += 0.3) {
+    for (let lane = -1.2; lane <= 1.21; lane += 0.4) {
       const pTop = project3D(lane, 0.02, horizonY, camShift);
       const pBot = project3D(lane, 1.05, horizonY, camShift);
       ctx.beginPath();
@@ -898,11 +967,11 @@
     objects3D.sort((a, b) => a.z - b.z);
     for (let i = objects3D.length - 1; i >= 0; i--) {
       const obj = objects3D[i];
-      obj.z += activeSpeed * (0.5 + obj.z * 0.75);
+      obj.z += activeSpeed * (0.55 + obj.z * 0.55);
       obj.rot += 0.06;
 
       const proj = project3D(obj.x, obj.z, horizonY, camShift);
-      const size = Math.max(4, 46 * proj.scale);
+      const size = Math.max(5, 44 * proj.scale);
 
       if (obj.isCrystal) {
         ctx.save();
@@ -912,10 +981,10 @@
         ctx.shadowBlur = 14;
         const wFactor = Math.abs(Math.cos(obj.rot)) * 0.6 + 0.4;
         ctx.beginPath();
-        ctx.moveTo(0, -size * 0.7);
-        ctx.lineTo(size * 0.55 * wFactor, 0);
-        ctx.lineTo(0, size * 0.7);
-        ctx.lineTo(-size * 0.55 * wFactor, 0);
+        ctx.moveTo(0, -size * 0.72);
+        ctx.lineTo(size * 0.58 * wFactor, 0);
+        ctx.lineTo(0, size * 0.72);
+        ctx.lineTo(-size * 0.58 * wFactor, 0);
         ctx.closePath();
         ctx.fill();
         ctx.restore();
@@ -925,23 +994,30 @@
         ctx.strokeStyle = "#fca5a5";
         ctx.lineWidth = 2;
         ctx.shadowColor = "#ef4444";
-        ctx.shadowBlur = 12;
-        ctx.fillRect(proj.x - size * 0.65, proj.y - size * 1.1, size * 1.3, size * 1.1);
-        ctx.strokeRect(proj.x - size * 0.65, proj.y - size * 1.1, size * 1.3, size * 1.1);
+        ctx.shadowBlur = 10;
+        ctx.fillRect(proj.x - size * 0.52, proj.y - size * 0.9, size * 1.04, size * 0.9);
+        ctx.strokeRect(proj.x - size * 0.52, proj.y - size * 0.9, size * 1.04, size * 0.9);
         ctx.restore();
       }
 
       if (isRunning && obj.z > 0.84 && obj.z < 0.93) {
-        if (Math.abs(obj.x - shipX) < 0.21) {
+        const hitRadius = obj.isCrystal ? 0.28 : 0.17; // Kristalleri toplamak kolay, engele çarpmak zor
+        if (Math.abs(obj.x - shipX) < hitRadius) {
           if (obj.isCrystal) {
-            runLoot += 15;
+            runLoot += 20;
             if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
             objects3D.splice(i, 1);
             continue;
           } else {
+            shields--;
+            hitFlash = 15;
+            objects3D.splice(i, 1);
             if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("heavy");
-            end3DRun();
-            return;
+            if (shields <= 0) {
+              end3DRun();
+              return;
+            }
+            continue;
           }
         }
       }
@@ -954,6 +1030,16 @@
     ctx.save();
     ctx.translate(shipProj.x, shipProj.y - 18);
     ctx.rotate(tilt);
+
+    // Kalkan Halesi
+    if (isRunning && shields > 0) {
+      ctx.strokeStyle = hitFlash > 0 ? "rgba(239,68,68,0.8)" : "rgba(56,189,248,0.45)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 40, 0, Math.PI * 2);
+      ctx.stroke();
+      if (hitFlash > 0) hitFlash--;
+    }
 
     ctx.fillStyle = "#38bdf8";
     ctx.shadowColor = "#38bdf8";
