@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NexaStar 3D</title>
   <script src="https://telegram.org"></script>
-  <script src="https://cloudflare.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     body {
@@ -23,7 +22,6 @@
       z-index: 1;
     }
 
-    /* Üst Prestij HUD */
     .top-hud {
       position: fixed;
       top: 12px; left: 12px; right: 12px;
@@ -49,11 +47,12 @@
       position: fixed;
       top: 56px; left: 50%; transform: translateX(-50%);
       z-index: 10;
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      padding: 5px 14px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      padding: 6px 16px; border-radius: 999px;
       font-size: 12px; font-weight: 700; color: #fde68a;
       pointer-events: none;
+      white-space: nowrap;
     }
 
     .announce-bar {
@@ -66,10 +65,9 @@
     }
     .hidden { display: none !important; }
 
-    /* Orta Ekran Overlayleri */
     .center-overlay {
       position: fixed; inset: 0; bottom: 64px; z-index: 20;
-      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.65), rgba(3, 7, 18, 0.88));
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.6), rgba(3, 7, 18, 0.85));
       backdrop-filter: blur(4px);
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
@@ -105,7 +103,6 @@
       cursor: pointer;
     }
 
-    /* Alt Navigasyon */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
       background: rgba(9, 13, 26, 0.96);
@@ -120,7 +117,6 @@
     .nav-btn span:first-child { font-size: 19px; }
     .nav-btn.active { color: #38bdf8; }
 
-    /* Modal Pencereler */
     .modal-panel {
       position: fixed; inset: 0; bottom: 64px; z-index: 22;
       background: rgba(3, 7, 18, 0.96);
@@ -147,7 +143,6 @@
     }
     .btn-raid { background: linear-gradient(135deg, #ef4444, #b91c1c); }
 
-    /* Şans Çarkı */
     .wheel-box {
       width: 210px; height: 210px; border-radius: 50%;
       border: 6px solid #fbbf24;
@@ -183,7 +178,6 @@
 
   <canvas id="canvas3d"></canvas>
 
-  <!-- Üst Bilgi Çubuğu -->
   <div class="top-hud">
     <div class="pill">💎 <span class="gold-text" id="hudVault">250</span></div>
     <div class="pill">⚡ <span class="cyan-text" id="hudEnergy">5/5</span></div>
@@ -193,7 +187,6 @@
   <div id="liveRunHud" class="run-hud hidden">Mesafe: 0m | Ganimet: +0 💎</div>
   <div id="announceBar" class="announce-bar hidden"></div>
 
-  <!-- Ana 3D Başlangıç Ekranı -->
   <div id="homeOverlay" class="center-overlay">
     <div class="brand-title">NEXASTAR 3D</div>
     <div class="subtitle">Parmağını sağa-sola kaydırarak 3D siber uzayda engellerden kaç, altın kristalleri topla ve kasalara baskın yap!</div>
@@ -204,7 +197,6 @@
     <button id="adminMenuBtn" class="btn-glass hidden" style="border-color:#ef4444;color:#fca5a5;" onclick="openPanel('admin')">⚙️ Admin Kontrol Paneli</button>
   </div>
 
-  <!-- 3D Sürüş Bitti Ekranı -->
   <div id="resultOverlay" class="center-overlay hidden">
     <div class="brand-title">SÜRÜŞ TAMAMLANDI</div>
     <div class="subtitle" id="resultSummary">Toplanan Enerji: +0 💎</div>
@@ -213,10 +205,8 @@
     <button class="btn-glass" onclick="goHome()">🏠 Ana Üs</button>
   </div>
 
-  <!-- Dinamik Sekme Paneli -->
   <div id="panelModal" class="modal-panel hidden"></div>
 
-  <!-- Alt Menü -->
   <div class="bottom-nav">
     <div class="nav-btn active" id="nav-home" onclick="goHome()"><span>🚀</span><span>3D Yarış</span></div>
     <div class="nav-btn" id="nav-spin" onclick="openPanel('spin')"><span>🎰</span><span>Çark</span></div>
@@ -230,10 +220,10 @@
   const BOT_USERNAME = "NexaStarArcade_bot";
   const ADMIN_USERNAME = "Tuncay3615";
 
-  const tg = window.Telegram?.WebApp;
+  const tg = window.Telegram && window.Telegram.WebApp;
   if (tg) { tg.ready(); tg.expand(); }
 
-  const tgUser = tg?.initDataUnsafe?.user || { id: "guest_" + Math.floor(Math.random()*99999), first_name: "Pilot", username: "" };
+  const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || { id: "guest_" + Math.floor(Math.random()*99999), first_name: "Pilot", username: "" };
   const userId = String(tgUser.id);
   const userName = tgUser.first_name || "Pilot";
   const userHandle = tgUser.username || "";
@@ -267,7 +257,7 @@
           userState.lastEnergyTime = Date.now();
         }
       } else {
-        const startParam = tg?.initDataUnsafe?.start_param || "";
+        const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
         if (startParam.startsWith("ref_")) {
           const refId = startParam.replace("ref_", "");
           if (refId && refId !== userId) rewardReferrer(refId);
@@ -317,9 +307,9 @@
   }
 
   function shareInvite() {
-    const link = `https://t.me{BOT_USERNAME}/game?startapp=ref_${userId}`;
+    const link = "https://t.me" + BOT_USERNAME + "/game?startapp=ref_" + userId;
     const text = encodeURIComponent("🚀 NexaStar 3D'ye katıl! 3D siber uzayda yarış, şans çarkını çevir ve kasalara baskın yap!");
-    if (tg) tg.openTelegramLink(`https://t.me{encodeURIComponent(link)}&text=${text}`);
+    if (tg) tg.openTelegramLink("https://t.me" + encodeURIComponent(link) + "&text=" + text);
   }
 
   function setNavActive(id) {
@@ -445,7 +435,7 @@
       isSpinning = false;
       const resEl = document.getElementById("spinResult");
       if (resEl) resEl.innerText = "🎉 " + win.label;
-      if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
       updateHUD();
       saveState();
       const btn = document.getElementById("spinBtn");
@@ -469,7 +459,7 @@
         body: JSON.stringify({ vault: Math.max(0, targetVault - loot) })
       });
     } catch (e) {}
-    if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("heavy");
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("heavy");
     alert(`⚔️ ${targetName} kasasına baskın başarılı! +${loot} 💎 ele geçirdin!`);
     openPanel("raid");
   }
@@ -501,76 +491,44 @@
     goHome();
   }
 
-  // ================= GERÇEK 3D MOTORU (THREE.JS) =================
+  // ============ HARİCİ DOSYASIZ DAHİLİ 3D PERSPEKTİF MOTORU ============
+  const canvas = document.getElementById("canvas3d");
+  const ctx = canvas.getContext("2d");
+  let W, H;
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
   let isRunning = false;
+  let shipX = 0; // -1 ile +1 arası 3D yatay konum
   let targetX = 0;
   let runLoot = 0;
   let runDist = 0;
-  let speed = 0.35;
+  let speed = 0.018;
+  let gridOffset = 0;
   let objects3D = [];
-  let scene, camera, renderer, gridHelper, shipGroup;
+  let stars = [];
 
-  function init3DEngine() {
-    if (typeof THREE === "undefined") {
-      alert("3D motoru yüklenirken internet bağlantısı gecikti, lütfen sayfayı yenileyin.");
-      return;
-    }
-
-    scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x030712, 0.02);
-
-    camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 120);
-    camera.position.set(0, 2.6, 7);
-
-    renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("canvas3d"), antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-    window.addEventListener("resize", () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+  for (let i = 0; i < 70; i++) {
+    stars.push({
+      x: (Math.random() - 0.5) * 2,
+      y: Math.random() * 0.45,
+      s: Math.random() * 2 + 0.5
     });
-
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
-    scene.add(ambientLight);
-    const dirLight = new THREE.DirectionalLight(0x38bdf8, 1.8);
-    dirLight.position.set(5, 10, 7);
-    scene.add(dirLight);
-
-    gridHelper = new THREE.GridHelper(60, 40, 0x38bdf8, 0x1e293b);
-    gridHelper.position.y = 0;
-    scene.add(gridHelper);
-
-    shipGroup = new THREE.Group();
-    const bodyGeo = new THREE.ConeGeometry(0.55, 1.8, 6);
-    bodyGeo.rotateX(Math.PI / 2);
-    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.6, roughness: 0.2 });
-    const shipMesh = new THREE.Mesh(bodyGeo, bodyMat);
-    shipGroup.add(shipMesh);
-
-    const wingGeo = new THREE.BoxGeometry(2.1, 0.08, 0.6);
-    const wingMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.7, roughness: 0.2 });
-    const wingMesh = new THREE.Mesh(wingGeo, wingMat);
-    wingMesh.position.z = 0.25;
-    shipGroup.add(wingMesh);
-
-    shipGroup.position.set(0, 0.75, 2.5);
-    scene.add(shipGroup);
-
-    animate3D();
   }
 
   function setTargetFromTouch(clientX) {
-    const norm = (clientX / window.innerWidth) * 2 - 1;
-    targetX = Math.max(-4.2, Math.min(4.2, norm * 4.5));
+    const norm = (clientX / W) * 2 - 1;
+    targetX = Math.max(-0.88, Math.min(0.88, norm * 1.15));
   }
   window.addEventListener("touchmove", e => { if (isRunning) setTargetFromTouch(e.touches[0].clientX); }, { passive: true });
   window.addEventListener("touchstart", e => { if (isRunning) setTargetFromTouch(e.touches[0].clientX); }, { passive: true });
   window.addEventListener("mousemove", e => { if (isRunning && e.buttons === 1) setTargetFromTouch(e.clientX); });
 
   function start3DRun() {
-    if (!scene) init3DEngine();
     if (userState.energy <= 0) return;
     userState.energy--;
     userState.lastEnergyTime = Date.now();
@@ -582,32 +540,13 @@
     document.getElementById("panelModal").classList.add("hidden");
     document.getElementById("liveRunHud").classList.remove("hidden");
 
-    objects3D.forEach(o => scene.remove(o.mesh));
     objects3D = [];
     runLoot = 0;
     runDist = 0;
-    speed = 0.36;
+    speed = 0.016;
+    shipX = 0;
     targetX = 0;
-    if (shipGroup) shipGroup.position.x = 0;
     isRunning = true;
-  }
-
-  function spawn3DObject() {
-    const isCrystal = Math.random() < 0.45;
-    const laneX = (Math.random() - 0.5) * 8.2;
-    let mesh;
-    if (isCrystal) {
-      const geo = new THREE.OctahedronGeometry(0.55, 0);
-      const mat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, metalness: 0.6, roughness: 0.2 });
-      mesh = new THREE.Mesh(geo, mat);
-    } else {
-      const geo = new THREE.BoxGeometry(1.3, 1.3, 1.3);
-      const mat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x7f1d1d, roughness: 0.3 });
-      mesh = new THREE.Mesh(geo, mat);
-    }
-    mesh.position.set(laneX, 0.75, -55);
-    scene.add(mesh);
-    objects3D.push({ mesh, isCrystal });
   }
 
   function end3DRun() {
@@ -624,67 +563,191 @@
     document.getElementById("resultOverlay").classList.remove("hidden");
   }
 
-  let frameCount = 0;
-  function animate3D() {
-    requestAnimationFrame(animate3D);
-    if (!renderer || !scene || !camera) return;
+  // 3D Dünya Koordinatını 2D Ekrana Yansıtma (z: 0 ufuk çizgisi -> 1 kamera önü)
+  function project3D(worldX, z, horizonY, camShiftX) {
+    const scale = Math.pow(z, 1.75);
+    const roadHalfW = W * 0.62 * scale;
+    const screenX = W / 2 + (worldX - camShiftX) * roadHalfW;
+    const screenY = horizonY + (H - horizonY) * scale;
+    return { x: screenX, y: screenY, scale };
+  }
 
-    gridHelper.position.z = (gridHelper.position.z + (isRunning ? speed : 0.08)) % 1.5;
+  let frame = 0;
+  function renderLoop() {
+    requestAnimationFrame(renderLoop);
 
-    if (!isRunning) {
-      shipGroup.position.y = 0.75 + Math.sin(Date.now() * 0.003) * 0.12;
-      shipGroup.rotation.z = Math.sin(Date.now() * 0.002) * 0.15;
-      renderer.render(scene, camera);
-      return;
+    // Arka Plan Uzay Gradyanı
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+    bgGrad.addColorStop(0, "#020617");
+    bgGrad.addColorStop(0.42, "#0f172a");
+    bgGrad.addColorStop(1, "#030712");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    const horizonY = H * 0.42;
+
+    // Ufuk Parıltısı
+    const glow = ctx.createRadialGradient(W / 2, horizonY, 5, W / 2, horizonY, W * 0.6);
+    glow.addColorStop(0, "rgba(56, 189, 248, 0.35)");
+    glow.addColorStop(1, "rgba(56, 189, 248, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    // Yıldızlar
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    stars.forEach(s => {
+      const sx = ((s.x - shipX * 0.15 + 2) % 2 - 1) * (W / 2) + W / 2;
+      ctx.fillRect(sx, s.y * H, s.s, s.s);
+    });
+
+    // Hareket Güncelleme
+    const activeSpeed = isRunning ? speed : 0.006;
+    gridOffset = (gridOffset + activeSpeed) % 0.1;
+
+    if (isRunning) {
+      frame++;
+      runDist += speed * 42;
+      speed = Math.min(0.036, 0.016 + runDist * 0.000012);
+      document.getElementById("liveRunHud").innerText = `Mesafe: ${Math.floor(runDist)}m | Ganimet: +${runLoot} 💎`;
+
+      shipX += (targetX - shipX) * 0.16;
+      if (frame % Math.max(16, Math.floor(34 - speed * 450)) === 0) {
+        objects3D.push({
+          x: (Math.random() - 0.5) * 1.65,
+          z: 0.04,
+          isCrystal: Math.random() < 0.48,
+          rot: 0
+        });
+      }
+    } else {
+      shipX = Math.sin(Date.now() * 0.0015) * 0.25;
     }
 
-    frameCount++;
-    runDist += speed * 1.5;
-    speed = Math.min(0.85, 0.36 + runDist * 0.00025);
-    document.getElementById("liveRunHud").innerText = `Mesafe: ${Math.floor(runDist)}m | Ganimet: +${runLoot} 💎`;
+    const camShift = shipX * 0.45;
 
-    shipGroup.position.x += (targetX - shipGroup.position.x) * 0.16;
-    shipGroup.rotation.z = (shipGroup.position.x - targetX) * 0.45;
-    camera.position.x = shipGroup.position.x * 0.45;
-    camera.lookAt(shipGroup.position.x * 0.6, 0.8, -10);
-
-    if (frameCount % Math.max(14, Math.floor(28 - speed * 15)) === 0) {
-      spawn3DObject();
+    // 3D Perspektif Zemin Izgarası (Boylamsal Çizgiler)
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.28)";
+    ctx.lineWidth = 1.5;
+    for (let lane = -1.2; lane <= 1.21; lane += 0.3) {
+      const pTop = project3D(lane, 0.02, horizonY, camShift);
+      const pBot = project3D(lane, 1.05, horizonY, camShift);
+      ctx.beginPath();
+      ctx.moveTo(pTop.x, pTop.y);
+      ctx.lineTo(pBot.x, pBot.y);
+      ctx.stroke();
     }
 
+    // 3D Perspektif Zemin Izgarası (Enlemsel Akan Çizgiler)
+    for (let z = 0.02 + gridOffset; z <= 1.05; z += 0.1) {
+      const pL = project3D(-1.2, z, horizonY, camShift);
+      const pR = project3D(1.2, z, horizonY, camShift);
+      ctx.strokeStyle = `rgba(56, 189, 248, ${0.1 + z * 0.35})`;
+      ctx.beginPath();
+      ctx.moveTo(pL.x, pL.y);
+      ctx.lineTo(pR.x, pR.y);
+      ctx.stroke();
+    }
+
+    // 3D Nesneler (Uzaktan Yakına Sıralı Çizim)
+    objects3D.sort((a, b) => a.z - b.z);
     for (let i = objects3D.length - 1; i >= 0; i--) {
       const obj = objects3D[i];
-      obj.mesh.position.z += speed;
-      obj.mesh.rotation.y += 0.04;
+      obj.z += activeSpeed * (0.4 + obj.z * 1.3);
+      obj.rot += 0.07;
 
-      const dx = Math.abs(obj.mesh.position.x - shipGroup.position.x);
-      const dz = Math.abs(obj.mesh.position.z - shipGroup.position.z);
+      const proj = project3D(obj.x, obj.z, horizonY, camShift);
+      const size = Math.max(4, 46 * proj.scale);
 
-      if (dx < 1.05 && dz < 1.05) {
-        if (obj.isCrystal) {
-          runLoot += 15;
-          if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
-          scene.remove(obj.mesh);
-          objects3D.splice(i, 1);
-          continue;
-        } else {
-          if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("heavy");
-          end3DRun();
-          break;
+      if (obj.isCrystal) {
+        // Dönen 3D Altın Kristal
+        ctx.save();
+        ctx.translate(proj.x, proj.y - size * 0.6);
+        ctx.fillStyle = "#fbbf24";
+        ctx.shadowColor = "#f59e0b";
+        ctx.shadowBlur = 14;
+        const wFactor = Math.abs(Math.cos(obj.rot)) * 0.6 + 0.4;
+        ctx.beginPath();
+        ctx.moveTo(0, -size * 0.7);
+        ctx.lineTo(size * 0.55 * wFactor, 0);
+        ctx.lineTo(0, size * 0.7);
+        ctx.lineTo(-size * 0.55 * wFactor, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      } else {
+        // 3D Siber Kırmızı Bariyer Küpü
+        ctx.save();
+        ctx.fillStyle = "#ef4444";
+        ctx.strokeStyle = "#fca5a5";
+        ctx.lineWidth = 2;
+        ctx.shadowColor = "#ef4444";
+        ctx.shadowBlur = 12;
+        ctx.fillRect(proj.x - size * 0.65, proj.y - size * 1.1, size * 1.3, size * 1.1);
+        ctx.strokeRect(proj.x - size * 0.65, proj.y - size * 1.1, size * 1.3, size * 1.1);
+        ctx.restore();
+      }
+
+      // Çarpışma Kontrolü (z: 0.84 - 0.94 arası oyuncu düzlemi)
+      if (isRunning && obj.z > 0.83 && obj.z < 0.94) {
+        if (Math.abs(obj.x - shipX) < 0.22) {
+          if (obj.isCrystal) {
+            runLoot += 15;
+            if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+            objects3D.splice(i, 1);
+            continue;
+          } else {
+            if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("heavy");
+            end3DRun();
+            return;
+          }
         }
       }
 
-      if (obj.mesh.position.z > 9) {
-        scene.remove(obj.mesh);
-        objects3D.splice(i, 1);
-      }
+      if (obj.z > 1.08) objects3D.splice(i, 1);
     }
 
-    renderer.render(scene, camera);
+    // 3D Oyuncu Uzay Gemisi (Yatış Açılı)
+    const shipProj = project3D(shipX, 0.88, horizonY, camShift);
+    const tilt = (targetX - shipX) * 0.45;
+    ctx.save();
+    ctx.translate(shipProj.x, shipProj.y - 18);
+    ctx.rotate(tilt);
+
+    // Motor Alevi
+    ctx.fillStyle = "#38bdf8";
+    ctx.shadowColor = "#38bdf8";
+    ctx.shadowBlur = 18;
+    ctx.beginPath();
+    ctx.moveTo(-10, 14);
+    ctx.lineTo(10, 14);
+    ctx.lineTo(0, 26 + Math.random() * 10);
+    ctx.closePath();
+    ctx.fill();
+
+    // Altın Kanatlar
+    ctx.fillStyle = "#fbbf24";
+    ctx.beginPath();
+    ctx.moveTo(0, -14);
+    ctx.lineTo(36, 16);
+    ctx.lineTo(0, 8);
+    ctx.lineTo(-36, 16);
+    ctx.closePath();
+    ctx.fill();
+
+    // Ana Gövde
+    ctx.fillStyle = "#e0f2fe";
+    ctx.beginPath();
+    ctx.moveTo(0, -28);
+    ctx.lineTo(13, 14);
+    ctx.lineTo(0, 9);
+    ctx.lineTo(-13, 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
   }
 
   initBackend();
-  init3DEngine();
+  renderLoop();
 </script>
 </body>
 </html>
