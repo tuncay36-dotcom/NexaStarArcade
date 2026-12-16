@@ -3,142 +3,251 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NexaStar</title>
+  <title>NexaStar - Komik Kediler</title>
   <script src="https://telegram.org"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     body {
-      background: #050811;
-      color: #fff;
       font-family: 'Segoe UI', system-ui, sans-serif;
-      overflow: hidden;
+      background: linear-gradient(180deg, #1e1b4b 0%, #312e81 55%, #15803d 55%, #166534 100%);
+      color: #fff;
       height: 100vh;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
     }
-    #gameCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      background: radial-gradient(circle at center, #0d162c 0%, #050811 100%);
+
+    /* Yıldızlı Gökyüzü Efektleri */
+    .stars {
+      position: absolute; inset: 0; height: 55%;
+      background-image: radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+                        radial-gradient(2px 2px at 80px 120px, #fde047, transparent),
+                        radial-gradient(2px 2px at 200px 60px, #38bdf8, transparent),
+                        radial-gradient(2px 2px at 280px 180px, #fff, transparent);
+      background-size: 320px 220px;
+      pointer-events: none; opacity: 0.7;
     }
-    .hud {
-      position: absolute;
-      top: 10px; left: 12px; right: 12px;
-      display: flex; justify-content: space-between; align-items: center;
-      pointer-events: none; z-index: 10;
+
+    /* Üst Ahşap/Uzay Tabelası */
+    .top-bar {
+      position: relative; z-index: 10;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: 12px 14px;
     }
-    .badge {
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px solid rgba(6, 182, 212, 0.4);
-      padding: 6px 12px; border-radius: 12px;
-      font-size: 13px; font-weight: 700;
-      box-shadow: 0 0 12px rgba(6, 182, 212, 0.2);
+    .wood-board {
+      background: linear-gradient(180deg, #92400e, #78350f);
+      border: 3px solid #451a03;
+      border-radius: 14px;
+      padding: 6px 12px;
+      box-shadow: 0 4px 0 #451a03, 0 8px 15px rgba(0,0,0,0.4);
+      min-width: 145px;
     }
-    .overlay {
-      position: absolute; inset: 0;
-      background: rgba(5, 8, 17, 0.88);
-      backdrop-filter: blur(8px);
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      padding: 20px; z-index: 20; text-align: center;
+    .stat-line {
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: 800; font-size: 14px; padding: 2px 0;
+    }
+    .stat-line:first-child { border-bottom: 1px solid rgba(255,255,255,0.15); margin-bottom: 2px; }
+    .top-right { display: flex; gap: 8px; align-items: center; }
+    .icon-btn {
+      background: #92400e; border: 3px solid #451a03;
+      border-radius: 12px; padding: 8px 10px;
+      color: #fff; font-weight: bold; font-size: 14px;
+      box-shadow: 0 4px 0 #451a03; cursor: pointer;
+    }
+
+    /* Duyuru Bandı */
+    .announce-bar {
+      position: relative; z-index: 10;
+      margin: 0 14px; background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #38bdf8; border-radius: 10px;
+      padding: 5px 10px; font-size: 12px; text-align: center;
     }
     .hidden { display: none !important; }
-    h1 {
-      font-size: 32px; font-weight: 800;
-      background: linear-gradient(135deg, #06b6d4, #8b5cf6);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: 8px;
-      letter-spacing: 1px;
+
+    /* Ana Kedi Yuvaları Alanı */
+    .arena {
+      position: relative; flex: 1; z-index: 5;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 10px; padding: 6px 16px;
+      align-items: center; justify-items: center;
     }
-    p { color: #94a3b8; font-size: 14px; margin-bottom: 20px; max-width: 300px; }
-    .btn {
-      width: 100%; max-width: 260px;
-      padding: 14px; margin: 6px 0;
-      border: none; border-radius: 14px;
-      font-size: 15px; font-weight: 700; color: #fff;
-      background: linear-gradient(135deg, #06b6d4, #8b5cf6);
-      box-shadow: 0 4px 20px rgba(6, 182, 212, 0.35);
+    .cat-slot {
+      position: relative;
+      width: 135px; height: 118px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-end;
       cursor: pointer;
     }
-    .btn-secondary {
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      box-shadow: none;
+    .cat-slot.center-slot { grid-column: span 2; margin: -8px 0; }
+
+    /* Kedi Görünümü ve Komik Animasyon */
+    .cat-body {
+      font-size: 52px;
+      line-height: 1;
+      filter: drop-shadow(0 6px 6px rgba(0,0,0,0.45));
+      animation: bounceCat 1.8s infinite ease-in-out;
+      transition: transform 0.15s;
+      z-index: 2;
     }
-    .btn-admin {
-      position: absolute; top: 50px; right: 12px;
-      pointer-events: auto; background: #ef4444;
-      padding: 5px 10px; border-radius: 8px;
-      font-size: 11px; font-weight: bold; border: none; color: #fff;
+    .cat-slot:active .cat-body { transform: scale(1.2) rotate(-6deg); }
+    @keyframes bounceCat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
     }
-    .leaderboard {
-      width: 100%; max-width: 300px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(6, 182, 212, 0.3);
-      border-radius: 14px; padding: 12px;
-      margin-top: 12px; max-height: 200px; overflow-y: auto;
-      text-align: left; font-size: 13px;
+
+    /* Kuş Yuvası Tarzı Uzay Sepeti/Yuvası */
+    .nest {
+      width: 105px; height: 28px;
+      background: repeating-linear-gradient(45deg, #b45309, #b45309 8px, #78350f 8px, #78350f 16px);
+      border: 3px solid #451a03;
+      border-radius: 0 0 40px 40px;
+      margin-top: -8px;
+      box-shadow: 0 6px 10px rgba(0,0,0,0.4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; color: #fef08a;
     }
-    .lb-row {
-      display: flex; justify-content: space-between;
-      padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+
+    /* Kilitli Kafes Efekti (Sağ Üst Kedi) */
+    .cage-overlay {
+      position: absolute; top: 4px; width: 96px; height: 86px;
+      border: 4px solid #10b981;
+      border-radius: 45px 45px 8px 8px;
+      background: repeating-linear-gradient(90deg, rgba(16,185,129,0.22), rgba(16,185,129,0.22) 4px, transparent 4px, transparent 16px);
+      z-index: 4; display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
     }
-    .lb-row:last-child { border-bottom: none; }
-    .banner-announce {
-      position: absolute; top: 52px; left: 12px; right: 12px;
-      background: rgba(139, 92, 246, 0.25);
-      border: 1px solid #8b5cf6; border-radius: 10px;
-      padding: 6px 10px; font-size: 12px; text-align: center;
-      pointer-events: none; z-index: 9;
+
+    /* Uçan Komik Konuşma Balonu */
+    .bubble {
+      position: absolute; top: -6px; right: 2px;
+      background: #fff; color: #0f172a;
+      font-size: 10px; font-weight: 800;
+      padding: 2px 6px; border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      z-index: 5; white-space: nowrap;
     }
+
+    /* Alt Sepet ve Depo Paneli */
+    .basket-section {
+      position: relative; z-index: 10;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 0 14px 8px;
+    }
+    .basket-icon {
+      font-size: 46px; margin-bottom: -10px; z-index: 2;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
+    }
+    .depo-bar {
+      width: 100%; max-width: 380px;
+      background: linear-gradient(180deg, #92400e, #78350f);
+      border: 3px solid #451a03;
+      border-radius: 16px;
+      padding: 8px 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 5px 0 #451a03;
+    }
+    .egg-count {
+      background: #451a03; padding: 8px 14px;
+      border-radius: 10px; font-size: 16px; font-weight: 800;
+      display: flex; align-items: center; gap: 6px; min-width: 130px;
+    }
+    .btn-depo {
+      background: linear-gradient(180deg, #facc15, #eab308);
+      border: 2px solid #854d0e;
+      color: #422006; font-weight: 900; font-size: 16px;
+      padding: 9px 26px; border-radius: 12px;
+      box-shadow: 0 4px 0 #854d0e; cursor: pointer;
+    }
+    .btn-depo:active { transform: translateY(2px); }
+
+    /* En Alt 5'li Menü */
+    .bottom-nav {
+      position: relative; z-index: 15;
+      background: linear-gradient(180deg, #78350f, #451a03);
+      border-top: 3px solid #92400e;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 10px; text-align: center;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center;
+      font-size: 11px; font-weight: 800; color: #fde68a;
+      cursor: pointer; gap: 2px;
+    }
+    .nav-item span:first-child { font-size: 20px; }
+    .nav-item.active { color: #fff; transform: scale(1.08); }
+
+    /* Sekme Pencereleri (Mağaza, Görevler, Liderlik, Admin) */
+    .modal {
+      position: fixed; inset: 0; bottom: 64px;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(8px);
+      z-index: 12; padding: 18px;
+      overflow-y: auto; display: flex; flex-direction: column;
+    }
+    .modal h2 {
+      text-align: center; color: #facc15;
+      font-size: 22px; margin-bottom: 14px;
+    }
+    .card {
+      background: #1e293b; border: 2px solid #334155;
+      border-radius: 14px; padding: 12px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .card-info h4 { font-size: 15px; color: #fff; }
+    .card-info p { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .btn-buy {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border: none; color: #fff; font-weight: 800;
+      padding: 9px 14px; border-radius: 10px; cursor: pointer;
+    }
+    .btn-buy:disabled { background: #475569; opacity: 0.6; }
   </style>
 </head>
 <body>
 
-  <!-- Üst Bilgi Paneli -->
-  <div class="hud">
-    <div class="badge" id="hudLevel">Bölüm 1</div>
-    <div class="badge" id="hudScore">Skor: 0</div>
-    <div class="badge" id="hudLives">❤️❤️❤️</div>
+  <div class="stars"></div>
+
+  <!-- Üst Bilgi Tabelası -->
+  <div class="top-bar">
+    <div class="wood-board">
+      <div class="stat-line"><span>🪙 Altın</span><span id="coinText">100</span></div>
+      <div class="stat-line"><span>⚡ Hız</span><span id="rateText">1/sn</span></div>
+    </div>
+    <div class="top-right">
+      <button class="icon-btn" onclick="openTab('leaderboard')">🏆</button>
+      <button id="adminBtn" class="icon-btn hidden" style="background:#dc2626;" onclick="openTab('admin')">⚙️</button>
+    </div>
   </div>
 
-  <div id="announceBar" class="banner-announce hidden"></div>
-  <button id="adminBtn" class="btn-admin hidden" onclick="openAdmin()">⚙️ Admin</button>
+  <div id="announceBar" class="announce-bar hidden"></div>
 
-  <canvas id="gameCanvas"></canvas>
+  <!-- 5 Kedi Slotu (Kuş Çiftliği Yerleşimi) -->
+  <div class="arena" id="catArena"></div>
 
-  <!-- Başlangıç Menüsü -->
-  <div id="startScreen" class="overlay">
-    <h1>NEXASTAR</h1>
-    <p id="welcomeText">Parmağını kaydırarak gemiyi yönet, bölümleri geç ve zirveye yerleş!</p>
-    <div style="margin-bottom:14px; font-size:13px; color:#38bdf8;" id="bestStats">En Yüksek Skor: 0 | Max Bölüm: 1</div>
-    <button class="btn" onclick="startGame()">🚀 OYUNA BAŞLA</button>
-    <button class="btn btn-secondary" onclick="shareInvite()">🎁 Arkadaş Davet Et (+1 Can)</button>
-    <button class="btn btn-secondary" onclick="toggleLeaderboard()">🏆 Liderlik Tablosu</button>
-    <div id="lbContainer" class="leaderboard hidden">Yükleniyor...</div>
+  <!-- Alt Sepet ve Depo Satış Paneli -->
+  <div class="basket-section">
+    <div class="basket-icon">🧺</div>
+    <div class="depo-bar">
+      <div class="egg-count">🧶 <span id="basketText">0</span></div>
+      <button class="btn-depo" onclick="sellBasket()">Depo</button>
+    </div>
   </div>
 
-  <!-- Oyun Bitti Ekranı -->
-  <div id="gameOverScreen" class="overlay hidden">
-    <h1>GÖREV TAMAMLANDI</h1>
-    <p id="finalStats">Skorun: 0 | Ulaşılan Bölüm: 1</p>
-    <button class="btn" onclick="startGame()">🔄 TEKRAR OYNA</button>
-    <button class="btn btn-secondary" onclick="shareInvite()">🎁 Davet Et & Bonus Kazan</button>
-    <button class="btn btn-secondary" onclick="showMenu()">🏠 Ana Menü</button>
-  </div>
+  <!-- Sekme Pencereleri -->
+  <div id="tabModal" class="modal hidden"></div>
 
-  <!-- Admin Paneli -->
-  <div id="adminScreen" class="overlay hidden">
-    <h1>ADMİN PANELİ</h1>
-    <p id="adminStats">Veriler yükleniyor...</p>
-    <input id="announceInput" type="text" placeholder="Oyun içi duyuru metni..." style="width:100%;max-width:260px;padding:10px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;margin-bottom:10px;">
-    <button class="btn" onclick="saveAnnouncement()">📢 Duyuruyu Yayınla</button>
-    <button class="btn btn-secondary" onclick="closeAdmin()">Kapat</button>
+  <!-- En Alt 5'li Menü -->
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="openTab('shop')"><span>🛒</span><span>Mağaza</span></div>
+    <div class="nav-item" onclick="openTab('tasks')"><span>📋</span><span>Görevler</span></div>
+    <div class="nav-item active" onclick="closeTab()"><span>🐱</span><span>Kediler</span></div>
+    <div class="nav-item" onclick="sellBasket()"><span>🏠</span><span>Depo</span></div>
+    <div class="nav-item" onclick="openTab('leaderboard')"><span>📊</span><span>Sıralama</span></div>
   </div>
 
 <script>
-  // ⚠️ BURAYA MEVCUT FIREBASE REALTIME DATABASE URL'İNİ YAPIŞTIR (Sonunda / olmasın)
+  // ⚠️ BURAYA GERÇEK FIREBASE REALTIME DATABASE URL'İNİ YAPIŞTIR
   const FIREBASE_DB_URL = "https://firebaseio.com";
   const BOT_USERNAME = "NexaStarArcade_bot";
   const ADMIN_USERNAME = "Tuncay3615";
@@ -146,362 +255,269 @@
   const tg = window.Telegram?.WebApp;
   if (tg) { tg.ready(); tg.expand(); }
 
-  const tgUser = tg?.initDataUnsafe?.user || { id: "guest_" + Math.floor(Math.random()*99999), first_name: "Oyuncu", username: "" };
+  const tgUser = tg?.initDataUnsafe?.user || { id: "guest_" + Math.floor(Math.random()*99999), first_name: "KediSever", username: "" };
   const userId = String(tgUser.id);
-  const userName = tgUser.first_name || "Oyuncu";
+  const userName = tgUser.first_name || "KediSever";
   const userHandle = tgUser.username || "";
 
   if (userHandle.toLowerCase() === ADMIN_USERNAME.toLowerCase()) {
     document.getElementById("adminBtn").classList.remove("hidden");
   }
 
-  let userData = { name: userName, highScore: 0, maxLevel: 1, bonusLives: 0, referrals: 0 };
+  // 5 Komik Kedi Karakteri
+  const CAT_TYPES = [
+    { id: 0, name: "Mırlayan Tekir", emoji: "🐱", quote: "Mırrr!", baseRate: 1, baseCost: 50, locked: false },
+    { id: 1, name: "Kafesteki Aslan", emoji: "🦁", quote: "Çıkarın beni!", baseRate: 15, baseCost: 1500, locked: true },
+    { id: 2, name: "Lazer Gözlü Sarman", emoji: "😼", quote: "Miyav-zzzt!", baseRate: 4, baseCost: 250, locked: false, center: true },
+    { id: 3, name: "UFO'lu Van Kedisi", emoji: "🛸", quote: "Uzay maması!", baseRate: 8, baseCost: 650, locked: false },
+    { id: 4, name: "DJ Parti Kedisi", emoji: "😎", quote: "Unts unts!", baseRate: 25, baseCost: 4000, locked: false }
+  ];
 
-  async function initUser() {
-    if (FIREBASE_DB_URL.includes("SENIN-PROJEN")) return;
-    try {
-      const res = await fetch(`${FIREBASE_DB_URL}/arcadeGame/users/${userId}.json`);
-      const existing = await res.json();
-      if (existing) {
-        userData = { ...userData, ...existing };
-      } else {
-        const startParam = tg?.initDataUnsafe?.start_param || "";
-        if (startParam.startsWith("ref_")) {
-          const refId = startParam.replace("ref_", "");
-          if (refId && refId !== userId) {
-            userData.referredBy = refId;
-            rewardReferrer(refId);
+  let state = {
+    name: userName,
+    coins: 100,
+    basket: 0,
+    cats: [1, 0, 0, 0, 0], // Seviyeler (0 = henüz alınmadı)
+    lastSeen: Date.now(),
+    dailyClaimed: "",
+    referrals: 0
+  };
+
+  async function initGame() {
+    if (!FIREBASE_DB_URL.includes("SENIN-PROJEN")) {
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/catFarm/users/${userId}.json`);
+        const saved = await res.json();
+        if (saved) {
+          state = { ...state, ...saved };
+          // Çevrimdışı Üretim Hesaplama
+          const elapsedSec = Math.min(28800, Math.floor((Date.now() - (state.lastSeen || Date.now())) / 1000));
+          const earned = elapsedSec * getTotalRate();
+          if (earned > 0) state.basket += earned;
+        } else {
+          const startParam = tg?.initDataUnsafe?.start_param || "";
+          if (startParam.startsWith("ref_")) {
+            const refId = startParam.replace("ref_", "");
+            if (refId && refId !== userId) rewardReferrer(refId);
           }
+          saveState();
         }
-        await fetch(`${FIREBASE_DB_URL}/arcadeGame/users/${userId}.json`, {
-          method: "PATCH",
-          body: JSON.stringify(userData)
-        });
-      }
-      updateMenuStats();
-      loadAnnouncement();
-    } catch (e) { console.error(e); }
+        loadAnnouncement();
+      } catch (e) {}
+    }
+    renderArena();
+    updateUI();
   }
 
   async function rewardReferrer(refId) {
     try {
-      const r = await fetch(`${FIREBASE_DB_URL}/arcadeGame/users/${refId}.json`);
+      const r = await fetch(`${FIREBASE_DB_URL}/catFarm/users/${refId}.json`);
       const d = await r.json();
       if (d) {
-        await fetch(`${FIREBASE_DB_URL}/arcadeGame/users/${refId}.json`, {
+        await fetch(`${FIREBASE_DB_URL}/catFarm/users/${refId}.json`, {
           method: "PATCH",
-          body: JSON.stringify({
-            bonusLives: (d.bonusLives || 0) + 1,
-            referrals: (d.referrals || 0) + 1,
-            highScore: (d.highScore || 0) + 500
-          })
+          body: JSON.stringify({ coins: (d.coins || 0) + 500, referrals: (d.referrals || 0) + 1 })
         });
       }
     } catch (e) {}
   }
 
-  function updateMenuStats() {
-    document.getElementById("welcomeText").innerText = `Hoş geldin ${userName}! Ekstra Canın: ${userData.bonusLives || 0}`;
-    document.getElementById("bestStats").innerText = `En Yüksek Skor: ${userData.highScore} | Max Bölüm: ${userData.maxLevel}`;
+  async function saveState() {
+    state.lastSeen = Date.now();
+    if (FIREBASE_DB_URL.includes("SENIN-PROJEN")) return;
+    try {
+      await fetch(`${FIREBASE_DB_URL}/catFarm/users/${userId}.json`, {
+        method: "PATCH",
+        body: JSON.stringify(state)
+      });
+    } catch (e) {}
   }
 
-  function shareInvite() {
-    const link = `https://t.me{BOT_USERNAME}?startapp=ref_${userId}`;
-    const text = encodeURIComponent("🚀 NexaStar'da rekorumu geçebilir misin? Katıl ve +1 Ekstra Can kazan!");
-    if (tg) tg.openTelegramLink(`https://t.me{encodeURIComponent(link)}&text=${text}`);
+  function getTotalRate() {
+    return CAT_TYPES.reduce((sum, cat, idx) => sum + (state.cats[idx] * cat.baseRate), 0);
   }
 
-  async function toggleLeaderboard() {
-    const el = document.getElementById("lbContainer");
-    el.classList.toggle("hidden");
-    if (!el.classList.contains("hidden") && !FIREBASE_DB_URL.includes("SENIN-PROJEN")) {
-      const res = await fetch(`${FIREBASE_DB_URL}/arcadeGame/users.json`);
-      const all = await res.json() || {};
-      const sorted = Object.values(all).sort((a, b) => (b.highScore || 0) - (a.highScore || 0)).slice(0, 10);
-      el.innerHTML = sorted.map((u, i) => `
-        <div class="lb-row">
-          <span>#${i+1} ${u.name || "Oyuncu"} (Lv.${u.maxLevel || 1})</span>
-          <strong style="color:#38bdf8">${u.highScore || 0}</strong>
+  function getCatCost(idx) {
+    const lvl = state.cats[idx];
+    return Math.floor(CAT_TYPES[idx].baseCost * Math.pow(1.45, lvl));
+  }
+
+  function renderArena() {
+    const arena = document.getElementById("catArena");
+    arena.innerHTML = CAT_TYPES.map((cat, idx) => {
+      const lvl = state.cats[idx];
+      const isLocked = lvl === 0;
+      return `
+        <div class="cat-slot ${cat.center ? 'center-slot' : ''}" onclick="tapCat(${idx})">
+          <div class="bubble">${isLocked ? 'Kilitli' : cat.quote}</div>
+          ${cat.locked && isLocked ? '<div class="cage-overlay">🔒</div>' : ''}
+          <div class="cat-body" style="opacity:${isLocked ? 0.55 : 1}; animation-delay:${idx * 0.3}s">${cat.emoji}</div>
+          <div class="nest">${isLocked ? 'Mağazadan Aç' : 'Lv.' + lvl + ' (+' + (lvl * cat.baseRate) + '/sn)'}</div>
         </div>
-      `).join("") || "Henüz skor yok.";
+      `;
+    }).join("");
+  }
+
+  function tapCat(idx) {
+    if (state.cats[idx] === 0) {
+      openTab('shop');
+      return;
+    }
+    state.basket += state.cats[idx];
+    if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+    updateUI();
+  }
+
+  function sellBasket() {
+    if (state.basket <= 0) return;
+    state.coins += state.basket;
+    state.basket = 0;
+    if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+    updateUI();
+    saveState();
+  }
+
+  function updateUI() {
+    document.getElementById("coinText").innerText = Math.floor(state.coins).toLocaleString("tr-TR");
+    document.getElementById("rateText").innerText = getTotalRate() + "/sn";
+    document.getElementById("basketText").innerText = Math.floor(state.basket).toLocaleString("tr-TR");
+  }
+
+  // Her saniye otomatik yumak/enerji üretimi
+  setInterval(() => {
+    const rate = getTotalRate();
+    if (rate > 0) {
+      state.basket += rate;
+      updateUI();
+    }
+  }, 1000);
+
+  // 15 saniyede bir otomatik kayıt
+  setInterval(saveState, 15000);
+
+  function closeTab() {
+    document.getElementById("tabModal").classList.add("hidden");
+  }
+
+  async function openTab(tab) {
+    const modal = document.getElementById("tabModal");
+    modal.classList.remove("hidden");
+
+    if (tab === "shop") {
+      modal.innerHTML = `<h2>🛒 KEDİ MAĞAZASI</h2>` + CAT_TYPES.map((cat, idx) => {
+        const lvl = state.cats[idx];
+        const cost = getCatCost(idx);
+        const canBuy = state.coins >= cost;
+        return `
+          <div class="card">
+            <div class="card-info">
+              <h4>${cat.emoji} ${cat.name} (Lv.${lvl})</h4>
+              <p>Üretim: +${cat.baseRate}/sn | Sonraki: +${(lvl + 1) * cat.baseRate}/sn</p>
+            </div>
+            <button class="btn-buy" ${canBuy ? '' : 'disabled'} onclick="buyCat(${idx})">
+              ${lvl === 0 ? 'Aç' : 'Yükselt'}<br>🪙 ${cost}
+            </button>
+          </div>
+        `;
+      }).join("") + `<button class="btn-depo" style="width:100%;margin-top:8px;" onclick="closeTab()">Kapat</button>`;
+    }
+
+    if (tab === "tasks") {
+      const today = new Date().toISOString().slice(0, 10);
+      const claimed = state.dailyClaimed === today;
+      modal.innerHTML = `
+        <h2>📋 KOMİK GÖREVLER</h2>
+        <div class="card">
+          <div class="card-info">
+            <h4>🎁 Günlük Kedi Maması Ödülü</h4>
+            <p>Her gün giriş yap +250 Altın kap!</p>
+          </div>
+          <button class="btn-buy" ${claimed ? 'disabled' : ''} onclick="claimDaily()">${claimed ? 'Alındı ✅' : 'Al (+250)'}</button>
+        </div>
+        <div class="card">
+          <div class="card-info">
+            <h4>🚀 Arkadaş Davet Et (${state.referrals || 0} Davet)</h4>
+            <p>Katılan her arkadaş için +500 Altın kazan!</p>
+          </div>
+          <button class="btn-buy" onclick="shareInvite()">Davet Et</button>
+        </div>
+        <button class="btn-depo" style="width:100%;margin-top:8px;" onclick="closeTab()">Kapat</button>
+      `;
+    }
+
+    if (tab === "leaderboard") {
+      modal.innerHTML = `<h2>🏆 EN ZENGİN KEDİ PATRONLARI</h2><p style="text-align:center;color:#94a3b8;">Yükleniyor...</p>`;
+      let listHtml = "";
+      if (!FIREBASE_DB_URL.includes("SENIN-PROJEN")) {
+        const res = await fetch(`${FIREBASE_DB_URL}/catFarm/users.json`);
+        const all = await res.json() || {};
+        const sorted = Object.values(all).sort((a, b) => (b.coins || 0) - (a.coins || 0)).slice(0, 10);
+        listHtml = sorted.map((u, i) => `
+          <div class="card">
+            <div class="card-info"><h4>#${i + 1} ${u.name || 'KediSever'}</h4></div>
+            <strong style="color:#facc15;">🪙 ${Math.floor(u.coins || 0).toLocaleString("tr-TR")}</strong>
+          </div>
+        `).join("");
+      }
+      modal.innerHTML = `<h2>🏆 EN ZENGİN KEDİ PATRONLARI</h2>${listHtml || '<p style="text-align:center;">Henüz kayıt yok.</p>'}
+        <button class="btn-depo" style="width:100%;margin-top:8px;" onclick="closeTab()">Kapat</button>`;
+    }
+
+    if (tab === "admin") {
+      modal.innerHTML = `
+        <h2>⚙️ ADMİN PANELİ</h2>
+        <input id="annInput" type="text" placeholder="Oyun içi duyuru..." style="padding:12px;border-radius:10px;border:none;margin-bottom:10px;">
+        <button class="btn-buy" style="width:100%;margin-bottom:10px;" onclick="saveAnnounce()">📢 Duyuru Yayınla</button>
+        <button class="btn-depo" style="width:100%;" onclick="closeTab()">Kapat</button>
+      `;
     }
   }
 
+  function buyCat(idx) {
+    const cost = getCatCost(idx);
+    if (state.coins < cost) return;
+    state.coins -= cost;
+    state.cats[idx]++;
+    renderArena();
+    updateUI();
+    saveState();
+    openTab('shop');
+  }
+
+  function claimDaily() {
+    const today = new Date().toISOString().slice(0, 10);
+    if (state.dailyClaimed === today) return;
+    state.dailyClaimed = today;
+    state.coins += 250;
+    updateUI();
+    saveState();
+    openTab('tasks');
+  }
+
+  function shareInvite() {
+    const link = `https://t.me{BOT_USERNAME}/game?startapp=ref_${userId}`;
+    const text = encodeURIComponent("🐱 NexaStar Komik Kediler'e katıl, uzaylı kedilerini besle ve +500 Altın kazan!");
+    if (tg) tg.openTelegramLink(`https://t.me{encodeURIComponent(link)}&text=${text}`);
+  }
+
   async function loadAnnouncement() {
-    const res = await fetch(`${FIREBASE_DB_URL}/arcadeGame/config/announce.json`);
+    const res = await fetch(`${FIREBASE_DB_URL}/catFarm/config/announce.json`);
     const msg = await res.json();
     const bar = document.getElementById("announceBar");
     if (msg) { bar.innerText = "📢 " + msg; bar.classList.remove("hidden"); }
     else { bar.classList.add("hidden"); }
   }
 
-  async function openAdmin() {
-    document.getElementById("adminScreen").classList.remove("hidden");
-    if (!FIREBASE_DB_URL.includes("SENIN-PROJEN")) {
-      const res = await fetch(`${FIREBASE_DB_URL}/arcadeGame/users.json`);
-      const all = await res.json() || {};
-      const count = Object.keys(all).length;
-      document.getElementById("adminStats").innerText = `Toplam Oyuncu: ${count}`;
-    }
-  }
-  function closeAdmin() { document.getElementById("adminScreen").classList.add("hidden"); }
-  async function saveAnnouncement() {
-    const val = document.getElementById("announceInput").value.trim();
-    await fetch(`${FIREBASE_DB_URL}/arcadeGame/config.json`, {
+  async function saveAnnounce() {
+    const val = document.getElementById("annInput").value.trim();
+    await fetch(`${FIREBASE_DB_URL}/catFarm/config.json`, {
       method: "PATCH", body: JSON.stringify({ announce: val })
     });
     loadAnnouncement();
-    closeAdmin();
+    closeTab();
   }
 
-  // --- OYUN MOTORU ---
-  const canvas = document.getElementById("gameCanvas");
-  const ctx = canvas.getContext("2d");
-  let W, H;
-  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
-  window.addEventListener("resize", resize);
-  resize();
-
-  let gameRunning = false;
-  let score = 0, level = 1, lives = 3, levelKills = 0, killsNeeded = 10;
-  let player = { x: W/2, y: H - 100, r: 18, doubleShot: 0, shield: 0 };
-  let bullets = [], enemies = [], particles = [], powerups = [], stars = [];
-  let lastShot = 0, spawnTimer = 0;
-
-  for (let i = 0; i < 60; i++) {
-    stars.push({ x: Math.random()*W, y: Math.random()*H, s: Math.random()*2 + 0.5, v: Math.random()*1.5 + 0.5 });
-  }
-
-  function movePlayer(clientX, clientY) {
-    if (!gameRunning) return;
-    player.x = Math.max(24, Math.min(W - 24, clientX));
-    player.y = Math.max(80, Math.min(H - 40, clientY - 30));
-  }
-  canvas.addEventListener("touchmove", e => { e.preventDefault(); movePlayer(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
-  canvas.addEventListener("touchstart", e => { movePlayer(e.touches[0].clientX, e.touches[0].clientY); });
-  canvas.addEventListener("mousemove", e => { if (e.buttons === 1) movePlayer(e.clientX, e.clientY); });
-
-  function startGame() {
-    document.getElementById("startScreen").classList.add("hidden");
-    document.getElementById("gameOverScreen").classList.add("hidden");
-    score = 0; level = 1; levelKills = 0; killsNeeded = 10;
-    lives = 3 + (userData.bonusLives > 0 ? 1 : 0);
-    if (userData.bonusLives > 0) {
-      userData.bonusLives--;
-      saveProgress();
-    }
-    player = { x: W/2, y: H - 110, r: 18, doubleShot: 0, shield: 0 };
-    bullets = []; enemies = []; particles = []; powerups = [];
-    gameRunning = true;
-    updateHUD();
-    requestAnimationFrame(loop);
-  }
-
-  function showMenu() {
-    document.getElementById("gameOverScreen").classList.add("hidden");
-    document.getElementById("startScreen").classList.remove("hidden");
-    updateMenuStats();
-  }
-
-  function updateHUD() {
-    document.getElementById("hudLevel").innerText = `Bölüm ${level}`;
-    document.getElementById("hudScore").innerText = `Skor: ${score}`;
-    document.getElementById("hudLives").innerText = "❤️".repeat(Math.max(0, lives));
-  }
-
-  function spawnEnemy() {
-    const isBoss = (level % 5 === 0) && enemies.filter(e => e.isBoss).length === 0 && levelKills >= killsNeeded - 1;
-    if (isBoss) {
-      enemies.push({
-        x: W / 2, y: -60, r: 45,
-        hp: 25 + level * 6, maxHp: 25 + level * 6,
-        vx: 2, vy: 0.6, isBoss: true, color: "#f43f5e"
-      });
-      return;
-    }
-    const r = 16 + Math.random() * 8;
-    const hp = 1 + Math.floor(level / 2);
-    enemies.push({
-      x: Math.random() * (W - 60) + 30, y: -30, r,
-      hp, maxHp: hp,
-      vx: (Math.random() - 0.5) * (1 + level * 0.2),
-      vy: 1.8 + level * 0.25 + Math.random(),
-      isBoss: false,
-      color: level % 2 === 0 ? "#a855f7" : "#ec4899"
-    });
-  }
-
-  function createExplosion(x, y, color, count = 12) {
-    for (let i = 0; i < count; i++) {
-      particles.push({
-        x, y,
-        vx: (Math.random() - 0.5) * 6,
-        vy: (Math.random() - 0.5) * 6,
-        life: 25, color
-      });
-    }
-  }
-
-  async function saveProgress() {
-    if (score > userData.highScore) userData.highScore = score;
-    if (level > userData.maxLevel) userData.maxLevel = level;
-    if (FIREBASE_DB_URL.includes("SENIN-PROJEN")) return;
-    try {
-      await fetch(`${FIREBASE_DB_URL}/arcadeGame/users/${userId}.json`, {
-        method: "PATCH",
-        body: JSON.stringify({
-          name: userName,
-          highScore: userData.highScore,
-          maxLevel: userData.maxLevel,
-          bonusLives: userData.bonusLives
-        })
-      });
-    } catch (e) {}
-  }
-
-  function gameOver() {
-    gameRunning = false;
-    saveProgress();
-    document.getElementById("finalStats").innerText = `Skorun: ${score} | Ulaşılan Bölüm: ${level}`;
-    document.getElementById("gameOverScreen").classList.remove("hidden");
-  }
-
-  function loop(now) {
-    if (!gameRunning) return;
-    ctx.clearRect(0, 0, W, H);
-
-    ctx.fillStyle = "rgba(255,255,255,0.6)";
-    stars.forEach(st => {
-      st.y += st.v;
-      if (st.y > H) { st.y = 0; st.x = Math.random() * W; }
-      ctx.fillRect(st.x, st.y, st.s, st.s);
-    });
-
-    if (now - lastShot > 180) {
-      if (player.doubleShot > 0) {
-        bullets.push({ x: player.x - 10, y: player.y - 15, vy: -10 });
-        bullets.push({ x: player.x + 10, y: player.y - 15, vy: -10 });
-        player.doubleShot--;
-      } else {
-        bullets.push({ x: player.x, y: player.y - 18, vy: -10 });
-      }
-      lastShot = now;
-    }
-
-    spawnTimer++;
-    const spawnRate = Math.max(22, 65 - level * 3);
-    if (spawnTimer >= spawnRate) {
-      spawnEnemy();
-      spawnTimer = 0;
-    }
-
-    ctx.save();
-    ctx.translate(player.x, player.y);
-    if (player.shield > 0) {
-      player.shield--;
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(0, 0, player.r + 10, 0, Math.PI * 2); ctx.stroke();
-    }
-    ctx.fillStyle = "#06b6d4";
-    ctx.shadowColor = "#06b6d4"; ctx.shadowBlur = 15;
-    ctx.beginPath();
-    ctx.moveTo(0, -22); ctx.lineTo(18, 16); ctx.lineTo(0, 8); ctx.lineTo(-18, 16);
-    ctx.closePath(); ctx.fill();
-    ctx.restore();
-
-    ctx.fillStyle = "#38bdf8";
-    bullets.forEach((b, i) => {
-      b.y += b.vy;
-      ctx.fillRect(b.x - 2, b.y, 4, 12);
-      if (b.y < -20) bullets.splice(i, 1);
-    });
-
-    enemies.forEach((en, ei) => {
-      en.x += en.vx;
-      en.y += en.vy;
-      if (en.x < en.r || en.x > W - en.r) en.vx *= -1;
-      if (en.isBoss && en.y > 120) en.vy = 0;
-
-      ctx.fillStyle = en.color;
-      ctx.shadowColor = en.color; ctx.shadowBlur = 12;
-      ctx.beginPath(); ctx.arc(en.x, en.y, en.r, 0, Math.PI * 2); ctx.fill();
-      ctx.shadowBlur = 0;
-
-      if (en.isBoss) {
-        ctx.fillStyle = "#1e293b";
-        ctx.fillRect(en.x - 40, en.y - en.r - 14, 80, 6);
-        ctx.fillStyle = "#22c55e";
-        ctx.fillRect(en.x - 40, en.y - en.r - 14, 80 * (en.hp / en.maxHp), 6);
-      }
-
-      bullets.forEach((b, bi) => {
-        if (Math.hypot(b.x - en.x, b.y - en.y) < en.r + 4) {
-          bullets.splice(bi, 1);
-          en.hp--;
-          if (en.hp <= 0) {
-            createExplosion(en.x, en.y, en.color, en.isBoss ? 30 : 12);
-            score += en.isBoss ? 500 : 20 * level;
-            levelKills++;
-            if (Math.random() < 0.18) {
-              const types = ["double", "shield", "life"];
-              powerups.push({ x: en.x, y: en.y, type: types[Math.floor(Math.random()*types.length)] });
-            }
-            enemies.splice(ei, 1);
-
-            if (levelKills >= killsNeeded) {
-              level++;
-              levelKills = 0;
-              killsNeeded = Math.floor(killsNeeded * 1.25);
-              score += 100 * level;
-              saveProgress();
-            }
-            updateHUD();
-          }
-        }
-      });
-
-      if (Math.hypot(player.x - en.x, player.y - en.y) < player.r + en.r - 4) {
-        enemies.splice(ei, 1);
-        createExplosion(player.x, player.y, "#ef4444", 18);
-        if (player.shield <= 0) {
-          lives--;
-          updateHUD();
-          if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("heavy");
-          if (lives <= 0) return gameOver();
-        }
-      }
-
-      if (en.y > H + 40) enemies.splice(ei, 1);
-    });
-
-    powerups.forEach((p, pi) => {
-      p.y += 2.5;
-      ctx.fillStyle = p.type === "double" ? "#eab308" : p.type === "shield" ? "#38bdf8" : "#22c55e";
-      ctx.beginPath(); ctx.arc(p.x, p.y, 11, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#000"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(p.type === "double" ? "2X" : p.type === "shield" ? "K" : "+1", p.x, p.y + 4);
-
-      if (Math.hypot(player.x - p.x, player.y - p.y) < player.r + 12) {
-        if (p.type === "double") player.doubleShot = 350;
-        if (p.type === "shield") player.shield = 350;
-        if (p.type === "life") { lives = Math.min(5, lives + 1); updateHUD(); }
-        powerups.splice(pi, 1);
-      }
-      if (p.y > H + 20) powerups.splice(pi, 1);
-    });
-
-    particles.forEach((pt, i) => {
-      pt.x += pt.vx; pt.y += pt.vy; pt.life--;
-      ctx.fillStyle = pt.color;
-      ctx.fillRect(pt.x, pt.y, 3, 3);
-      if (pt.life <= 0) particles.splice(i, 1);
-    });
-
-    requestAnimationFrame(loop);
-  }
-
-  initUser();
+  initGame();
 </script>
 </body>
 </html>
