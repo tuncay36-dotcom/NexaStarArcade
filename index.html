@@ -35,16 +35,22 @@
     .nav-btn span:first-child { font-size: 22px; }
     .nav-btn.active { color: #38bdf8; }
     .modal-panel { position: fixed; inset: 0; top: 126px; bottom: 72px; z-index: 22; background: rgba(2, 6, 23, 0.98); padding: 14px 14px 24px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; }
-    .modal-panel h2 { font-size: 22px; font-weight: 900; color: #fbbf24; margin-bottom: 10px; }
-    .card { width: 100%; max-width: 390px; background: rgba(30, 41, 59, 0.88); border: 1.5px solid rgba(148, 163, 184, 0.25); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .card-col { width: 100%; max-width: 390px; background: rgba(30, 41, 59, 0.88); border: 1.5px solid rgba(148, 163, 184, 0.25); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
-    .card-title { font-size: 16px; font-weight: 800; color: #fff; }
-    .card-sub { font-size: 13px; color: #cbd5e1; margin-top: 3px; }
-    .btn-small { background: linear-gradient(135deg, #0284c7, #2563eb); border: none; border-radius: 12px; padding: 11px 14px; color: #fff; font-size: 15px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+    .modal-panel h2 { font-size: 21px; font-weight: 900; color: #fbbf24; margin: 6px 0 10px; }
+    .card { width: 100%; max-width: 400px; background: rgba(30, 41, 59, 0.88); border: 1.5px solid rgba(148, 163, 184, 0.25); border-radius: 16px; padding: 13px 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .card-col { width: 100%; max-width: 400px; background: rgba(30, 41, 59, 0.88); border: 1.5px solid rgba(148, 163, 184, 0.25); border-radius: 16px; padding: 15px; margin-bottom: 12px; }
+    .card-title { font-size: 15px; font-weight: 800; color: #fff; }
+    .card-sub { font-size: 13px; color: #cbd5e1; margin-top: 3px; word-break: break-all; }
+    .btn-small { background: linear-gradient(135deg, #0284c7, #2563eb); border: none; border-radius: 12px; padding: 10px 13px; color: #fff; font-size: 14px; font-weight: 900; cursor: pointer; white-space: nowrap; }
     .btn-stars { background: linear-gradient(135deg, #f59e0b, #d97706); color: #030712; }
     .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
     .btn-red { background: linear-gradient(135deg, #ef4444, #b91c1c); }
-    input { width: 100%; padding: 12px; margin: 8px 0; border-radius: 12px; border: 1.5px solid #475569; background: #0f172a; color: #fff; font-size: 15px; font-weight: 700; }
+    input { width: 100%; padding: 12px; margin: 6px 0; border-radius: 12px; border: 1.5px solid #475569; background: #0f172a; color: #fff; font-size: 14px; font-weight: 700; user-select: text; -webkit-user-select: text; }
+    .admin-grid { width: 100%; max-width: 400px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .admin-kpi { background: rgba(15, 23, 42, 0.95); border: 1.5px solid rgba(251, 191, 36, 0.35); border-radius: 12px; padding: 10px 6px; text-align: center; }
+    .admin-kpi strong { display: block; font-size: 20px; color: #fbbf24; margin-top: 2px; }
+    .admin-tabs { width: 100%; max-width: 400px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .admin-tab-btn { padding: 10px 6px; border-radius: 10px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .admin-tab-btn.active { background: #fbbf24; color: #020617; border-color: #fbbf24; }
     .wheel-wrapper { position: relative; width: 250px; height: 250px; margin: 6px auto 12px; display: flex; align-items: center; justify-content: center; }
     .wheel-outer-ring { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, #1e293b 60%, #fbbf24 65%, #b45309 100%); }
     .wheel-svg { width: 228px; height: 228px; border-radius: 50%; z-index: 2; transition: transform 3.8s cubic-bezier(0.12, 0.85, 0.18, 1); }
@@ -92,7 +98,7 @@
     <div class="nav-btn active" id="nav-home" onclick="goHome()"><span>🚀</span><span>3D Race</span></div>
     <div class="nav-btn" id="nav-mining" onclick="openPanel('mining')"><span>⛏️</span><span>Mine/Spin</span></div>
     <div class="nav-btn" id="nav-stars" onclick="openPanel('stars')"><span>⭐</span><span>Stars Shop</span></div>
-    <div class="nav-btn" id="nav-shop" onclick="openPanel('shop')"><span>🛒</span><span>Coin Shop</span></div>
+    <div class="nav-btn" id="nav-shop" onclick="openPanel('shop')"><span>💸</span><span>Wallet/Shop</span></div>
     <div class="nav-btn" id="nav-raid" onclick="openPanel('raid')"><span>⚔️</span><span>Raid</span></div>
   </div>
 
@@ -129,7 +135,7 @@
     minerLevel: 1, minedPending: 0, isVip: false,
     lastMineTime: Date.now(), lastEnergyTime: Date.now(), referrals: 0
   };
-  let appConfig = { announce: "" };
+  let appConfig = { announce: "", minWithdraw: 100 };
 
   function getHourlyMineRate() { return (userState.minerLevel || 1) * 1.5; }
 
@@ -216,7 +222,7 @@
 
   function shareInvite() {
     const link = "https://t.me" + "/" + BOT_USERNAME + "/game?startapp=ref_" + userId;
-    const text = encodeURIComponent("🚀 Join NexaStar 3D! Race in 3D cyberspace, mine Nexa Coins, spin the VIP wheel, and raid vaults!");
+    const text = encodeURIComponent("🚀 Join NexaStar 3D! Race in 3D cyberspace, mine Nexa Coins, spin the VIP wheel, and earn rewards!");
     const tg = getTg();
     if (tg) tg.openTelegramLink("https://t.me" + "/share/url?url=" + encodeURIComponent(link) + "&text=" + text);
   }
@@ -266,7 +272,8 @@
     }
   }
 
-  function applyStarPackage(packId) {
+  async function applyStarPackage(packId) {
+    const pack = STAR_PACKS.find(p => p.id === packId) || { name: packId, stars: 0 };
     if (packId === "energy5") userState.energy += 5;
     if (packId === "spin5") userState.spins += 5;
     if (packId === "turbo") { userState.energy += 10; userState.spins += 5; userState.vault += 1000; }
@@ -277,7 +284,61 @@
       userState.minerLevel = (userState.minerLevel || 1) + 2; userState.isVip = true;
     }
     updateHUD(); saveState();
+    try {
+      await fetch(FIREBASE_DB_URL + "/nexa3d/deposits.json", {
+        method: "POST",
+        body: JSON.stringify({
+          userId: userId, name: userName, username: userHandle,
+          packName: pack.name, stars: pack.stars, date: new Date().toLocaleString("tr-TR")
+        })
+      });
+    } catch (e) {}
     alert("🎉 Payment successful! Package activated.");
+  }
+
+  async function submitWithdraw() {
+    const minW = Number(appConfig.minWithdraw || 100);
+    const amount = parseFloat(document.getElementById("withdrawAmount").value);
+    const wallet = document.getElementById("withdrawWallet").value.trim();
+    if (!amount || amount < minW) { alert("Minimum withdrawal is " + minW + " 🪙 Nexa Coin!"); return; }
+    if (amount > (userState.balance || 0)) { alert("Insufficient Nexa Coin balance!"); return; }
+    if (wallet.length < 4) { alert("Please enter a valid TON wallet address or @username!"); return; }
+
+    userState.balance -= amount;
+    updateHUD();
+    await saveState();
+    await fetch(FIREBASE_DB_URL + "/nexa3d/withdrawals.json", {
+      method: "POST",
+      body: JSON.stringify({
+        userId: userId, name: userName, username: userHandle,
+        amount: amount, wallet: wallet, status: "pending",
+        date: new Date().toLocaleString("tr-TR")
+      })
+    });
+    alert("✅ Withdrawal request submitted! Admin will review and process it soon.");
+    openPanel("shop");
+  }
+
+  async function processWithdrawal(reqId, targetUserId, amount, action) {
+    if (action === "approved") {
+      await fetch(FIREBASE_DB_URL + "/nexa3d/withdrawals/" + reqId + ".json", {
+        method: "PATCH", body: JSON.stringify({ status: "approved" })
+      });
+      alert("✅ Withdrawal marked as PAID!");
+    } else {
+      await fetch(FIREBASE_DB_URL + "/nexa3d/withdrawals/" + reqId + ".json", {
+        method: "PATCH", body: JSON.stringify({ status: "rejected" })
+      });
+      const r = await fetch(FIREBASE_DB_URL + "/nexa3d/users/" + targetUserId + ".json");
+      const u = await r.json();
+      if (u) {
+        await fetch(FIREBASE_DB_URL + "/nexa3d/users/" + targetUserId + ".json", {
+          method: "PATCH", body: JSON.stringify({ balance: (u.balance || 0) + Number(amount) })
+        });
+      }
+      alert("❌ Rejected and refunded " + amount + " 🪙 to user!");
+    }
+    openPanel("admin");
   }
 
   const WHEEL_SLICES = [
@@ -371,9 +432,15 @@
 
   async function saveAdminConfig() {
     const txt = document.getElementById("adminAnnounceInput").value.trim();
-    await fetch(FIREBASE_DB_URL + "/nexa3d/config.json", { method: "PATCH", body: JSON.stringify({ announce: txt }) });
-    alert("✅ Saved!"); loadConfig();
+    const minW = Number(document.getElementById("adminMinWithdrawInput").value) || 100;
+    await fetch(FIREBASE_DB_URL + "/nexa3d/config.json", {
+      method: "PATCH", body: JSON.stringify({ announce: txt, minWithdraw: minW })
+    });
+    alert("✅ Settings Saved!"); loadConfig();
   }
+
+  let adminSubTab = "withdraws";
+  function setAdminSubTab(t) { adminSubTab = t; openPanel("admin"); }
 
   async function openPanel(tab) {
     isRunning = false;
@@ -411,7 +478,26 @@
     }
 
     if (tab === "shop") {
-      panel.innerHTML = `<h2>🛒 COIN & GEM SHOP</h2>
+      const minW = appConfig.minWithdraw || 100;
+      const wRes = await fetch(FIREBASE_DB_URL + "/nexa3d/withdrawals.json");
+      const wAll = await wRes.json() || {};
+      const myW = Object.values(wAll).filter(w => String(w.userId) === userId).reverse().slice(0, 5);
+      const myWHtml = myW.map(w => `
+        <div class="card">
+          <div><div class="card-title">${w.amount} 🪙 → ${w.wallet}</div><div class="card-sub">${w.date || ''}</div></div>
+          <span style="font-weight:900;color:${w.status === 'approved' ? '#4ade80' : (w.status === 'rejected' ? '#ef4444' : '#fbbf24')};">${w.status.toUpperCase()}</span>
+        </div>`).join("");
+
+      panel.innerHTML = `
+        <h2>💸 WITHDRAW NEXA COIN</h2>
+        <div class="card-col" style="border-color:#4ade80;">
+          <div class="card-title">Available: <span style="color:#4ade80;">${(userState.balance || 0).toFixed(2)} 🪙</span> (Min: ${minW} 🪙)</div>
+          <input id="withdrawAmount" type="number" placeholder="Amount (Min ${minW} Nexa Coin)" />
+          <input id="withdrawWallet" type="text" placeholder="TON Wallet Address or @username" />
+          <button class="btn-primary" style="max-width:100%;" onclick="submitWithdraw()">💸 Request Withdrawal</button>
+        </div>
+        ${myWHtml}
+        <h2>🛒 COIN & GEM SHOP</h2>
         <div class="card-col" style="text-align:center;">
           <div style="font-size:14px;">1,000 💎 = <strong style="color:#4ade80;">10.00 🪙</strong></div>
           <button class="btn-small" style="margin-top:8px;width:100%;" onclick="convertGems()">🔄 Convert 1,000 💎 → 10.00 🪙</button>
@@ -437,8 +523,74 @@
     }
 
     if (tab === "admin") {
-      panel.innerHTML = `<h2>⚙️ ADMIN PANEL</h2><div class="card-col"><div class="card-title">📢 Announcement</div>
-        <input id="adminAnnounceInput" value="${appConfig.announce || ''}" /><button class="btn-primary" style="max-width:100%;" onclick="saveAdminConfig()">Save</button></div>`;
+      const [uRes, wRes, dRes] = await Promise.all([
+        fetch(FIREBASE_DB_URL + "/nexa3d/users.json"),
+        fetch(FIREBASE_DB_URL + "/nexa3d/withdrawals.json"),
+        fetch(FIREBASE_DB_URL + "/nexa3d/deposits.json")
+      ]);
+      const users = await uRes.json() || {};
+      const withdraws = await wRes.json() || {};
+      const deposits = await dRes.json() || {};
+
+      const totalUsers = Object.keys(users).length;
+      const totalStars = Object.values(deposits).reduce((acc, d) => acc + Number(d.stars || 0), 0);
+      const pendingW = Object.entries(withdraws).filter(([_, w]) => w.status === "pending");
+
+      let subContent = "";
+      if (adminSubTab === "withdraws") {
+        const allW = Object.entries(withdraws).reverse();
+        subContent = allW.length ? allW.map(([id, w]) => `
+          <div class="card-col" style="border-color:${w.status === 'pending' ? '#fbbf24' : '#475569'};">
+            <div style="display:flex;justify-content:space-between;">
+              <div class="card-title">${w.name} (@${w.username || 'yok'})</div>
+              <strong style="color:#4ade80;">${w.amount} 🪙</strong>
+            </div>
+            <div class="card-sub">Cüzdan: <strong>${w.wallet}</strong></div>
+            <div class="card-sub">Tarih: ${w.date || '-'} | Durum: <strong>${w.status.toUpperCase()}</strong></div>
+            ${w.status === "pending" ? `
+              <div style="display:flex;gap:8px;margin-top:10px;">
+                <button class="btn-small btn-green" style="flex:1;" onclick="processWithdrawal('${id}', '${w.userId}', ${w.amount}, 'approved')">✅ Ödendi Onayla</button>
+                <button class="btn-small btn-red" style="flex:1;" onclick="processWithdrawal('${id}', '${w.userId}', ${w.amount}, 'rejected')">❌ Reddet & İade</button>
+              </div>` : ''}
+          </div>`).join("") : `<div class="card"><div class="card-sub">Henüz para çekme talebi yok.</div></div>`;
+      }
+
+      if (adminSubTab === "deposits") {
+        const allD = Object.values(deposits).reverse();
+        subContent = allD.length ? allD.map(d => `
+          <div class="card">
+            <div>
+              <div class="card-title">${d.name} (@${d.username || 'yok'})</div>
+              <div class="card-sub">${d.packName} • ${d.date || ''}</div>
+            </div>
+            <strong style="color:#fbbf24;font-size:18px;">+${d.stars} ⭐</strong>
+          </div>`).join("") : `<div class="card"><div class="card-sub">Henüz Stars ödemesi yok.</div></div>`;
+      }
+
+      if (adminSubTab === "settings") {
+        subContent = `
+          <div class="card-col">
+            <div class="card-title">📢 Küresel Duyuru Bandı</div>
+            <input id="adminAnnounceInput" value="${appConfig.announce || ''}" placeholder="Duyuru metni..." />
+            <div class="card-title" style="margin-top:8px;">💸 Minimum Çekim Limiti (Nexa Coin)</div>
+            <input id="adminMinWithdrawInput" type="number" value="${appConfig.minWithdraw || 100}" />
+            <button class="btn-primary" style="max-width:100%;margin-top:8px;" onclick="saveAdminConfig()">Ayarları Kaydet</button>
+          </div>`;
+      }
+
+      panel.innerHTML = `
+        <h2>⚙️ ADMIN KONTROL MERKEZİ</h2>
+        <div class="admin-grid">
+          <div class="admin-kpi"><span>👥 Oyuncu</span><strong>${totalUsers}</strong></div>
+          <div class="admin-kpi"><span>⭐ Yatırım</span><strong>${totalStars} ⭐</strong></div>
+          <div class="admin-kpi"><span>⏳ Bekleyen</span><strong>${pendingW.length}</strong></div>
+        </div>
+        <div class="admin-tabs">
+          <button class="admin-tab-btn ${adminSubTab === 'withdraws' ? 'active' : ''}" onclick="setAdminSubTab('withdraws')">💸 Çekimler (${pendingW.length})</button>
+          <button class="admin-tab-btn ${adminSubTab === 'deposits' ? 'active' : ''}" onclick="setAdminSubTab('deposits')">⭐ Yatırımlar</button>
+          <button class="admin-tab-btn ${adminSubTab === 'settings' ? 'active' : ''}" onclick="setAdminSubTab('settings')">🛠️ Ayarlar</button>
+        </div>
+        ${subContent}`;
     }
   }
 
