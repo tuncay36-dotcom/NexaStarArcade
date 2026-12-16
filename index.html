@@ -11,6 +11,7 @@
       background: #030712;
       color: #f8fafc;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 16px;
       overflow: hidden;
       height: 100vh;
     }
@@ -22,149 +23,185 @@
       z-index: 1;
     }
 
-    /* Üst Bilgi Çubuğu */
     .top-hud {
       position: fixed;
       top: 10px; left: 10px; right: 10px;
       z-index: 10;
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
       pointer-events: none;
     }
-    .pill {
-      background: rgba(15, 23, 42, 0.88);
+    .stat-box {
+      background: rgba(15, 23, 42, 0.92);
       backdrop-filter: blur(10px);
-      border: 1px solid rgba(56, 189, 248, 0.38);
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      display: flex; align-items: center; gap: 4px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      padding: 8px 12px;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+    }
+    .stat-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .stat-big-num {
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-top: 2px;
     }
     .gold-text { color: #fbbf24; }
-    .cyan-text { color: #38bdf8; }
     .green-text { color: #4ade80; }
+    .cyan-text { color: #38bdf8; }
+
+    .sub-hud {
+      position: fixed;
+      top: 84px; left: 10px; right: 10px;
+      z-index: 10;
+      display: flex; justify-content: space-between; gap: 8px;
+      pointer-events: none;
+    }
+    .sub-pill {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      border-radius: 12px;
+      padding: 6px 10px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .sub-pill strong {
+      font-size: 24px;
+      font-weight: 900;
+    }
 
     .run-hud {
       position: fixed;
-      top: 52px; left: 50%; transform: translateX(-50%);
+      top: 138px; left: 50%; transform: translateX(-50%);
       z-index: 10;
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(251, 191, 36, 0.55);
-      padding: 7px 16px; border-radius: 999px;
-      font-size: 12px; font-weight: 800; color: #fde68a;
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid #fbbf24;
+      padding: 8px 18px; border-radius: 999px;
+      font-size: 16px; font-weight: 900; color: #fde68a;
       pointer-events: none;
       white-space: nowrap;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.7);
     }
 
     .announce-bar {
-      position: fixed; top: 50px; left: 10px; right: 10px; z-index: 10;
-      background: rgba(251, 191, 36, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.5);
-      color: #fde68a; border-radius: 10px;
-      padding: 5px 10px; font-size: 11px; text-align: center;
+      position: fixed; top: 136px; left: 10px; right: 10px; z-index: 10;
+      background: rgba(251, 191, 36, 0.2);
+      border: 1.5px solid #fbbf24;
+      color: #fde68a; border-radius: 12px;
+      padding: 8px 12px; font-size: 14px; font-weight: 700; text-align: center;
       pointer-events: none;
     }
     .hidden { display: none !important; }
 
     .center-overlay {
-      position: fixed; inset: 0; bottom: 64px; z-index: 20;
-      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.58), rgba(3, 7, 18, 0.86));
+      position: fixed; inset: 0; top: 132px; bottom: 72px; z-index: 20;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.65), rgba(3, 7, 18, 0.9));
       backdrop-filter: blur(4px);
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
-      padding: 18px; text-align: center;
+      padding: 16px; text-align: center;
+      overflow-y: auto;
     }
     .brand-title {
-      font-size: 32px; font-weight: 900; letter-spacing: 2px;
+      font-size: 36px; font-weight: 900; letter-spacing: 1.5px;
       background: linear-gradient(135deg, #38bdf8, #818cf8, #fbbf24);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
     .subtitle {
-      color: #cbd5e1; font-size: 13px; max-width: 290px; margin-bottom: 14px; line-height: 1.4;
+      color: #e2e8f0; font-size: 16px; font-weight: 600; max-width: 320px; margin-bottom: 14px; line-height: 1.4;
     }
     .btn-primary {
-      width: 100%; max-width: 280px;
-      padding: 14px; margin: 5px 0;
-      border: none; border-radius: 14px;
-      font-size: 14px; font-weight: 800; letter-spacing: 0.4px;
+      width: 100%; max-width: 310px;
+      padding: 16px; margin: 6px 0;
+      border: none; border-radius: 16px;
+      font-size: 17px; font-weight: 900;
       color: #030712;
       background: linear-gradient(135deg, #38bdf8, #fbbf24);
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.4);
       cursor: pointer;
     }
     .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-glass {
-      width: 100%; max-width: 280px;
-      padding: 12px; margin: 5px 0;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 14px;
-      background: rgba(30, 41, 59, 0.88);
-      color: #f8fafc; font-size: 13px; font-weight: 700;
+      width: 100%; max-width: 310px;
+      padding: 14px; margin: 6px 0;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      border-radius: 16px;
+      background: rgba(30, 41, 59, 0.92);
+      color: #f8fafc; font-size: 16px; font-weight: 800;
       cursor: pointer;
     }
 
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
-      background: rgba(9, 13, 26, 0.97);
-      border-top: 1px solid rgba(56, 189, 248, 0.25);
+      background: rgba(9, 13, 26, 0.98);
+      border-top: 2px solid rgba(56, 189, 248, 0.3);
       display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 8px 2px 11px; text-align: center;
+      padding: 8px 2px 12px; text-align: center;
     }
     .nav-btn {
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 10px; font-weight: 700; color: #64748b; cursor: pointer;
+      font-size: 12px; font-weight: 800; color: #94a3b8; cursor: pointer;
     }
-    .nav-btn span:first-child { font-size: 18px; }
+    .nav-btn span:first-child { font-size: 22px; }
     .nav-btn.active { color: #38bdf8; }
 
     .modal-panel {
-      position: fixed; inset: 0; bottom: 62px; z-index: 22;
-      background: rgba(3, 7, 18, 0.97);
+      position: fixed; inset: 0; top: 132px; bottom: 72px; z-index: 22;
+      background: rgba(3, 7, 18, 0.98);
       backdrop-filter: blur(12px);
-      padding: 58px 14px 20px; overflow-y: auto;
+      padding: 16px 14px 24px; overflow-y: auto;
       display: flex; flex-direction: column; align-items: center;
     }
     .modal-panel h2 {
-      font-size: 19px; font-weight: 800; color: #fbbf24; margin-bottom: 10px; letter-spacing: 0.8px;
+      font-size: 23px; font-weight: 900; color: #fbbf24; margin-bottom: 12px; letter-spacing: 0.5px;
     }
     .card {
-      width: 100%; max-width: 370px;
-      background: rgba(30, 41, 59, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
+      width: 100%; max-width: 390px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1.5px solid rgba(148, 163, 184, 0.25);
+      border-radius: 16px; padding: 14px 16px; margin-bottom: 12px;
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     .card-col {
-      width: 100%; max-width: 370px;
-      background: rgba(30, 41, 59, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 14px; padding: 14px; margin-bottom: 10px;
+      width: 100%; max-width: 390px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1.5px solid rgba(148, 163, 184, 0.25);
+      border-radius: 16px; padding: 16px; margin-bottom: 12px;
     }
-    .card-title { font-size: 14px; font-weight: 700; color: #fff; }
-    .card-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; line-height: 1.35; }
+    .card-title { font-size: 17px; font-weight: 800; color: #fff; }
+    .card-sub { font-size: 14px; color: #cbd5e1; margin-top: 4px; line-height: 1.4; }
+    .big-price-num { font-size: 26px; font-weight: 900; color: #4ade80; }
     .btn-small {
       background: linear-gradient(135deg, #0284c7, #2563eb);
-      border: none; border-radius: 10px;
-      padding: 9px 12px; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+      border: none; border-radius: 12px;
+      padding: 12px 16px; color: #fff; font-size: 16px; font-weight: 900; cursor: pointer;
       white-space: nowrap;
     }
     .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
     .btn-red { background: linear-gradient(135deg, #ef4444, #b91c1c); }
 
     input {
-      width: 100%; padding: 11px 12px; margin: 6px 0;
-      border-radius: 10px; border: 1px solid #334155;
-      background: #0f172a; color: #fff; font-size: 13px;
+      width: 100%; padding: 14px; margin: 8px 0;
+      border-radius: 12px; border: 1.5px solid #475569;
+      background: #0f172a; color: #fff; font-size: 16px; font-weight: 700;
     }
 
-    /* Yeni VIP Şans Çarkı Tasarımı */
     .wheel-wrapper {
       position: relative;
-      width: 256px; height: 256px;
+      width: 260px; height: 260px;
       margin: 8px auto 14px;
       display: flex; align-items: center; justify-content: center;
     }
@@ -172,32 +209,29 @@
       position: absolute; inset: 0;
       border-radius: 50%;
       background: radial-gradient(circle, #1e293b 60%, #fbbf24 65%, #b45309 100%);
-      box-shadow: 0 0 35px rgba(251, 191, 36, 0.45), inset 0 0 15px rgba(0,0,0,0.8);
+      box-shadow: 0 0 35px rgba(251, 191, 36, 0.45);
     }
     .wheel-svg {
-      width: 232px; height: 232px;
+      width: 236px; height: 236px;
       border-radius: 50%;
       z-index: 2;
       transition: transform 3.8s cubic-bezier(0.12, 0.85, 0.18, 1);
-      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.6));
     }
     .wheel-pointer {
       position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
       z-index: 6;
       width: 0; height: 0;
-      border-left: 14px solid transparent;
-      border-right: 14px solid transparent;
-      border-top: 28px solid #ef4444;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.8));
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 30px solid #ef4444;
     }
     .wheel-hub {
       position: absolute; z-index: 5;
-      width: 56px; height: 56px; border-radius: 50%;
+      width: 60px; height: 60px; border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #fde047, #d97706);
       border: 4px solid #0f172a;
       display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 11px; color: #0f172a;
-      box-shadow: 0 0 15px rgba(251, 191, 36, 0.8);
+      font-weight: 900; font-size: 13px; color: #0f172a;
     }
   </style>
 </head>
@@ -205,47 +239,50 @@
 
   <canvas id="canvas3d"></canvas>
 
-  <!-- Üst Bilgi Çubuğu -->
   <div class="top-hud">
-    <div class="pill">💵 <span class="green-text" id="hudBalance">0.00</span></div>
-    <div class="pill">💎 <span class="gold-text" id="hudVault">250</span></div>
-    <div class="pill">⚡ <span class="cyan-text" id="hudEnergy">5/5</span></div>
-    <div class="pill">🎰 <span class="gold-text" id="hudSpins">3</span></div>
+    <div class="stat-box">
+      <span class="stat-label">💵 KREDİ BAKİYE</span>
+      <span class="stat-big-num green-text" id="hudBalance">0.00</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">💎 OYUN ELMASI</span>
+      <span class="stat-big-num gold-text" id="hudVault">250</span>
+    </div>
   </div>
 
-  <div id="liveRunHud" class="run-hud hidden">🛡️ Kalkan: 3 | Mesafe: 0m | +0 💎</div>
+  <div class="sub-hud">
+    <div class="sub-pill">⚡ Enerji: <strong class="cyan-text" id="hudEnergy">5/5</strong></div>
+    <div class="sub-pill">🎰 Çark: <strong class="gold-text" id="hudSpins">3</strong></div>
+  </div>
+
+  <div id="liveRunHud" class="run-hud hidden">🛡️ ❤️❤️❤️ | 0m | +0 💎</div>
   <div id="announceBar" class="announce-bar hidden"></div>
 
-  <!-- Ana 3D Başlangıç Ekranı -->
   <div id="homeOverlay" class="center-overlay">
     <div class="brand-title">NEXASTAR 3D</div>
-    <div class="subtitle">3 Kalkanla rahatça yarış, altın kristalleri topla, VIP şans çarkını çevir ve madencilik yap!</div>
-    <div style="margin-bottom:12px; font-size:12px; color:#38bdf8;" id="runScoreHud">Rekor: 0m | Maden Hızı: 1.50/saat</div>
+    <div class="subtitle" id="runScoreHud">Rekor Mesafe: 0m | Maden: 1.50/saat</div>
     <button class="btn-primary" id="playBtn" onclick="start3DRun()">🚀 3D SÜRÜŞÜ BAŞLAT (-1 ⚡)</button>
-    <button class="btn-glass" onclick="openPanel('mining')">🎰 VIP Çark & Madencilik (<span id="spinCountBtn">3</span> Hak)</button>
-    <button class="btn-glass" onclick="openPanel('wallet')">💳 Para Yatır / Çek & Hak Satın Al</button>
+    <button class="btn-glass" onclick="openPanel('mining')">🎰 VIP Çark & Madencilik (<span id="spinCountBtn">3</span>)</button>
+    <button class="btn-glass" onclick="openPanel('wallet')">💳 Bakiye Yükle & Hak Satın Al</button>
     <button class="btn-glass" onclick="shareInvite()">🎁 Arkadaş Davet Et (+2 ⚡ & +1 🎰)</button>
     <button id="adminMenuBtn" class="btn-glass hidden" style="border-color:#ef4444;color:#fca5a5;" onclick="openPanel('admin')">⚙️ Admin Kontrol Paneli</button>
   </div>
 
-  <!-- 3D Sürüş Bitti Ekranı -->
   <div id="resultOverlay" class="center-overlay hidden">
     <div class="brand-title">SÜRÜŞ TAMAMLANDI</div>
-    <div class="subtitle" id="resultSummary">Toplanan Enerji: +0 💎</div>
+    <div class="subtitle" id="resultSummary">Toplanan Elmas: +0 💎</div>
     <button class="btn-primary" onclick="start3DRun()">🔄 TEKRAR YARIŞ (-1 ⚡)</button>
     <button class="btn-glass" onclick="openPanel('shop')">⚡ Ekstra Hak Satın Al</button>
     <button class="btn-glass" onclick="goHome()">🏠 Ana Üs</button>
   </div>
 
-  <!-- Dinamik Sekme Paneli -->
   <div id="panelModal" class="modal-panel hidden"></div>
 
-  <!-- 5'li Alt Navigasyon -->
   <div class="bottom-nav">
     <div class="nav-btn active" id="nav-home" onclick="goHome()"><span>🚀</span><span>3D Yarış</span></div>
     <div class="nav-btn" id="nav-mining" onclick="openPanel('mining')"><span>🎰</span><span>Çark/Maden</span></div>
     <div class="nav-btn" id="nav-shop" onclick="openPanel('shop')"><span>🛒</span><span>Hak Al</span></div>
-    <div class="nav-btn" id="nav-wallet" onclick="openPanel('wallet')"><span>💳</span><span>Cüzdan</span></div>
+    <div class="nav-btn" id="nav-wallet" onclick="openPanel('wallet')"><span>💳</span><span>Yükle</span></div>
     <div class="nav-btn" id="nav-raid" onclick="openPanel('raid')"><span>⚔️</span><span>Baskın</span></div>
   </div>
 
@@ -285,7 +322,7 @@
   };
 
   let appConfig = {
-    depositAddress: "TRC20: TAdminCuzdanAdresiniziBurayaYazin",
+    depositAddress: "TRC20 / IBAN: Admin Panelinden Güncelleyin",
     announce: ""
   };
 
@@ -386,7 +423,7 @@
     document.getElementById("hudEnergy").innerText = `${userState.energy}/${userState.maxEnergy}`;
     document.getElementById("hudSpins").innerText = userState.spins;
     document.getElementById("spinCountBtn").innerText = userState.spins;
-    document.getElementById("runScoreHud").innerText = `Rekor: ${userState.bestDist}m | Maden Hızı: ${getHourlyMineRate().toFixed(2)}/saat`;
+    document.getElementById("runScoreHud").innerText = `Rekor: ${userState.bestDist}m | Maden: ${getHourlyMineRate().toFixed(2)}/saat`;
     document.getElementById("playBtn").disabled = userState.energy <= 0;
   }
 
@@ -412,14 +449,13 @@
     updateHUD();
   }
 
-  // VIP Çark Dilimleri (6 Renkli Dilim + Yazılı Etiketler)
   const WHEEL_SLICES = [
-    { text: "+500 💎", color: "#0284c7", full: "+500 💎 Kasa Bonusu!", apply: () => { userState.vault += 500; } },
+    { text: "+500 💎", color: "#0284c7", full: "+500 💎 Elmas Bonusu!", apply: () => { userState.vault += 500; } },
     { text: "+2 ⚡", color: "#7c3aed", full: "+2 ⚡ Ekstra Enerji!", apply: () => { userState.energy += 2; } },
-    { text: "+5.00 💵", color: "#16a34a", full: "+5.00 💵 Cüzdan Ödülü!", apply: () => { userState.balance = (userState.balance || 0) + 5; } },
-    { text: "+250 💎", color: "#d97706", full: "+250 💎 Hızlı Kazanç!", apply: () => { userState.vault += 250; } },
+    { text: "+5.00 💵", color: "#16a34a", full: "+5.00 💵 Kredi Ödülü!", apply: () => { userState.balance = (userState.balance || 0) + 5; } },
+    { text: "+250 💎", color: "#d97706", full: "+250 💎 Hızlı Elmas!", apply: () => { userState.vault += 250; } },
     { text: "+2 🎰", color: "#db2777", full: "+2 🎰 Ekstra Çark Hakkı!", apply: () => { userState.spins += 2; } },
-    { text: "+1000 💎", color: "#2563eb", full: "+1.000 💎 MEGA ÖDÜL!", apply: () => { userState.vault += 1000; } }
+    { text: "+1000 💎", color: "#2563eb", full: "+1.000 💎 MEGA ELMAS!", apply: () => { userState.vault += 1000; } }
   ];
 
   function buildWheelSVG() {
@@ -442,11 +478,10 @@
 
       paths += `
         <path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z" fill="${s.color}" stroke="#fbbf24" stroke-width="2.5"/>
-        <text x="${tx}" y="${ty}" fill="#ffffff" font-size="13" font-weight="900" text-anchor="middle" dominant-baseline="middle"
+        <text x="${tx}" y="${ty}" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle" dominant-baseline="middle"
               transform="rotate(${midDeg + 90}, ${tx}, ${ty})">${s.text}</text>
       `;
     });
-    // Dış çember ışık noktaları
     let dots = "";
     for (let d = 0; d < 12; d++) {
       const a = (d * 30 * Math.PI) / 180;
@@ -478,22 +513,22 @@
           ${buildWheelSVG()}
           <div class="wheel-hub">NEXA</div>
         </div>
-        <div id="spinResult" style="font-size:15px;font-weight:800;color:#4ade80;min-height:22px;margin-bottom:8px;"></div>
+        <div id="spinResult" style="font-size:17px;font-weight:900;color:#4ade80;min-height:26px;margin-bottom:8px;"></div>
         <button class="btn-primary" id="spinBtn" ${userState.spins <= 0 ? 'disabled' : ''} onclick="spinWheel()">
           🎯 ÇARKI ÇEVİR (${userState.spins} Hak)
         </button>
 
-        <h2 style="margin-top:16px;">⛏️ SİBER MADENCİLİK</h2>
+        <h2 style="margin-top:18px;">⛏️ SİBER MADENCİLİK</h2>
         <div class="card-col" style="border-color:#4ade80;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <div>
               <div class="card-title">⚡ Kuantum Rig (Seviye ${userState.minerLevel})</div>
-              <div class="card-sub">Saatlik Üretim: <strong style="color:#4ade80;">${getHourlyMineRate().toFixed(2)} 💵/saat</strong></div>
+              <div class="card-sub">Saatlik Üretim: <strong style="color:#4ade80;font-size:18px;">${getHourlyMineRate().toFixed(2)} 💵</strong></div>
             </div>
-            <button class="btn-small btn-green" onclick="claimMining()">Topla (<span id="liveMineVal">${(userState.minedPending || 0).toFixed(4)}</span>)</button>
+            <button class="btn-small btn-green" onclick="claimMining()">Topla<br><span style="font-size:20px;" id="liveMineVal">${(userState.minedPending || 0).toFixed(4)}</span></button>
           </div>
-          <button class="btn-glass" style="max-width:100%;margin-top:10px;" onclick="upgradeMiner(${upgradeMineCost})">
-            ⬆️ Rig Seviyesini Yükselt (${upgradeMineCost} 💵)
+          <button class="btn-glass" style="max-width:100%;margin-top:12px;" onclick="upgradeMiner(${upgradeMineCost})">
+            ⬆️ Rig Yükselt (${upgradeMineCost} 💵)
           </button>
         </div>
       `;
@@ -501,70 +536,62 @@
 
     if (tab === "shop") {
       panel.innerHTML = `
-        <h2>🛒 HAK & GÜÇ PAKETLERİ</h2>
-        <p style="color:#94a3b8;font-size:12px;margin-bottom:10px;">Cüzdan bakiyenle ekstra sürüş hakkı, çark hakkı ve çarpan satın al.</p>
+        <h2>🛒 HAK & VIP PAKETLER</h2>
         <div class="card">
           <div>
             <div class="card-title">⚡ +5 Sürüş Enerjisi</div>
             <div class="card-sub">Anında 5 adet 3D yarış hakkı ekler.</div>
           </div>
-          <button class="btn-small btn-green" onclick="buyPack('energy5', 25)">25 💵</button>
+          <button class="btn-small btn-green" onclick="buyPack('energy5', 25)"><span class="big-price-num" style="color:#fff;">25</span> 💵</button>
         </div>
         <div class="card">
           <div>
             <div class="card-title">🎰 +5 Şans Çarkı Hakkı</div>
-            <div class="card-sub">5 adet ekstra çark çevirme hakkı verir.</div>
+            <div class="card-sub">5 adet VIP çark çevirme hakkı.</div>
           </div>
-          <button class="btn-small btn-green" onclick="buyPack('spin5', 40)">40 💵</button>
+          <button class="btn-small btn-green" onclick="buyPack('spin5', 40)"><span class="big-price-num" style="color:#fff;">40</span> 💵</button>
         </div>
         <div class="card">
           <div>
             <div class="card-title">👑 VIP Mega Paket</div>
-            <div class="card-sub">+15 Enerji + 10 Çark + 2.500 💎 Kasa Bonusu</div>
+            <div class="card-sub">+15 Enerji + 10 Çark + 2.500 💎</div>
           </div>
-          <button class="btn-small btn-green" onclick="buyPack('vip', 100)">100 💵</button>
+          <button class="btn-small btn-green" onclick="buyPack('vip', 100)"><span class="big-price-num" style="color:#fff;">100</span> 💵</button>
         </div>
         <div class="card">
           <div>
-            <div class="card-title">💎 Kazanç Çarpanı (${userState.multiplier}x → ${userState.multiplier + 1}x)</div>
-            <div class="card-sub">Oyun içi 💎 elmaslarla çarpanını yükselt.</div>
+            <div class="card-title">💎 Skor Çarpanı (${userState.multiplier}x → ${userState.multiplier + 1}x)</div>
+            <div class="card-sub">Oyun elmasıyla çarpanını artır.</div>
           </div>
-          <button class="btn-small" onclick="buyGemUpgrade(${userState.multiplier * 400})">${userState.multiplier * 400} 💎</button>
+          <button class="btn-small" onclick="buyGemUpgrade(${userState.multiplier * 400})"><span style="font-size:20px;">${userState.multiplier * 400}</span> 💎</button>
         </div>
       `;
     }
 
     if (tab === "wallet") {
       panel.innerHTML = `
-        <h2>💳 CÜZDAN & İŞLEMLER</h2>
+        <h2>💳 KREDİ YÜKLE & DÖNÜŞTÜR</h2>
         <div class="card-col" style="text-align:center;border-color:#38bdf8;">
-          <div style="font-size:12px;color:#94a3b8;">Kullanılabilir Bakiye</div>
-          <div style="font-size:28px;font-weight:900;color:#4ade80;margin:4px 0;">${(userState.balance || 0).toFixed(2)} 💵</div>
-          <div style="font-size:12px;color:#fbbf24;">Oyun Kasası: ${Math.floor(userState.vault || 0).toLocaleString("tr-TR")} 💎 (1.000 💎 = 10 💵)</div>
-          <button class="btn-small" style="margin-top:8px;" onclick="convertGems()">🔄 1.000 💎 → 10 💵 Dönüştür</button>
+          <div style="font-size:15px;font-weight:800;color:#cbd5e1;">Mevcut Kredi Bakiyen</div>
+          <div style="font-size:40px;font-weight:900;color:#4ade80;margin:6px 0;">${(userState.balance || 0).toFixed(2)} 💵</div>
+          <div style="font-size:15px;color:#fbbf24;font-weight:700;">Oyun Elması: <strong style="font-size:24px;">${Math.floor(userState.vault || 0).toLocaleString("tr-TR")}</strong> 💎</div>
+          <button class="btn-small" style="margin-top:10px;width:100%;" onclick="convertGems()">🔄 1.000 💎 → 10 💵 Krediye Çevir</button>
         </div>
 
         <div class="card-col">
-          <div class="card-title" style="color:#38bdf8;margin-bottom:6px;">📥 Para Yatırma Talebi</div>
-          <div class="card-sub" style="background:#0f172a;padding:8px;border-radius:8px;word-break:break-all;color:#fde68a;">
+          <div class="card-title" style="color:#38bdf8;margin-bottom:6px;">📥 Kredi Yükleme Bildirimi</div>
+          <div class="card-sub" style="background:#0f172a;padding:10px;border-radius:10px;word-break:break-all;color:#fde68a;font-weight:700;">
             ${appConfig.depositAddress}
           </div>
-          <input id="depAmount" type="number" placeholder="Yatırılan Tutar (Örn: 100)" />
-          <input id="depNote" type="text" placeholder="Gönderen Adı veya TXID / Açıklama" />
-          <button class="btn-primary" style="max-width:100%;" onclick="submitDeposit()">✅ Yatırım Bildirimi Gönder</button>
-        </div>
-
-        <div class="card-col">
-          <div class="card-title" style="color:#fbbf24;margin-bottom:6px;">📤 Para Çekme Talebi</div>
-          <input id="withAmount" type="number" placeholder="Çekilecek Tutar (Min: 50)" />
-          <input id="withAddress" type="text" placeholder="IBAN veya TRC20 Cüzdan Adresiniz" />
-          <button class="btn-glass" style="max-width:100%;border-color:#fbbf24;color:#fbbf24;" onclick="submitWithdraw()">💸 Çekim Talebi Oluştur</button>
+          <input id="depAmount" type="number" placeholder="Yüklenen Tutar (Örn: 100)" />
+          <input id="depNote" type="text" placeholder="Gönderen Adı veya İşlem Kodu (TXID)" />
+          <button class="btn-primary" style="max-width:100%;" onclick="submitDeposit()">✅ Yükleme Bildirimi Gönder</button>
         </div>
       `;
     }
 
     if (tab === "raid") {
-      panel.innerHTML = `<h2>⚔️ KASA BASKINI & SIRALAMA</h2><p style="color:#94a3b8;font-size:12px;margin-bottom:10px;">Rakiplerinin kasasına baskın yapıp %15 elmas ganimet al!</p>`;
+      panel.innerHTML = `<h2>⚔️ KASA BASKINI & SIRALAMA</h2><p style="color:#cbd5e1;font-size:14px;margin-bottom:10px;">Rakiplerinin kasasına baskın yapıp %15 elmas al!</p>`;
       let listHtml = "";
       if (!FIREBASE_DB_URL.includes("SENIN-PROJEN")) {
         const res = await fetch(`${FIREBASE_DB_URL}/nexa3d/users.json`);
@@ -576,7 +603,7 @@
             <div class="card">
               <div>
                 <div class="card-title">#${idx + 1} ${u.name || "Pilot"} ${isMe ? "(Sen)" : ""}</div>
-                <div class="card-sub">💎 ${Math.floor(u.vault || 0).toLocaleString("tr-TR")} | Rekor: ${u.bestDist || 0}m</div>
+                <div class="card-sub">💎 <strong style="font-size:20px;color:#fbbf24;">${Math.floor(u.vault || 0).toLocaleString("tr-TR")}</strong> | ${u.bestDist || 0}m</div>
               </div>
               ${!isMe && (u.vault || 0) > 50 ? `<button class="btn-small btn-red" onclick="raidUser('${id}', '${u.name || 'Pilot'}', ${u.vault})">⚔️ Baskın</button>` : ''}
             </div>
@@ -589,33 +616,33 @@
     }
 
     if (tab === "admin") {
-      panel.innerHTML = `<h2>⚙️ ADMİN YÖNETİM PANELİ</h2><p style="color:#94a3b8;font-size:12px;">Talepler yükleniyor...</p>`;
+      panel.innerHTML = `<h2>⚙️ ADMİN YÖNETİM PANELİ</h2><p style="color:#cbd5e1;font-size:14px;">Talepler yükleniyor...</p>`;
       let reqHtml = "";
       if (!FIREBASE_DB_URL.includes("SENIN-PROJEN")) {
         const r = await fetch(`${FIREBASE_DB_URL}/nexa3d/requests.json`);
         const reqs = await r.json() || {};
         const pending = Object.entries(reqs).filter(([_, item]) => item.status === "pending");
         reqHtml = pending.map(([reqId, item]) => `
-          <div class="card-col" style="border-color:${item.type === 'deposit' ? '#38bdf8' : '#fbbf24'};">
-            <div class="card-title">${item.type === 'deposit' ? '📥 YATIRMA' : '📤 ÇEKME'} — ${item.amount} 💵</div>
+          <div class="card-col" style="border-color:#38bdf8;">
+            <div class="card-title">📥 YÜKLEME TALEBİ — <span style="font-size:24px;color:#4ade80;">${item.amount} 💵</span></div>
             <div class="card-sub">Oyuncu: ${item.userName} (ID: ${item.userId})<br>Bilgi: ${item.note}</div>
-            <div style="display:flex;gap:8px;margin-top:8px;">
+            <div style="display:flex;gap:8px;margin-top:10px;">
               <button class="btn-small btn-green" style="flex:1;" onclick="processRequest('${reqId}', true)">✅ Onayla</button>
               <button class="btn-small btn-red" style="flex:1;" onclick="processRequest('${reqId}', false)">❌ Reddet</button>
             </div>
           </div>
-        `).join("") || `<div class="card"><div class="card-sub">Bekleyen işlem talebi yok.</div></div>`;
+        `).join("") || `<div class="card"><div class="card-sub">Bekleyen yükleme talebi yok.</div></div>`;
       }
 
       panel.innerHTML = `
         <h2>⚙️ ADMİN YÖNETİM PANELİ</h2>
         <div class="card-col">
-          <div class="card-title">💳 Yatırma Adresi & Duyuru Ayarı</div>
-          <input id="cfgAddr" type="text" value="${appConfig.depositAddress}" placeholder="Yatırma IBAN / Cüzdan" />
+          <div class="card-title">💳 Ödeme Adresi & Duyuru Ayarı</div>
+          <input id="cfgAddr" type="text" value="${appConfig.depositAddress}" placeholder="IBAN / TRC20 Cüzdan" />
           <input id="cfgAnn" type="text" value="${appConfig.announce || ''}" placeholder="Duyuru metni..." />
-          <button class="btn-small" style="width:100%;margin-top:4px;" onclick="saveAdminConfig()">💾 Ayarları Kaydet</button>
+          <button class="btn-small" style="width:100%;margin-top:6px;" onclick="saveAdminConfig()">💾 Ayarları Kaydet</button>
         </div>
-        <h2 style="margin-top:6px;">📋 BEKLEYEN TALEPLER</h2>
+        <h2 style="margin-top:8px;">📋 BEKLEYEN YÜKLEMELER</h2>
         ${reqHtml}
       `;
     }
@@ -629,7 +656,6 @@
 
     const winIndex = Math.floor(Math.random() * WHEEL_SLICES.length);
     const win = WHEEL_SLICES[winIndex];
-    // Seçilen dilimi tam üstteki kırmızı ibrenin altına hizala
     const targetSliceAngle = 360 - (winIndex * 60 + 30);
     const currentMod = wheelAngle % 360;
     const extraSpin = 1800 + ((targetSliceAngle - currentMod + 360) % 360);
@@ -670,7 +696,7 @@
   }
 
   function upgradeMiner(cost) {
-    if ((userState.balance || 0) < cost) { alert("Yetersiz cüzdan bakiyesi!"); return; }
+    if ((userState.balance || 0) < cost) { alert("Yetersiz kredi bakiyesi!"); return; }
     userState.balance -= cost;
     userState.minerLevel = (userState.minerLevel || 1) + 1;
     updateHUD();
@@ -680,7 +706,7 @@
   }
 
   function buyPack(type, cost) {
-    if ((userState.balance || 0) < cost) { alert("Yetersiz bakiye! Önce Cüzdan sekmesinden bakiye yükleyin."); return; }
+    if ((userState.balance || 0) < cost) { alert("Yetersiz kredi! Önce Yükle sekmesinden kredi yükleyin."); return; }
     userState.balance -= cost;
     if (type === "energy5") userState.energy += 5;
     if (type === "spin5") userState.spins += 5;
@@ -724,28 +750,7 @@
         type: "deposit", userId, userName, amount, note, status: "pending", time: Date.now()
       })
     });
-    alert("✅ Yatırım bildiriminiz alındı! Admin onayından sonra bakiyenize eklenecektir.");
-    openPanel("wallet");
-  }
-
-  async function submitWithdraw() {
-    const amount = parseFloat(document.getElementById("withAmount").value);
-    const addr = document.getElementById("withAddress").value.trim();
-    if (!amount || amount < 50 || !addr) { alert("Minimum çekim 50 💵 ve adres zorunludur."); return; }
-    if ((userState.balance || 0) < amount) { alert("Yetersiz bakiye!"); return; }
-
-    userState.balance -= amount;
-    updateHUD();
-    await saveState();
-
-    const reqId = "wit_" + Date.now();
-    await fetch(`${FIREBASE_DB_URL}/nexa3d/requests/${reqId}.json`, {
-      method: "PUT",
-      body: JSON.stringify({
-        type: "withdraw", userId, userName, amount, note: addr, status: "pending", time: Date.now()
-      })
-    });
-    alert("💸 Çekim talebiniz oluşturuldu! İncelendikten sonra hesabınıza gönderilecektir.");
+    alert("✅ Yükleme bildiriminiz alındı! Admin onayından sonra krediniz eklenecektir.");
     openPanel("wallet");
   }
 
@@ -769,12 +774,6 @@
     const uData = await uRes.json() || {};
 
     if (item.type === "deposit" && approve) {
-      await fetch(`${FIREBASE_DB_URL}/nexa3d/users/${item.userId}.json`, {
-        method: "PATCH",
-        body: JSON.stringify({ balance: (uData.balance || 0) + item.amount })
-      });
-    }
-    if (item.type === "withdraw" && !approve) {
       await fetch(`${FIREBASE_DB_URL}/nexa3d/users/${item.userId}.json`, {
         method: "PATCH",
         body: JSON.stringify({ balance: (uData.balance || 0) + item.amount })
@@ -807,7 +806,7 @@
     openPanel("raid");
   }
 
-  // ============ KOLAYLAŞTIRILMIŞ 3D PERSPEKTİF MOTORU (3 KALKANLI) ============
+  // ============ KOLAYLAŞTIRILMIŞ 3D PERSPEKTİF MOTORU ============
   const canvas = document.getElementById("canvas3d");
   const ctx = canvas.getContext("2d");
   let W, H;
@@ -823,7 +822,7 @@
   let targetX = 0;
   let runLoot = 0;
   let runDist = 0;
-  let shields = 3; // Her sürüşte 3 kalkan hakkı
+  let shields = 3;
   let hitFlash = 0;
   let speed = 0.0042;
   let gridOffset = 0;
@@ -863,7 +862,7 @@
     runDist = 0;
     shields = 3;
     hitFlash = 0;
-    speed = 0.0042; // Çok daha rahat ve kolay başlangıç hızı
+    speed = 0.0042;
     shipX = 0;
     targetX = 0;
     isRunning = true;
@@ -922,18 +921,18 @@
     if (isRunning) {
       frame++;
       runDist += speed * 85;
-      speed = Math.min(0.011, 0.0042 + runDist * 0.000002); // Yumuşak hızlanma
+      speed = Math.min(0.011, 0.0042 + runDist * 0.000002);
       document.getElementById("liveRunHud").innerText =
         `🛡️ ${"❤️".repeat(shields)} | ${Math.floor(runDist)}m | +${runLoot} 💎`;
 
-      shipX += (targetX - shipX) * 0.18; // Çok daha hassas ve kolay sağ-sol kontrol
+      shipX += (targetX - shipX) * 0.18;
       if (frame % 48 === 0) {
-        const lanes = [-0.6, 0, 0.6]; // 3 net şerit
+        const lanes = [-0.6, 0, 0.6];
         const chosenLane = lanes[Math.floor(Math.random() * lanes.length)];
         objects3D.push({
           x: chosenLane,
           z: 0.04,
-          isCrystal: Math.random() < 0.70, // %70 oranında ödül kristali
+          isCrystal: Math.random() < 0.70,
           rot: 0
         });
       }
@@ -1001,7 +1000,7 @@
       }
 
       if (isRunning && obj.z > 0.84 && obj.z < 0.93) {
-        const hitRadius = obj.isCrystal ? 0.28 : 0.17; // Kristalleri toplamak kolay, engele çarpmak zor
+        const hitRadius = obj.isCrystal ? 0.28 : 0.17;
         if (Math.abs(obj.x - shipX) < hitRadius) {
           if (obj.isCrystal) {
             runLoot += 20;
@@ -1031,7 +1030,6 @@
     ctx.translate(shipProj.x, shipProj.y - 18);
     ctx.rotate(tilt);
 
-    // Kalkan Halesi
     if (isRunning && shields > 0) {
       ctx.strokeStyle = hitFlash > 0 ? "rgba(239,68,68,0.8)" : "rgba(56,189,248,0.45)";
       ctx.lineWidth = 2.5;
