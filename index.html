@@ -32,9 +32,9 @@
       pointer-events: none;
     }
     .pill {
-      background: rgba(15, 23, 42, 0.82);
+      background: rgba(15, 23, 42, 0.85);
       backdrop-filter: blur(10px);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      border: 1px solid rgba(56, 189, 248, 0.4);
       padding: 7px 14px;
       border-radius: 999px;
       font-size: 13px;
@@ -44,6 +44,17 @@
     }
     .gold-text { color: #fbbf24; }
     .cyan-text { color: #38bdf8; }
+
+    .run-hud {
+      position: fixed;
+      top: 56px; left: 50%; transform: translateX(-50%);
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 5px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; color: #fde68a;
+      pointer-events: none;
+    }
 
     .announce-bar {
       position: fixed; top: 54px; left: 12px; right: 12px; z-index: 10;
@@ -57,9 +68,9 @@
 
     /* Orta Ekran Overlayleri */
     .center-overlay {
-      position: fixed; inset: 0; z-index: 20;
-      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.78), rgba(3, 7, 18, 0.94));
-      backdrop-filter: blur(6px);
+      position: fixed; inset: 0; bottom: 64px; z-index: 20;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.65), rgba(3, 7, 18, 0.88));
+      backdrop-filter: blur(4px);
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
       padding: 20px; text-align: center;
@@ -71,7 +82,7 @@
       margin-bottom: 6px;
     }
     .subtitle {
-      color: #94a3b8; font-size: 13px; max-width: 290px; margin-bottom: 20px; line-height: 1.4;
+      color: #cbd5e1; font-size: 13px; max-width: 290px; margin-bottom: 18px; line-height: 1.4;
     }
     .btn-primary {
       width: 100%; max-width: 270px;
@@ -89,16 +100,16 @@
       padding: 13px; margin: 6px 0;
       border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 14px;
-      background: rgba(30, 41, 59, 0.75);
+      background: rgba(30, 41, 59, 0.85);
       color: #f8fafc; font-size: 14px; font-weight: 700;
       cursor: pointer;
     }
 
-    /* Alt Navigasyon (Boinkers Tarzı) */
+    /* Alt Navigasyon */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
-      background: rgba(9, 13, 26, 0.95);
-      border-top: 1px solid rgba(56, 189, 248, 0.2);
+      background: rgba(9, 13, 26, 0.96);
+      border-top: 1px solid rgba(56, 189, 248, 0.25);
       display: grid; grid-template-columns: repeat(4, 1fr);
       padding: 8px 4px 12px; text-align: center;
     }
@@ -114,16 +125,16 @@
       position: fixed; inset: 0; bottom: 64px; z-index: 22;
       background: rgba(3, 7, 18, 0.96);
       backdrop-filter: blur(12px);
-      padding: 20px 16px; overflow-y: auto;
+      padding: 68px 16px 20px; overflow-y: auto;
       display: flex; flex-direction: column; align-items: center;
     }
     .modal-panel h2 {
-      font-size: 20px; font-weight: 800; color: #fbbf24; margin-bottom: 14px; letter-spacing: 1px;
+      font-size: 20px; font-weight: 800; color: #fbbf24; margin-bottom: 12px; letter-spacing: 1px;
     }
     .card {
       width: 100%; max-width: 360px;
-      background: rgba(30, 41, 59, 0.7);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2);
       border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
       display: flex; justify-content: space-between; align-items: center;
     }
@@ -134,13 +145,11 @@
       border: none; border-radius: 10px;
       padding: 8px 12px; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .btn-raid {
-      background: linear-gradient(135deg, #ef4444, #b91c1c);
-    }
+    .btn-raid { background: linear-gradient(135deg, #ef4444, #b91c1c); }
 
-    /* 3D Çark Göstergesi */
+    /* Şans Çarkı */
     .wheel-box {
-      width: 220px; height: 220px; border-radius: 50%;
+      width: 210px; height: 210px; border-radius: 50%;
       border: 6px solid #fbbf24;
       background: conic-gradient(
         #0284c7 0deg 60deg,
@@ -152,12 +161,11 @@
       );
       box-shadow: 0 0 35px rgba(251, 191, 36, 0.35);
       display: flex; align-items: center; justify-content: center;
-      margin: 14px 0 20px;
+      margin: 12px 0 18px;
       transition: transform 3.2s cubic-bezier(0.15, 0.85, 0.2, 1);
-      position: relative;
     }
     .wheel-center {
-      width: 64px; height: 64px; border-radius: 50%;
+      width: 62px; height: 62px; border-radius: 50%;
       background: #0f172a; border: 3px solid #fbbf24;
       display: flex; align-items: center; justify-content: center;
       font-weight: 900; font-size: 12px; color: #fbbf24;
@@ -177,18 +185,19 @@
 
   <!-- Üst Bilgi Çubuğu -->
   <div class="top-hud">
-    <div class="pill">💎 <span class="gold-text" id="hudVault">0</span></div>
+    <div class="pill">💎 <span class="gold-text" id="hudVault">250</span></div>
     <div class="pill">⚡ <span class="cyan-text" id="hudEnergy">5/5</span></div>
     <div class="pill">🎰 <span class="gold-text" id="hudSpins">3</span></div>
   </div>
 
+  <div id="liveRunHud" class="run-hud hidden">Mesafe: 0m | Ganimet: +0 💎</div>
   <div id="announceBar" class="announce-bar hidden"></div>
 
   <!-- Ana 3D Başlangıç Ekranı -->
   <div id="homeOverlay" class="center-overlay">
     <div class="brand-title">NEXASTAR 3D</div>
-    <div class="subtitle" id="welcomeMsg">3D Siber Tünelde hızlan, enerji kürelerini topla ve rakiplerinin kasasına baskın yap.</div>
-    <div style="margin-bottom:14px; font-size:13px; color:#38bdf8;" id="runScoreHud">Rekor Mesafe: 0m | Kasa Seviyesi: 1</div>
+    <div class="subtitle">Parmağını sağa-sola kaydırarak 3D siber uzayda engellerden kaç, altın kristalleri topla ve kasalara baskın yap!</div>
+    <div style="margin-bottom:14px; font-size:13px; color:#38bdf8;" id="runScoreHud">Rekor: 0m | Çarpan: 1x</div>
     <button class="btn-primary" id="playBtn" onclick="start3DRun()">🚀 3D SÜRÜŞÜ BAŞLAT (-1 ⚡)</button>
     <button class="btn-glass" onclick="openPanel('spin')">🎰 Şans Çarkı Çevir (<span id="spinCountBtn">3</span> Hak)</button>
     <button class="btn-glass" onclick="shareInvite()">🎁 Arkadaş Davet Et (+2 ⚡ & +1 🎰)</button>
@@ -241,7 +250,6 @@
     spins: 3,
     bestDist: 0,
     multiplier: 1,
-    shieldLevel: 0,
     referrals: 0,
     lastEnergyTime: Date.now()
   };
@@ -253,7 +261,6 @@
       const data = await res.json();
       if (data) {
         userState = { ...userState, ...data };
-        // Her 10 dakikada +1 otomatik enerji yenileme
         const mins = Math.floor((Date.now() - (userState.lastEnergyTime || Date.now())) / 600000);
         if (mins > 0 && userState.energy < userState.maxEnergy) {
           userState.energy = Math.min(userState.maxEnergy, userState.energy + mins);
@@ -323,6 +330,7 @@
 
   function goHome() {
     isRunning = false;
+    document.getElementById("liveRunHud").classList.add("hidden");
     document.getElementById("panelModal").classList.add("hidden");
     document.getElementById("resultOverlay").classList.add("hidden");
     document.getElementById("homeOverlay").classList.remove("hidden");
@@ -335,6 +343,7 @@
 
   async function openPanel(tab) {
     isRunning = false;
+    document.getElementById("liveRunHud").classList.add("hidden");
     document.getElementById("homeOverlay").classList.add("hidden");
     document.getElementById("resultOverlay").classList.add("hidden");
     const panel = document.getElementById("panelModal");
@@ -356,7 +365,7 @@
     }
 
     if (tab === "raid") {
-      panel.innerHTML = `<h2>⚔️ KASA BASKINI & SIRALAMA</h2><p style="color:#94a3b8;font-size:13px;">Rakiplerinin kasasına baskın yapıp %15 ganimet ele geçir!</p>`;
+      panel.innerHTML = `<h2>⚔️ KASA BASKINI & SIRALAMA</h2><p style="color:#94a3b8;font-size:13px;margin-bottom:12px;">Rakiplerinin kasasına baskın yapıp %15 ganimet ele geçir!</p>`;
       let listHtml = "";
       if (!FIREBASE_DB_URL.includes("SENIN-PROJEN")) {
         const res = await fetch(`${FIREBASE_DB_URL}/nexa3d/users.json`);
@@ -375,7 +384,7 @@
           `;
         }).join("");
       } else {
-        listHtml = `<div class="card"><div><div class="card-title">Firebase Bağlantısı Bekleniyor</div><div class="card-sub">Gerçek oyuncular burada listelenecek.</div></div></div>`;
+        listHtml = `<div class="card"><div><div class="card-title">Firebase URL Bekleniyor</div><div class="card-sub">Gerçek oyuncular burada listelenecek.</div></div></div>`;
       }
       panel.innerHTML += listHtml;
     }
@@ -390,14 +399,14 @@
             <div class="card-title">💎 Kazanç Çarpanı (${userState.multiplier}x)</div>
             <div class="card-sub">3D yarışta toplanan her küre ${userState.multiplier + 1}x değerinde olur.</div>
           </div>
-          <button class="btn-small" onclick="buyUpgrade('mult', ${multCost})">🪙 ${multCost}</button>
+          <button class="btn-small" onclick="buyUpgrade('mult', ${multCost})">💎 ${multCost}</button>
         </div>
         <div class="card">
           <div>
             <div class="card-title">⚡ Maksimum Enerji (${userState.maxEnergy})</div>
             <div class="card-sub">Enerji kapasitesini +1 artırır ve doldurur.</div>
           </div>
-          <button class="btn-small" onclick="buyUpgrade('energy', ${energyCost})">🪙 ${energyCost}</button>
+          <button class="btn-small" onclick="buyUpgrade('energy', ${energyCost})">💎 ${energyCost}</button>
         </div>
       `;
     }
@@ -493,57 +502,64 @@
   }
 
   // ================= GERÇEK 3D MOTORU (THREE.JS) =================
-  const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x030712, 0.022);
-
-  const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 120);
-  camera.position.set(0, 2.6, 7);
-
-  const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("canvas3d"), antialias: true });
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-  window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
-
-  // 3D Işıklar
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
-  scene.add(ambientLight);
-  const dirLight = new THREE.DirectionalLight(0x38bdf8, 1.5);
-  dirLight.position.set(5, 10, 7);
-  scene.add(dirLight);
-
-  // 3D Siber Zemin Izgarası (Hareketli Derinlik)
-  const gridHelper = new THREE.GridHelper(60, 40, 0x38bdf8, 0x1e293b);
-  gridHelper.position.y = 0;
-  scene.add(gridHelper);
-
-  // 3D Uzay Aracı (Oyuncu)
-  const shipGroup = new THREE.Group();
-  const bodyGeo = new THREE.ConeGeometry(0.55, 1.8, 6);
-  bodyGeo.rotateX(Math.PI / 2);
-  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.7, roughness: 0.2 });
-  const shipMesh = new THREE.Mesh(bodyGeo, bodyMat);
-  shipGroup.add(shipMesh);
-
-  const wingGeo = new THREE.BoxGeometry(2.1, 0.08, 0.6);
-  const wingMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.8, roughness: 0.2 });
-  const wingMesh = new THREE.Mesh(wingGeo, wingMat);
-  wingMesh.position.z = 0.25;
-  shipGroup.add(wingMesh);
-
-  shipGroup.position.set(0, 0.7, 2.5);
-  scene.add(shipGroup);
-
   let isRunning = false;
   let targetX = 0;
   let runLoot = 0;
   let runDist = 0;
   let speed = 0.35;
   let objects3D = [];
+  let scene, camera, renderer, gridHelper, shipGroup;
+
+  function init3DEngine() {
+    if (typeof THREE === "undefined") {
+      alert("3D motoru yüklenirken internet bağlantısı gecikti, lütfen sayfayı yenileyin.");
+      return;
+    }
+
+    scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x030712, 0.02);
+
+    camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.set(0, 2.6, 7);
+
+    renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("canvas3d"), antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
+    scene.add(ambientLight);
+    const dirLight = new THREE.DirectionalLight(0x38bdf8, 1.8);
+    dirLight.position.set(5, 10, 7);
+    scene.add(dirLight);
+
+    gridHelper = new THREE.GridHelper(60, 40, 0x38bdf8, 0x1e293b);
+    gridHelper.position.y = 0;
+    scene.add(gridHelper);
+
+    shipGroup = new THREE.Group();
+    const bodyGeo = new THREE.ConeGeometry(0.55, 1.8, 6);
+    bodyGeo.rotateX(Math.PI / 2);
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.6, roughness: 0.2 });
+    const shipMesh = new THREE.Mesh(bodyGeo, bodyMat);
+    shipGroup.add(shipMesh);
+
+    const wingGeo = new THREE.BoxGeometry(2.1, 0.08, 0.6);
+    const wingMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.7, roughness: 0.2 });
+    const wingMesh = new THREE.Mesh(wingGeo, wingMat);
+    wingMesh.position.z = 0.25;
+    shipGroup.add(wingMesh);
+
+    shipGroup.position.set(0, 0.75, 2.5);
+    scene.add(shipGroup);
+
+    animate3D();
+  }
 
   function setTargetFromTouch(clientX) {
     const norm = (clientX / window.innerWidth) * 2 - 1;
@@ -554,6 +570,7 @@
   window.addEventListener("mousemove", e => { if (isRunning && e.buttons === 1) setTargetFromTouch(e.clientX); });
 
   function start3DRun() {
+    if (!scene) init3DEngine();
     if (userState.energy <= 0) return;
     userState.energy--;
     userState.lastEnergyTime = Date.now();
@@ -563,6 +580,7 @@
     document.getElementById("homeOverlay").classList.add("hidden");
     document.getElementById("resultOverlay").classList.add("hidden");
     document.getElementById("panelModal").classList.add("hidden");
+    document.getElementById("liveRunHud").classList.remove("hidden");
 
     objects3D.forEach(o => scene.remove(o.mesh));
     objects3D = [];
@@ -570,7 +588,7 @@
     runDist = 0;
     speed = 0.36;
     targetX = 0;
-    shipGroup.position.x = 0;
+    if (shipGroup) shipGroup.position.x = 0;
     isRunning = true;
   }
 
@@ -594,6 +612,7 @@
 
   function end3DRun() {
     isRunning = false;
+    document.getElementById("liveRunHud").classList.add("hidden");
     const earned = Math.floor((runLoot + Math.floor(runDist / 10)) * userState.multiplier);
     userState.vault += earned;
     if (Math.floor(runDist) > userState.bestDist) userState.bestDist = Math.floor(runDist);
@@ -608,8 +627,8 @@
   let frameCount = 0;
   function animate3D() {
     requestAnimationFrame(animate3D);
+    if (!renderer || !scene || !camera) return;
 
-    // Arka planda sürekli canlı 3D hareket (Menüdeyken bile sabit durmaz)
     gridHelper.position.z = (gridHelper.position.z + (isRunning ? speed : 0.08)) % 1.5;
 
     if (!isRunning) {
@@ -622,8 +641,8 @@
     frameCount++;
     runDist += speed * 1.5;
     speed = Math.min(0.85, 0.36 + runDist * 0.00025);
+    document.getElementById("liveRunHud").innerText = `Mesafe: ${Math.floor(runDist)}m | Ganimet: +${runLoot} 💎`;
 
-    // Yumuşak 3D Gemi ve Kamera Yatışı
     shipGroup.position.x += (targetX - shipGroup.position.x) * 0.16;
     shipGroup.rotation.z = (shipGroup.position.x - targetX) * 0.45;
     camera.position.x = shipGroup.position.x * 0.45;
@@ -665,7 +684,7 @@
   }
 
   initBackend();
-  animate3D();
+  init3DEngine();
 </script>
 </body>
 </html>
