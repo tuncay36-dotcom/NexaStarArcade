@@ -48,8 +48,8 @@
     .admin-grid { width: 100%; max-width: 400px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .admin-kpi { background: rgba(15, 23, 42, 0.95); border: 1.5px solid rgba(251, 191, 36, 0.35); border-radius: 12px; padding: 10px 6px; text-align: center; }
     .admin-kpi strong { display: block; font-size: 20px; color: #fbbf24; margin-top: 2px; }
-    .admin-tabs { width: 100%; max-width: 400px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
-    .admin-tab-btn { padding: 10px 6px; border-radius: 10px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .admin-tabs { width: 100%; max-width: 400px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 12px; }
+    .admin-tab-btn { padding: 9px 4px; border-radius: 10px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
     .admin-tab-btn.active { background: #fbbf24; color: #020617; border-color: #fbbf24; }
     .wheel-wrapper { position: relative; width: 250px; height: 250px; margin: 6px auto 12px; display: flex; align-items: center; justify-content: center; }
     .wheel-outer-ring { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, #1e293b 60%, #fbbf24 65%, #b45309 100%); }
@@ -315,7 +315,7 @@
         date: new Date().toLocaleString("tr-TR")
       })
     });
-    alert("✅ Withdrawal request submitted! Admin will review and process it soon.");
+    alert("✅ Withdrawal request submitted!");
     openPanel("shop");
   }
 
@@ -324,7 +324,7 @@
       await fetch(FIREBASE_DB_URL + "/nexa3d/withdrawals/" + reqId + ".json", {
         method: "PATCH", body: JSON.stringify({ status: "approved" })
       });
-      alert("✅ Withdrawal marked as PAID!");
+      alert("✅ Ödeme Onaylandı!");
     } else {
       await fetch(FIREBASE_DB_URL + "/nexa3d/withdrawals/" + reqId + ".json", {
         method: "PATCH", body: JSON.stringify({ status: "rejected" })
@@ -336,8 +336,21 @@
           method: "PATCH", body: JSON.stringify({ balance: (u.balance || 0) + Number(amount) })
         });
       }
-      alert("❌ Rejected and refunded " + amount + " 🪙 to user!");
+      alert("❌ Reddedildi ve " + amount + " 🪙 iade edildi!");
     }
+    openPanel("admin");
+  }
+
+  async function adminGiftUser(targetId, type) {
+    const r = await fetch(FIREBASE_DB_URL + "/nexa3d/users/" + targetId + ".json");
+    const u = await r.json();
+    if (!u) return;
+    let patch = {};
+    if (type === "coin") patch.balance = (u.balance || 0) + 100;
+    if (type === "vip") { patch.isVip = true; patch.energy = (u.energy || 0) + 25; patch.spins = (u.spins || 0) + 15; }
+    await fetch(FIREBASE_DB_URL + "/nexa3d/users/" + targetId + ".json", { method: "PATCH", body: JSON.stringify(patch) });
+    if (targetId === userId) { userState = { ...userState, ...patch }; updateHUD(); }
+    alert("✅ Oyuncu güncellendi!");
     openPanel("admin");
   }
 
@@ -436,7 +449,7 @@
     await fetch(FIREBASE_DB_URL + "/nexa3d/config.json", {
       method: "PATCH", body: JSON.stringify({ announce: txt, minWithdraw: minW })
     });
-    alert("✅ Settings Saved!"); loadConfig();
+    alert("✅ Ayarlar Kaydedildi!"); loadConfig();
   }
 
   let adminSubTab = "withdraws";
@@ -479,14 +492,18 @@
 
     if (tab === "shop") {
       const minW = appConfig.minWithdraw || 100;
-      const wRes = await fetch(FIREBASE_DB_URL + "/nexa3d/withdrawals.json");
-      const wAll = await wRes.json() || {};
-      const myW = Object.values(wAll).filter(w => String(w.userId) === userId).reverse().slice(0, 5);
-      const myWHtml = myW.map(w => `
-        <div class="card">
-          <div><div class="card-title">${w.amount} 🪙 → ${w.wallet}</div><div class="card-sub">${w.date || ''}</div></div>
-          <span style="font-weight:900;color:${w.status === 'approved' ? '#4ade80' : (w.status === 'rejected' ? '#ef4444' : '#fbbf24')};">${w.status.toUpperCase()}</span>
-        </div>`).join("");
+      panel.innerHTML = `<h2>💸 WITHDRAW & SHOP</h2><div class="card"><div class="card-sub">Yükleniyor...</div></div>`;
+      let myWHtml = "";
+      try {
+        const wRes = await fetch(FIREBASE_DB_URL + "/nexa3d/withdrawals.json");
+        const wAll = await wRes.json() || {};
+        const myW = Object.values(wAll).filter(w => String(w.userId) === userId).reverse().slice(0, 5);
+        myWHtml = myW.map(w => `
+          <div class="card">
+            <div><div class="card-title">${w.amount} 🪙 → ${w.wallet}</div><div class="card-sub">${w.date || ''}</div></div>
+            <span style="font-weight:900;color:${w.status === 'approved' ? '#4ade80' : (w.status === 'rejected' ? '#ef4444' : '#fbbf24')};">${w.status.toUpperCase()}</span>
+          </div>`).join("");
+      } catch (e) {}
 
       panel.innerHTML = `
         <h2>💸 WITHDRAW NEXA COIN</h2>
@@ -508,29 +525,35 @@
     }
 
     if (tab === "raid") {
-      panel.innerHTML = `<h2>⚔️ VAULT RAID</h2>`;
-      const res = await fetch(FIREBASE_DB_URL + "/nexa3d/users.json");
-      const all = await res.json() || {};
-      const entries = Object.entries(all).sort((a, b) => (b[1].vault || 0) - (a[1].vault || 0)).slice(0, 12);
-      panel.innerHTML += entries.map(([id, u], idx) => {
-        const isMe = id === userId;
-        return `<div class="card">
-          <div><div class="card-title" style="color:${u.isVip ? '#fbbf24' : '#fff'};">#${idx + 1} ${u.isVip ? '👑 ' : ''}${u.name || 'Pilot'} ${isMe ? '(You)' : ''}</div>
-          <div class="card-sub">💎 ${Math.floor(u.vault || 0)} | ${u.bestDist || 0}m</div></div>
-          ${!isMe && (u.vault || 0) > 50 ? `<button class="btn-small btn-red" onclick="raidUser('${id}', '${u.name || 'Pilot'}', ${u.vault})">⚔️ Raid</button>` : ''}
-        </div>`;
-      }).join("");
+      panel.innerHTML = `<h2>⚔️ VAULT RAID</h2><div class="card"><div class="card-sub">Yükleniyor...</div></div>`;
+      try {
+        const res = await fetch(FIREBASE_DB_URL + "/nexa3d/users.json");
+        const all = await res.json() || {};
+        const entries = Object.entries(all).sort((a, b) => (b[1].vault || 0) - (a[1].vault || 0)).slice(0, 12);
+        panel.innerHTML = `<h2>⚔️ VAULT RAID</h2>` + entries.map(([id, u], idx) => {
+          const isMe = id === userId;
+          return `<div class="card">
+            <div><div class="card-title" style="color:${u.isVip ? '#fbbf24' : '#fff'};">#${idx + 1} ${u.isVip ? '👑 ' : ''}${u.name || 'Pilot'} ${isMe ? '(You)' : ''}</div>
+            <div class="card-sub">💎 ${Math.floor(u.vault || 0)} | ${u.bestDist || 0}m</div></div>
+            ${!isMe && (u.vault || 0) > 50 ? `<button class="btn-small btn-red" onclick="raidUser('${id}', '${u.name || 'Pilot'}', ${u.vault})">⚔️ Raid</button>` : ''}
+          </div>`;
+        }).join("");
+      } catch (e) {}
     }
 
     if (tab === "admin") {
-      const [uRes, wRes, dRes] = await Promise.all([
-        fetch(FIREBASE_DB_URL + "/nexa3d/users.json"),
-        fetch(FIREBASE_DB_URL + "/nexa3d/withdrawals.json"),
-        fetch(FIREBASE_DB_URL + "/nexa3d/deposits.json")
-      ]);
-      const users = await uRes.json() || {};
-      const withdraws = await wRes.json() || {};
-      const deposits = await dRes.json() || {};
+      panel.innerHTML = `<h2>⚙️ ADMIN KONTROL MERKEZİ</h2><div class="card"><div class="card-sub">Veriler yükleniyor...</div></div>`;
+      let users = {}, withdraws = {}, deposits = {};
+      try {
+        const [uRes, wRes, dRes] = await Promise.all([
+          fetch(FIREBASE_DB_URL + "/nexa3d/users.json"),
+          fetch(FIREBASE_DB_URL + "/nexa3d/withdrawals.json"),
+          fetch(FIREBASE_DB_URL + "/nexa3d/deposits.json")
+        ]);
+        users = await uRes.json() || {};
+        withdraws = await wRes.json() || {};
+        deposits = await dRes.json() || {};
+      } catch (e) {}
 
       const totalUsers = Object.keys(users).length;
       const totalStars = Object.values(deposits).reduce((acc, d) => acc + Number(d.stars || 0), 0);
@@ -549,8 +572,8 @@
             <div class="card-sub">Tarih: ${w.date || '-'} | Durum: <strong>${w.status.toUpperCase()}</strong></div>
             ${w.status === "pending" ? `
               <div style="display:flex;gap:8px;margin-top:10px;">
-                <button class="btn-small btn-green" style="flex:1;" onclick="processWithdrawal('${id}', '${w.userId}', ${w.amount}, 'approved')">✅ Ödendi Onayla</button>
-                <button class="btn-small btn-red" style="flex:1;" onclick="processWithdrawal('${id}', '${w.userId}', ${w.amount}, 'rejected')">❌ Reddet & İade</button>
+                <button class="btn-small btn-green" style="flex:1;" onclick="processWithdrawal('${id}', '${w.userId}', ${w.amount}, 'approved')">✅ Ödendi</button>
+                <button class="btn-small btn-red" style="flex:1;" onclick="processWithdrawal('${id}', '${w.userId}', ${w.amount}, 'rejected')">❌ Reddet</button>
               </div>` : ''}
           </div>`).join("") : `<div class="card"><div class="card-sub">Henüz para çekme talebi yok.</div></div>`;
       }
@@ -565,6 +588,22 @@
             </div>
             <strong style="color:#fbbf24;font-size:18px;">+${d.stars} ⭐</strong>
           </div>`).join("") : `<div class="card"><div class="card-sub">Henüz Stars ödemesi yok.</div></div>`;
+      }
+
+      if (adminSubTab === "users") {
+        const uList = Object.entries(users).slice(0, 25);
+        subContent = uList.map(([uid, u]) => `
+          <div class="card-col">
+            <div style="display:flex;justify-content:space-between;">
+              <div class="card-title">${u.isVip ? '👑 ' : ''}${u.name || 'Pilot'} (@${u.username || 'yok'})</div>
+              <span style="color:#4ade80;font-weight:800;">${(u.balance || 0).toFixed(2)} 🪙</span>
+            </div>
+            <div class="card-sub">💎 ${Math.floor(u.vault || 0)} | Rig Lv.${u.minerLevel || 1} | ID: ${uid}</div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button class="btn-small btn-green" style="flex:1;" onclick="adminGiftUser('${uid}', 'coin')">+100 🪙 Ver</button>
+              <button class="btn-small btn-stars" style="flex:1;" onclick="adminGiftUser('${uid}', 'vip')">👑 VIP Yap</button>
+            </div>
+          </div>`).join("");
       }
 
       if (adminSubTab === "settings") {
@@ -583,12 +622,13 @@
         <div class="admin-grid">
           <div class="admin-kpi"><span>👥 Oyuncu</span><strong>${totalUsers}</strong></div>
           <div class="admin-kpi"><span>⭐ Yatırım</span><strong>${totalStars} ⭐</strong></div>
-          <div class="admin-kpi"><span>⏳ Bekleyen</span><strong>${pendingW.length}</strong></div>
+          <div class="admin-kpi"><span>⏳ Çekim</span><strong>${pendingW.length}</strong></div>
         </div>
         <div class="admin-tabs">
-          <button class="admin-tab-btn ${adminSubTab === 'withdraws' ? 'active' : ''}" onclick="setAdminSubTab('withdraws')">💸 Çekimler (${pendingW.length})</button>
-          <button class="admin-tab-btn ${adminSubTab === 'deposits' ? 'active' : ''}" onclick="setAdminSubTab('deposits')">⭐ Yatırımlar</button>
-          <button class="admin-tab-btn ${adminSubTab === 'settings' ? 'active' : ''}" onclick="setAdminSubTab('settings')">🛠️ Ayarlar</button>
+          <button class="admin-tab-btn ${adminSubTab === 'withdraws' ? 'active' : ''}" onclick="setAdminSubTab('withdraws')">💸 Çekimler</button>
+          <button class="admin-tab-btn ${adminSubTab === 'deposits' ? 'active' : ''}" onclick="setAdminSubTab('deposits')">⭐ Yatırım</button>
+          <button class="admin-tab-btn ${adminSubTab === 'users' ? 'active' : ''}" onclick="setAdminSubTab('users')">👥 Üyeler</button>
+          <button class="admin-tab-btn ${adminSubTab === 'settings' ? 'active' : ''}" onclick="setAdminSubTab('settings')">🛠️ Ayar</button>
         </div>
         ${subContent}`;
     }
