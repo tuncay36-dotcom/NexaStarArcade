@@ -21,6 +21,7 @@
       width: 100%;
       height: 100%;
       z-index: 1;
+      touch-action: none;
     }
 
     /* Top 2x Large Numbers Balance & Gems Panel */
@@ -292,7 +293,6 @@
   </div>
 
 <script>
-  // ⚠️ PASTE YOUR REAL FIREBASE REALTIME DATABASE AND CLOUDFLARE WORKER URLS BELOW
   const FIREBASE_DB_URL = "https://firebaseio.com";
   const WORKER_URL = "https://workers.dev";
   const BOT_USERNAME = "NexaStarArcade_bot";
@@ -313,8 +313,8 @@
   let userState = {
     name: userName,
     username: userHandle,
-    balance: 0,      // Nexa Coin
-    vault: 250,      // Game Gems
+    balance: 0,
+    vault: 250,
     energy: 5,
     maxEnergy: 5,
     spins: 3,
@@ -344,7 +344,6 @@
   }
 
   async function initBackend() {
-    if (FIREBASE_DB_URL.includes("SENIN-PROJEN")) { updateHUD(); return; }
     try {
       const res = await fetch(`${FIREBASE_DB_URL}/nexa3d/users/${userId}.json`);
       const data = await res.json();
@@ -388,7 +387,6 @@
   }
 
   async function saveState() {
-    if (FIREBASE_DB_URL.includes("SENIN-PROJEN")) return;
     try {
       await fetch(`${FIREBASE_DB_URL}/nexa3d/users/${userId}.json`, {
         method: "PATCH",
@@ -414,7 +412,6 @@
     } catch (e) {}
   }
 
-  // Live Mining Counter
   setInterval(() => {
     userState.minedPending = (userState.minedPending || 0) + (getHourlyMineRate() / 3600);
     userState.lastMineTime = Date.now();
@@ -454,7 +451,6 @@
     updateHUD();
   }
 
-  // Telegram Stars (⭐) Packages
   const STAR_PACKS = [
     { id: "energy5", name: "⚡ Starter Energy", desc: "+5 Race Energy (Instant 5 runs)", stars: 15 },
     { id: "spin5",   name: "🎰 Lucky Wheel Pack", desc: "+5 VIP Wheel Spins", stars: 35 },
@@ -465,10 +461,6 @@
   ];
 
   async function buyWithStars(packId) {
-    if (WORKER_URL.includes("SENIN-ADIN")) {
-      alert("⚠️ Please set your Cloudflare Worker URL in the WORKER_URL variable first.");
-      return;
-    }
     if (!tg || !tg.openInvoice) {
       alert("Please open this game inside the Telegram app.");
       return;
@@ -490,7 +482,7 @@
         alert("Invoice error: " + (data.description || data.error || "Unknown error"));
       }
     } catch (e) {
-      alert("Connection error: Please check your Worker URL.");
+      alert("Connection error: Please check your Worker deployment.");
     }
   }
 
@@ -513,7 +505,6 @@
     alert("🎉 Payment successful! Your package has been added to your account.");
   }
 
-  // VIP Wheel Slices
   const WHEEL_SLICES = [
     { text: "+500 💎", color: "#0284c7", full: "+500 💎 Gem Bonus!", apply: () => { userState.vault += 500; } },
     { text: "+2 ⚡", color: "#7c3aed", full: "+2 ⚡ Extra Energy!", apply: () => { userState.energy += 2; } },
@@ -558,6 +549,130 @@
   let wheelAngle = 0;
   let isSpinning = false;
 
+  function spinWheel() {
+    if (isSpinning || userState.spins <= 0) return;
+    isSpinning = true;
+    userState.spins -= 1;
+    updateHUD();
+    const winIdx = Math.floor(Math.random() * WHEEL_SLICES.length);
+    const targetSliceCenter = winIdx * 60 + 30;
+    const extraSpins = 360 * 6;
+    const stopAngle = (360 - targetSliceCenter);
+    wheelAngle = wheelAngle - (wheelAngle % 360) + extraSpins + stopAngle;
+
+    const el = document.getElementById("wheelEl");
+    if (el) el.style.transform = `rotate(${wheelAngle}deg)`;
+    const btn = document.getElementById("spinBtn");
+    if (btn) btn.disabled = true;
+
+    setTimeout(() => {
+      const slice = WHEEL_SLICES[winIdx];
+      slice.apply();
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+      const resEl = document.getElementById("spinResult");
+      if (resEl) resEl.innerText = "🎉 Won: " + slice.full;
+      updateHUD();
+      saveState();
+      isSpinning = false;
+      if (btn) {
+        btn.disabled = userState.spins <= 0;
+        btn.innerText = `🎯 SPIN WHEEL (${userState.spins} Left)`;
+      }
+    }, 3900);
+  }
+
+  function claimMining() {
+    const amt = userState.minedPending || 0;
+    if (amt < 0.0001) return;
+    userState.balance = (userState.balance || 0) + amt;
+    userState.minedPending = 0;
+    userState.lastMineTime = Date.now();
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+    updateHUD();
+    saveState();
+    openPanel("mining");
+  }
+
+  function upgradeMiner(cost) {
+    if ((userState.balance || 0) < cost) {
+      alert("Not enough Nexa Coin!");
+      return;
+    }
+    userState.balance -= cost;
+    userState.minerLevel = (userState.minerLevel || 1) + 1;
+    updateHUD();
+    saveState();
+    openPanel("mining");
+  }
+
+  function convertGems() {
+    if ((userState.vault || 0) < 1000) {
+      alert("You need at least 1,000 💎 Gems!");
+      return;
+    }
+    userState.vault -= 1000;
+    userState.balance = (userState.balance || 0) + 10;
+    updateHUD();
+    saveState();
+    openPanel("shop");
+  }
+
+  function buyCoinPack(type, cost) {
+    if ((userState.balance || 0) < cost) {
+      alert("Not enough Nexa Coin!");
+      return;
+    }
+    userState.balance -= cost;
+    if (type === "energy5") userState.energy += 5;
+    if (type === "spin5") userState.spins += 5;
+    updateHUD();
+    saveState();
+    openPanel("shop");
+  }
+
+  function buyGemUpgrade(cost) {
+    if ((userState.vault || 0) < cost) {
+      alert("Not enough Gems!");
+      return;
+    }
+    userState.vault -= cost;
+    userState.multiplier = (userState.multiplier || 1) + 1;
+    updateHUD();
+    saveState();
+    openPanel("shop");
+  }
+
+  async function raidUser(targetId, targetName, targetVault) {
+    if (userState.energy <= 0) {
+      alert("You need at least 1 ⚡ Energy to raid!");
+      return;
+    }
+    userState.energy -= 1;
+    const stolen = Math.max(10, Math.floor(targetVault * 0.15));
+    userState.vault += stolen;
+    try {
+      await fetch(`${FIREBASE_DB_URL}/nexa3d/users/${targetId}.json`, {
+        method: "PATCH",
+        body: JSON.stringify({ vault: Math.max(0, targetVault - stolen) })
+      });
+    } catch (e) {}
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+    alert(`⚔️ Raid Successful! You stole +${stolen} 💎 Gems from ${targetName}!`);
+    updateHUD();
+    saveState();
+    openPanel("raid");
+  }
+
+  async function saveAdminConfig() {
+    const txt = document.getElementById("adminAnnounceInput").value.trim();
+    await fetch(`${FIREBASE_DB_URL}/nexa3d/config.json`, {
+      method: "PATCH",
+      body: JSON.stringify({ announce: txt })
+    });
+    alert("✅ Announcement updated!");
+    loadConfig();
+  }
+
   async function openPanel(tab) {
     isRunning = false;
     document.getElementById("liveRunHud").classList.add("hidden");
@@ -567,7 +682,6 @@
     panel.classList.remove("hidden");
     setNavActive(tab);
 
-    // 1. MINING & VIP WHEEL
     if (tab === "mining") {
       calculateOfflineMining();
       const upgradeMineCost = (userState.minerLevel || 1) * 50;
@@ -603,7 +717,6 @@
       `;
     }
 
-    // 2. TELEGRAM STARS STORE
     if (tab === "stars") {
       panel.innerHTML = `<h2>⭐ TELEGRAM STARS STORE</h2>
         <p style="color:#fde68a;font-size:14px;font-weight:700;margin-bottom:12px;text-align:center;">
@@ -622,7 +735,6 @@
         `).join("");
     }
 
-    // 3. IN-GAME COIN & GEM SHOP
     if (tab === "shop") {
       panel.innerHTML = `
         <h2>🛒 IN-GAME SHOP (COIN & GEMS)</h2>
@@ -654,164 +766,41 @@
       `;
     }
 
-    // 4. VAULT RAID & LEADERBOARD
     if (tab === "raid") {
       panel.innerHTML = `<h2>⚔️ VAULT RAID & LEADERBOARD</h2><p style="color:#cbd5e1;font-size:14px;margin-bottom:10px;">Raid rival vaults to steal 15% of their Gems!</p>`;
-      let listHtml = "";
-      if (!FIREBASE_DB_URL.includes("SENIN-PROJEN")) {
-        const res = await fetch(`${FIREBASE_DB_URL}/nexa3d/users.json`);
-        const all = await res.json() || {};
-        const entries = Object.entries(all).sort((a, b) => (b[1].vault || 0) - (a[1].vault || 0)).slice(0, 12);
-        listHtml = entries.map(([id, u], idx) => {
-          const isMe = id === userId;
-          const vipBadge = u.isVip ? "👑 " : "";
-          const nameColor = u.isVip ? "#fbbf24" : "#ffffff";
-          return `
-            <div class="card">
-              <div>
-                <div class="card-title" style="color:${nameColor};">#${idx + 1} ${vipBadge}${u.name || "Pilot"} ${isMe ? "(You)" : ""}</div>
-                <div class="card-sub">💎 <strong style="font-size:20px;color:#fbbf24;">${Math.floor(u.vault || 0).toLocaleString("en-US")}</strong> | ${u.bestDist || 0}m</div>
-              </div>
-              ${!isMe && (u.vault || 0) > 50 ? `<button class="btn-small btn-red" onclick="raidUser('${id}', '${u.name || 'Pilot'}', ${u.vault})">⚔️ Raid</button>` : ''}
+      const res = await fetch(`${FIREBASE_DB_URL}/nexa3d/users.json`);
+      const all = await res.json() || {};
+      const entries = Object.entries(all).sort((a, b) => (b[1].vault || 0) - (a[1].vault || 0)).slice(0, 12);
+      const listHtml = entries.map(([id, u], idx) => {
+        const isMe = id === userId;
+        const vipBadge = u.isVip ? "👑 " : "";
+        const nameColor = u.isVip ? "#fbbf24" : "#ffffff";
+        return `
+          <div class="card">
+            <div>
+              <div class="card-title" style="color:${nameColor};">#${idx + 1} ${vipBadge}${u.name || "Pilot"} ${isMe ? "(You)" : ""}</div>
+              <div class="card-sub">💎 <strong style="font-size:20px;color:#fbbf24;">${Math.floor(u.vault || 0).toLocaleString("en-US")}</strong> | ${u.bestDist || 0}m</div>
             </div>
-          `;
-        }).join("");
-      } else {
-        listHtml = `<div class="card"><div class="card-sub">Real players will appear here once Firebase URL is configured.</div></div>`;
-      }
-      panel.innerHTML += listHtml;
+            ${!isMe && (u.vault || 0) > 50 ? `<button class="btn-small btn-red" onclick="raidUser('${id}', '${u.name || 'Pilot'}', ${u.vault})">⚔️ Raid</button>` : ''}
+          </div>
+        `;
+      }).join("");
+      panel.innerHTML += listHtml || `<div class="card"><div class="card-sub">No pilots found yet.</div></div>`;
     }
 
-    // 5. ADMIN PANEL (Tuncay3615)
     if (tab === "admin") {
       panel.innerHTML = `
         <h2>⚙️ ADMIN CONTROL PANEL</h2>
         <div class="card-col">
-          <div class="card-title">📢 Broadcast Global Announcement</div>
-          <input id="cfgAnn" type="text" value="${appConfig.announce || ''}" placeholder="Announcement message..." />
-          <button class="btn-small" style="width:100%;margin-top:6px;" onclick="saveAdminConfig()">💾 Publish Announcement</button>
+          <div class="card-title">📢 Global Announcement Banner</div>
+          <input id="adminAnnounceInput" value="${appConfig.announce || ''}" placeholder="Enter announcement text..." />
+          <button class="btn-primary" style="max-width:100%;" onclick="saveAdminConfig()">Save Announcement</button>
         </div>
-        <button class="btn-primary" onclick="userState.energy+=10;userState.spins+=10;userState.minerLevel+=2;saveState();updateHUD();alert('Admin test pack added!');">
-          ⚡ Add Test Pack (+10 Energy, +10 Spins, +2 Rig)
-        </button>
       `;
     }
   }
 
-  function spinWheel() {
-    if (isSpinning || userState.spins <= 0) return;
-    isSpinning = true;
-    userState.spins--;
-    updateHUD();
-
-    const winIndex = Math.floor(Math.random() * WHEEL_SLICES.length);
-    const win = WHEEL_SLICES[winIndex];
-    const targetSliceAngle = 360 - (winIndex * 60 + 30);
-    const currentMod = wheelAngle % 360;
-    const extraSpin = 1800 + ((targetSliceAngle - currentMod + 360) % 360);
-    wheelAngle += extraSpin;
-
-    const wheelEl = document.getElementById("wheelEl");
-    if (wheelEl) wheelEl.style.transform = `rotate(${wheelAngle}deg)`;
-
-    setTimeout(() => {
-      win.apply();
-      isSpinning = false;
-      const resEl = document.getElementById("spinResult");
-      if (resEl) resEl.innerText = "🎉 You won: " + win.full;
-      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-      updateHUD();
-      saveState();
-      const btn = document.getElementById("spinBtn");
-      if (btn) {
-        btn.innerText = `🎯 SPIN WHEEL (${userState.spins} Left)`;
-        btn.disabled = userState.spins <= 0;
-      }
-    }, 3900);
-  }
-
-  function claimMining() {
-    if ((userState.minedPending || 0) < 0.01) {
-      alert("Minimum claimable amount is 0.01 Nexa Coin.");
-      return;
-    }
-    const collected = userState.minedPending;
-    userState.balance = (userState.balance || 0) + collected;
-    userState.minedPending = 0;
-    userState.lastMineTime = Date.now();
-    updateHUD();
-    saveState();
-    alert(`⛏️ +${collected.toFixed(4)} 🪙 Nexa Coin added to your balance!`);
-    openPanel("mining");
-  }
-
-  function upgradeMiner(cost) {
-    if ((userState.balance || 0) < cost) { alert("Insufficient Nexa Coin balance!"); return; }
-    userState.balance -= cost;
-    userState.minerLevel = (userState.minerLevel || 1) + 1;
-    updateHUD();
-    saveState();
-    alert(`⚡ Mining Rig upgraded to Level ${userState.minerLevel}!`);
-    openPanel("mining");
-  }
-
-  function buyCoinPack(type, cost) {
-    if ((userState.balance || 0) < cost) { alert("Insufficient Nexa Coin!"); return; }
-    userState.balance -= cost;
-    if (type === "energy5") userState.energy += 5;
-    if (type === "spin5") userState.spins += 5;
-    updateHUD();
-    saveState();
-    alert("✅ Package added to your account!");
-    openPanel("shop");
-  }
-
-  function buyGemUpgrade(cost) {
-    if (userState.vault < cost) { alert("Insufficient 💎 Gems!"); return; }
-    userState.vault -= cost;
-    userState.multiplier++;
-    updateHUD();
-    saveState();
-    openPanel("shop");
-  }
-
-  function convertGems() {
-    if (userState.vault < 1000) { alert("You need at least 1,000 💎 Gems to convert!"); return; }
-    userState.vault -= 1000;
-    userState.balance = (userState.balance || 0) + 10;
-    updateHUD();
-    saveState();
-    openPanel("shop");
-  }
-
-  async function saveAdminConfig() {
-    appConfig.announce = document.getElementById("cfgAnn").value.trim();
-    await fetch(`${FIREBASE_DB_URL}/nexa3d/config.json`, {
-      method: "PATCH",
-      body: JSON.stringify(appConfig)
-    });
-    loadConfig();
-    alert("✅ Announcement published!");
-  }
-
-  async function raidUser(targetId, targetName, targetVault) {
-    if (userState.energy <= 0) { alert("You need at least 1 ⚡ Energy to raid!"); return; }
-    userState.energy--;
-    const loot = Math.max(25, Math.floor(targetVault * 0.15));
-    userState.vault += loot;
-    updateHUD();
-    saveState();
-    try {
-      await fetch(`${FIREBASE_DB_URL}/nexa3d/users/${targetId}.json`, {
-        method: "PATCH",
-        body: JSON.stringify({ vault: Math.max(0, targetVault - loot) })
-      });
-    } catch (e) {}
-    alert(`⚔️ Raid on ${targetName} successful! You stole +${loot} 💎!`);
-    openPanel("raid");
-  }
-
-  // ============ 3D PERSPECTIVE ENGINE (3 SHIELDS) ============
+  // 3D CYBERSPACE RUNNER ENGINE
   const canvas = document.getElementById("canvas3d");
   const ctx = canvas.getContext("2d");
   let W, H;
@@ -823,36 +812,32 @@
   resize();
 
   let isRunning = false;
-  let shipX = 0;
-  let targetX = 0;
-  let runLoot = 0;
+  let playerLane = 0; // -1, 0, 1
+  let targetLane = 0;
+  let lives = 3;
   let runDist = 0;
-  let shields = 3;
-  let hitFlash = 0;
-  let speed = 0.0042;
+  let runGems = 0;
+  let speed = 0.45;
+  let objects = [];
   let gridOffset = 0;
-  let objects3D = [];
-  let stars = [];
 
-  for (let i = 0; i < 70; i++) {
-    stars.push({
-      x: (Math.random() - 0.5) * 2,
-      y: Math.random() * 0.45,
-      s: Math.random() * 2 + 0.5
-    });
-  }
-
-  function setTargetFromTouch(clientX) {
-    const norm = (clientX / W) * 2 - 1;
-    targetX = Math.max(-0.85, Math.min(0.85, norm * 1.1));
-  }
-  window.addEventListener("touchmove", e => { if (isRunning) setTargetFromTouch(e.touches[0].clientX); }, { passive: true });
-  window.addEventListener("touchstart", e => { if (isRunning) setTargetFromTouch(e.touches[0].clientX); }, { passive: true });
-  window.addEventListener("mousemove", e => { if (isRunning && e.buttons === 1) setTargetFromTouch(e.clientX); });
+  let touchStartX = 0;
+  canvas.addEventListener("touchstart", e => { touchStartX = e.touches[0].clientX; });
+  canvas.addEventListener("touchend", e => {
+    if (!isRunning) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (dx < -25 && targetLane > -1) targetLane--;
+    if (dx > 25 && targetLane < 1) targetLane++;
+  });
+  window.addEventListener("keydown", e => {
+    if (!isRunning) return;
+    if (e.key === "ArrowLeft" && targetLane > -1) targetLane--;
+    if (e.key === "ArrowRight" && targetLane < 1) targetLane++;
+  });
 
   function start3DRun() {
     if (userState.energy <= 0) return;
-    userState.energy--;
+    userState.energy -= 1;
     userState.lastEnergyTime = Date.now();
     updateHUD();
     saveState();
@@ -862,220 +847,134 @@
     document.getElementById("panelModal").classList.add("hidden");
     document.getElementById("liveRunHud").classList.remove("hidden");
 
-    objects3D = [];
-    runLoot = 0;
-    runDist = 0;
-    shields = 3;
-    hitFlash = 0;
-    speed = 0.0042;
-    shipX = 0;
-    targetX = 0;
     isRunning = true;
+    playerLane = 0;
+    targetLane = 0;
+    lives = 3;
+    runDist = 0;
+    runGems = 0;
+    speed = 0.45;
+    objects = [];
   }
 
   function end3DRun() {
     isRunning = false;
     document.getElementById("liveRunHud").classList.add("hidden");
-    const earned = Math.floor((runLoot + Math.floor(runDist / 8)) * userState.multiplier);
-    userState.vault += earned;
-    if (Math.floor(runDist) > userState.bestDist) userState.bestDist = Math.floor(runDist);
+    const totalGems = Math.floor(runGems * (userState.multiplier || 1));
+    userState.vault = (userState.vault || 0) + totalGems;
+    if (Math.floor(runDist) > (userState.bestDist || 0)) {
+      userState.bestDist = Math.floor(runDist);
+    }
     updateHUD();
     saveState();
-
-    document.getElementById("resultSummary").innerText =
-      `Distance: ${Math.floor(runDist)}m | Earned: +${earned} 💎 (${userState.multiplier}x)`;
+    document.getElementById("resultSummary").innerText = `Distance: ${Math.floor(runDist)}m | Collected Gems: +${totalGems} 💎 (${userState.multiplier}x)`;
     document.getElementById("resultOverlay").classList.remove("hidden");
   }
 
-  function project3D(worldX, z, horizonY, camShiftX) {
-    const scale = Math.pow(z, 1.65);
-    const roadHalfW = W * 0.62 * scale;
-    const screenX = W / 2 + (worldX - camShiftX) * roadHalfW;
-    const screenY = horizonY + (H - horizonY) * scale;
-    return { x: screenX, y: screenY, scale };
+  function project(lane, z) {
+    const horizon = H * 0.36;
+    const fov = 260;
+    const scale = fov / (fov + z * 420);
+    const x = W / 2 + lane * (W * 0.24) * scale;
+    const y = horizon + (H - horizon) * scale;
+    return { x, y, scale };
   }
 
-  let frame = 0;
-  function renderLoop() {
-    requestAnimationFrame(renderLoop);
-
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-    bgGrad.addColorStop(0, "#020617");
-    bgGrad.addColorStop(0.42, "#0f172a");
-    bgGrad.addColorStop(1, "#030712");
-    ctx.fillStyle = bgGrad;
+  function gameLoop() {
+    ctx.fillStyle = "#030712";
     ctx.fillRect(0, 0, W, H);
 
-    const horizonY = H * 0.42;
+    const horizon = H * 0.36;
+    // Cyber Horizon Glow
+    const grad = ctx.createLinearGradient(0, horizon - 40, 0, H);
+    grad.addColorStop(0, "rgba(56, 189, 248, 0.25)");
+    grad.addColorStop(1, "rgba(15, 23, 42, 0.95)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, horizon, W, H - horizon);
 
-    const glow = ctx.createRadialGradient(W / 2, horizonY, 5, W / 2, horizonY, W * 0.6);
-    glow.addColorStop(0, "rgba(56, 189, 248, 0.35)");
-    glow.addColorStop(1, "rgba(56, 189, 248, 0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.fillStyle = "rgba(255,255,255,0.7)";
-    stars.forEach(s => {
-      const sx = ((s.x - shipX * 0.15 + 2) % 2 - 1) * (W / 2) + W / 2;
-      ctx.fillRect(sx, s.y * H, s.s, s.s);
+    // 3D Lane Lines
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
+    ctx.lineWidth = 2;
+    [-1.5, -0.5, 0.5, 1.5].forEach(l => {
+      const p1 = project(l, 1);
+      const p2 = project(l, 0);
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
     });
 
-    const activeSpeed = isRunning ? speed : 0.0035;
-    gridOffset = (gridOffset + activeSpeed) % 0.1;
-
-    if (isRunning) {
-      frame++;
-      runDist += speed * 85;
-      speed = Math.min(0.011, 0.0042 + runDist * 0.000002);
-      document.getElementById("liveRunHud").innerText =
-        `🛡️ ${"❤️".repeat(shields)} | ${Math.floor(runDist)}m | +${runLoot} 💎`;
-
-      shipX += (targetX - shipX) * 0.18;
-      if (frame % 48 === 0) {
-        const lanes = [-0.6, 0, 0.6];
-        const chosenLane = lanes[Math.floor(Math.random() * lanes.length)];
-        objects3D.push({
-          x: chosenLane,
-          z: 0.04,
-          isCrystal: Math.random() < 0.70,
-          rot: 0
-        });
-      }
-    } else {
-      shipX = Math.sin(Date.now() * 0.0015) * 0.25;
-    }
-
-    const camShift = shipX * 0.42;
-
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.28)";
-    ctx.lineWidth = 1.5;
-    for (let lane = -1.2; lane <= 1.21; lane += 0.4) {
-      const pTop = project3D(lane, 0.02, horizonY, camShift);
-      const pBot = project3D(lane, 1.05, horizonY, camShift);
-      ctx.beginPath();
-      ctx.moveTo(pTop.x, pTop.y);
-      ctx.lineTo(pBot.x, pBot.y);
-      ctx.stroke();
-    }
-
-    for (let z = 0.02 + gridOffset; z <= 1.05; z += 0.1) {
-      const pL = project3D(-1.2, z, horizonY, camShift);
-      const pR = project3D(1.2, z, horizonY, camShift);
-      ctx.strokeStyle = `rgba(56, 189, 248, ${0.1 + z * 0.35})`;
+    // Moving Horizontal Grid
+    gridOffset = (gridOffset + (isRunning ? speed * 0.03 : 0.005)) % 0.1;
+    for (let z = gridOffset; z < 1; z += 0.1) {
+      const pL = project(-1.5, z);
+      const pR = project(1.5, z);
       ctx.beginPath();
       ctx.moveTo(pL.x, pL.y);
       ctx.lineTo(pR.x, pR.y);
       ctx.stroke();
     }
 
-    objects3D.sort((a, b) => a.z - b.z);
-    for (let i = objects3D.length - 1; i >= 0; i--) {
-      const obj = objects3D[i];
-      obj.z += activeSpeed * (0.55 + obj.z * 0.55);
-      obj.rot += 0.06;
+    if (isRunning) {
+      runDist += speed * 1.4;
+      speed = Math.min(1.1, 0.45 + runDist / 4000);
+      playerLane += (targetLane - playerLane) * 0.2;
 
-      const proj = project3D(obj.x, obj.z, horizonY, camShift);
-      const size = Math.max(5, 44 * proj.scale);
-
-      if (obj.isCrystal) {
-        ctx.save();
-        ctx.translate(proj.x, proj.y - size * 0.6);
-        ctx.fillStyle = "#fbbf24";
-        ctx.shadowColor = "#f59e0b";
-        ctx.shadowBlur = 14;
-        const wFactor = Math.abs(Math.cos(obj.rot)) * 0.6 + 0.4;
-        ctx.beginPath();
-        ctx.moveTo(0, -size * 0.72);
-        ctx.lineTo(size * 0.58 * wFactor, 0);
-        ctx.lineTo(0, size * 0.72);
-        ctx.lineTo(-size * 0.58 * wFactor, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      } else {
-        ctx.save();
-        ctx.fillStyle = "#ef4444";
-        ctx.strokeStyle = "#fca5a5";
-        ctx.lineWidth = 2;
-        ctx.shadowColor = "#ef4444";
-        ctx.shadowBlur = 10;
-        ctx.fillRect(proj.x - size * 0.52, proj.y - size * 0.9, size * 1.04, size * 0.9);
-        ctx.strokeRect(proj.x - size * 0.52, proj.y - size * 0.9, size * 1.04, size * 0.9);
-        ctx.restore();
+      if (Math.random() < 0.045) {
+        const lane = [-1, 0, 1][Math.floor(Math.random() * 3)];
+        const type = Math.random() < 0.42 ? "gem" : "barrier";
+        objects.push({ lane, z: 1.0, type, hit: false });
       }
 
-      if (isRunning && obj.z > 0.84 && obj.z < 0.93) {
-        const hitRadius = obj.isCrystal ? 0.28 : 0.17;
-        if (Math.abs(obj.x - shipX) < hitRadius) {
-          if (obj.isCrystal) {
-            runLoot += 20;
+      for (let i = objects.length - 1; i >= 0; i--) {
+        const o = objects[i];
+        o.z -= speed * 0.024;
+        const p = project(o.lane, o.z);
+        const size = 44 * p.scale;
+
+        if (o.type === "gem") {
+          ctx.fillStyle = "#fbbf24";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y - size * 0.5, size * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(p.x - size * 0.6, p.y - size, size * 1.2, size);
+        }
+
+        if (!o.hit && o.z < 0.08 && o.z > -0.04 && Math.abs(o.lane - playerLane) < 0.45) {
+          o.hit = true;
+          if (o.type === "gem") {
+            runGems += 15;
             if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
-            objects3D.splice(i, 1);
-            continue;
           } else {
-            shields--;
-            hitFlash = 15;
-            objects3D.splice(i, 1);
-            if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("heavy");
-            if (shields <= 0) {
-              end3DRun();
-              return;
-            }
-            continue;
+            lives -= 1;
+            if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+            if (lives <= 0) { end3DRun(); break; }
           }
         }
+        if (o.z < -0.1 || o.hit) objects.splice(i, 1);
       }
 
-      if (obj.z > 1.08) objects3D.splice(i, 1);
+      const hearts = "❤️".repeat(Math.max(0, lives));
+      document.getElementById("liveRunHud").innerText = `🛡️ ${hearts} | ${Math.floor(runDist)}m | +${Math.floor(runGems * (userState.multiplier || 1))} 💎`;
     }
 
-    const shipProj = project3D(shipX, 0.88, horizonY, camShift);
-    const tilt = (targetX - shipX) * 0.45;
-    ctx.save();
-    ctx.translate(shipProj.x, shipProj.y - 18);
-    ctx.rotate(tilt);
-
-    if (isRunning && shields > 0) {
-      ctx.strokeStyle = hitFlash > 0 ? "rgba(239,68,68,0.8)" : "rgba(56,189,248,0.45)";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, 40, 0, Math.PI * 2);
-      ctx.stroke();
-      if (hitFlash > 0) hitFlash--;
-    }
-
+    // Player Neon Ship
+    const pp = project(playerLane, 0.03);
     ctx.fillStyle = "#38bdf8";
-    ctx.shadowColor = "#38bdf8";
-    ctx.shadowBlur = 18;
     ctx.beginPath();
-    ctx.moveTo(-10, 14);
-    ctx.lineTo(10, 14);
-    ctx.lineTo(0, 26 + Math.random() * 10);
+    ctx.moveTo(pp.x, pp.y - 42);
+    ctx.lineTo(pp.x - 26, pp.y);
+    ctx.lineTo(pp.x + 26, pp.y);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = "#fbbf24";
-    ctx.beginPath();
-    ctx.moveTo(0, -14);
-    ctx.lineTo(36, 16);
-    ctx.lineTo(0, 8);
-    ctx.lineTo(-36, 16);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = "#e0f2fe";
-    ctx.beginPath();
-    ctx.moveTo(0, -28);
-    ctx.lineTo(13, 14);
-    ctx.lineTo(0, 9);
-    ctx.lineTo(-13, 14);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
+    requestAnimationFrame(gameLoop);
   }
 
   initBackend();
-  renderLoop();
+  gameLoop();
 </script>
 </body>
 </html>
