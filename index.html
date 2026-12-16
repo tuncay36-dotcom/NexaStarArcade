@@ -3,15 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NexaStar 3D</title>
+  <title>NexaStar 3D — Cyber Space Arcade</title>
   <script src="https://telegram.org"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     body {
-      background: #030712;
+      background: #020617;
       color: #f8fafc;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      font-size: 16px;
       overflow: hidden;
       height: 100vh;
     }
@@ -24,7 +23,6 @@
       touch-action: none;
     }
 
-    /* Top 2x Large Numbers Balance & Gems Panel */
     .top-hud {
       position: fixed;
       top: 10px; left: 10px; right: 10px;
@@ -35,35 +33,25 @@
       pointer-events: none;
     }
     .stat-box {
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(10px);
-      border: 2px solid rgba(56, 189, 248, 0.45);
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.85));
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(56, 189, 248, 0.4);
       padding: 8px 12px;
       border-radius: 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
     }
-    .stat-label {
-      font-size: 13px;
-      font-weight: 800;
-      color: #cbd5e1;
-      text-transform: uppercase;
-    }
-    .stat-big-num {
-      font-size: 32px;
-      font-weight: 900;
-      line-height: 1.1;
-      margin-top: 2px;
-    }
-    .gold-text { color: #fbbf24; }
-    .green-text { color: #4ade80; }
+    .stat-label { font-size: 12px; font-weight: 800; color: #94a3b8; letter-spacing: 0.8px; }
+    .stat-big-num { font-size: 30px; font-weight: 900; line-height: 1.1; margin-top: 2px; }
+    .gold-text { color: #fbbf24; text-shadow: 0 0 12px rgba(251, 191, 36, 0.4); }
+    .green-text { color: #4ade80; text-shadow: 0 0 12px rgba(74, 222, 128, 0.4); }
     .cyan-text { color: #38bdf8; }
 
     .sub-hud {
       position: fixed;
-      top: 82px; left: 10px; right: 10px;
+      top: 80px; left: 10px; right: 10px;
       z-index: 10;
       display: flex; justify-content: space-between; gap: 8px;
       pointer-events: none;
@@ -71,40 +59,58 @@
     .sub-pill {
       flex: 1;
       background: rgba(15, 23, 42, 0.9);
-      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      border: 1.5px solid rgba(251, 191, 36, 0.4);
       border-radius: 12px;
       padding: 5px 10px;
       text-align: center;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
     }
-    .sub-pill strong { font-size: 24px; font-weight: 900; }
+    .sub-pill strong { font-size: 22px; font-weight: 900; }
 
     .run-hud {
       position: fixed;
-      top: 136px; left: 50%; transform: translateX(-50%);
+      top: 132px; left: 50%; transform: translateX(-50%);
       z-index: 10;
       background: rgba(15, 23, 42, 0.92);
-      border: 2px solid #fbbf24;
-      padding: 8px 18px; border-radius: 999px;
-      font-size: 16px; font-weight: 900; color: #fde68a;
+      border: 2px solid #38bdf8;
+      padding: 7px 16px; border-radius: 999px;
+      font-size: 15px; font-weight: 900; color: #f8fafc;
       pointer-events: none;
       white-space: nowrap;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+    }
+
+    .powerup-bar {
+      position: fixed;
+      top: 175px; left: 50%; transform: translateX(-50%);
+      z-index: 10;
+      display: flex; gap: 8px;
+      pointer-events: none;
+    }
+    .pu-badge {
+      background: rgba(251, 191, 36, 0.25);
+      border: 1.5px solid #fbbf24;
+      color: #fef08a;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
     }
 
     .announce-bar {
-      position: fixed; top: 134px; left: 10px; right: 10px; z-index: 10;
+      position: fixed; top: 130px; left: 10px; right: 10px; z-index: 10;
       background: rgba(251, 191, 36, 0.2);
       border: 1.5px solid #fbbf24;
       color: #fde68a; border-radius: 12px;
-      padding: 6px 12px; font-size: 14px; font-weight: 700; text-align: center;
+      padding: 6px 12px; font-size: 13px; font-weight: 700; text-align: center;
       pointer-events: none;
     }
     .hidden { display: none !important; }
 
     .center-overlay {
-      position: fixed; inset: 0; top: 130px; bottom: 72px; z-index: 20;
-      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.65), rgba(3, 7, 18, 0.9));
+      position: fixed; inset: 0; top: 126px; bottom: 72px; z-index: 20;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.55), rgba(2, 6, 23, 0.88));
       backdrop-filter: blur(4px);
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
@@ -112,125 +118,116 @@
       overflow-y: auto;
     }
     .brand-title {
-      font-size: 36px; font-weight: 900; letter-spacing: 1.5px;
-      background: linear-gradient(135deg, #38bdf8, #818cf8, #fbbf24);
+      font-size: 38px; font-weight: 900; letter-spacing: 2px;
+      background: linear-gradient(135deg, #38bdf8, #a855f7, #fbbf24);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
+      filter: drop-shadow(0 4px 16px rgba(56, 189, 248, 0.35));
     }
     .subtitle {
-      color: #e2e8f0; font-size: 16px; font-weight: 600; max-width: 320px; margin-bottom: 12px; line-height: 1.35;
+      color: #e2e8f0; font-size: 15px; font-weight: 700; max-width: 330px; margin-bottom: 14px;
     }
     .btn-primary {
-      width: 100%; max-width: 310px;
+      width: 100%; max-width: 320px;
       padding: 15px; margin: 5px 0;
       border: none; border-radius: 16px;
       font-size: 17px; font-weight: 900;
-      color: #030712;
+      color: #020617;
       background: linear-gradient(135deg, #38bdf8, #fbbf24);
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.4);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.45);
       cursor: pointer;
     }
     .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-glass {
-      width: 100%; max-width: 310px;
+      width: 100%; max-width: 320px;
       padding: 13px; margin: 5px 0;
       border: 1.5px solid rgba(148, 163, 184, 0.35);
       border-radius: 16px;
-      background: rgba(30, 41, 59, 0.92);
-      color: #f8fafc; font-size: 16px; font-weight: 800;
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc; font-size: 15px; font-weight: 800;
       cursor: pointer;
     }
 
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
       background: rgba(9, 13, 26, 0.98);
-      border-top: 2px solid rgba(56, 189, 248, 0.3);
+      border-top: 2px solid rgba(56, 189, 248, 0.35);
       display: grid; grid-template-columns: repeat(5, 1fr);
       padding: 8px 2px 12px; text-align: center;
     }
     .nav-btn {
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 12px; font-weight: 800; color: #94a3b8; cursor: pointer;
+      font-size: 11px; font-weight: 800; color: #94a3b8; cursor: pointer;
     }
     .nav-btn span:first-child { font-size: 22px; }
     .nav-btn.active { color: #38bdf8; }
 
     .modal-panel {
-      position: fixed; inset: 0; top: 130px; bottom: 72px; z-index: 22;
-      background: rgba(3, 7, 18, 0.98);
+      position: fixed; inset: 0; top: 126px; bottom: 72px; z-index: 22;
+      background: rgba(2, 6, 23, 0.98);
       backdrop-filter: blur(12px);
       padding: 14px 14px 24px; overflow-y: auto;
       display: flex; flex-direction: column; align-items: center;
     }
-    .modal-panel h2 {
-      font-size: 23px; font-weight: 900; color: #fbbf24; margin-bottom: 10px;
-    }
+    .modal-panel h2 { font-size: 22px; font-weight: 900; color: #fbbf24; margin-bottom: 10px; }
     .card {
       width: 100%; max-width: 390px;
-      background: rgba(30, 41, 59, 0.85);
+      background: rgba(30, 41, 59, 0.88);
       border: 1.5px solid rgba(148, 163, 184, 0.25);
-      border-radius: 16px; padding: 14px 16px; margin-bottom: 12px;
+      border-radius: 16px; padding: 14px 16px; margin-bottom: 10px;
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     .card-col {
       width: 100%; max-width: 390px;
-      background: rgba(30, 41, 59, 0.85);
+      background: rgba(30, 41, 59, 0.88);
       border: 1.5px solid rgba(148, 163, 184, 0.25);
       border-radius: 16px; padding: 16px; margin-bottom: 12px;
     }
-    .card-title { font-size: 17px; font-weight: 800; color: #fff; }
-    .card-sub { font-size: 14px; color: #cbd5e1; margin-top: 4px; line-height: 1.35; }
+    .card-title { font-size: 16px; font-weight: 800; color: #fff; }
+    .card-sub { font-size: 13px; color: #cbd5e1; margin-top: 3px; line-height: 1.35; }
     .btn-small {
       background: linear-gradient(135deg, #0284c7, #2563eb);
       border: none; border-radius: 12px;
-      padding: 12px 14px; color: #fff; font-size: 16px; font-weight: 900; cursor: pointer;
+      padding: 11px 14px; color: #fff; font-size: 15px; font-weight: 900; cursor: pointer;
       white-space: nowrap;
     }
     .btn-stars {
       background: linear-gradient(135deg, #f59e0b, #d97706);
       color: #030712;
-      box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
     }
     .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
     .btn-red { background: linear-gradient(135deg, #ef4444, #b91c1c); }
 
     input {
-      width: 100%; padding: 14px; margin: 8px 0;
+      width: 100%; padding: 12px; margin: 8px 0;
       border-radius: 12px; border: 1.5px solid #475569;
-      background: #0f172a; color: #fff; font-size: 16px; font-weight: 700;
+      background: #0f172a; color: #fff; font-size: 15px; font-weight: 700;
     }
 
     .wheel-wrapper {
-      position: relative;
-      width: 255px; height: 255px;
-      margin: 6px auto 12px;
-      display: flex; align-items: center; justify-content: center;
+      position: relative; width: 250px; height: 250px;
+      margin: 6px auto 12px; display: flex; align-items: center; justify-content: center;
     }
     .wheel-outer-ring {
-      position: absolute; inset: 0;
-      border-radius: 50%;
+      position: absolute; inset: 0; border-radius: 50%;
       background: radial-gradient(circle, #1e293b 60%, #fbbf24 65%, #b45309 100%);
       box-shadow: 0 0 35px rgba(251, 191, 36, 0.45);
     }
     .wheel-svg {
-      width: 232px; height: 232px;
-      border-radius: 50%;
-      z-index: 2;
+      width: 228px; height: 228px; border-radius: 50%; z-index: 2;
       transition: transform 3.8s cubic-bezier(0.12, 0.85, 0.18, 1);
     }
     .wheel-pointer {
       position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
       z-index: 6; width: 0; height: 0;
-      border-left: 15px solid transparent;
-      border-right: 15px solid transparent;
-      border-top: 30px solid #ef4444;
+      border-left: 14px solid transparent; border-right: 14px solid transparent;
+      border-top: 28px solid #ef4444;
     }
     .wheel-hub {
-      position: absolute; z-index: 5;
-      width: 60px; height: 60px; border-radius: 50%;
+      position: absolute; z-index: 5; width: 58px; height: 58px; border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #fde047, #d97706);
-      border: 4px solid #0f172a;
-      display: flex; align-items: center; justify-content: center;
+      border: 4px solid #0f172a; display: flex; align-items: center; justify-content: center;
       font-weight: 900; font-size: 13px; color: #0f172a;
     }
   </style>
@@ -239,7 +236,6 @@
 
   <canvas id="canvas3d"></canvas>
 
-  <!-- Top 2x Large Numbers Balance & Game Gems -->
   <div class="top-hud">
     <div class="stat-box">
       <span class="stat-label">🪙 NEXA COIN</span>
@@ -251,16 +247,15 @@
     </div>
   </div>
 
-  <!-- Energy & Spins -->
   <div class="sub-hud">
     <div class="sub-pill">⚡ Energy: <strong class="cyan-text" id="hudEnergy">5/5</strong></div>
     <div class="sub-pill">🎰 Spins: <strong class="gold-text" id="hudSpins">3</strong></div>
   </div>
 
-  <div id="liveRunHud" class="run-hud hidden">🛡️ ❤️❤️❤️ | 0m | +0 💎</div>
+  <div id="liveRunHud" class="run-hud hidden">❤️❤️❤️ | 0m | +0 💎</div>
+  <div id="powerupBar" class="powerup-bar hidden"></div>
   <div id="announceBar" class="announce-bar hidden"></div>
 
-  <!-- Main 3D Start Screen -->
   <div id="homeOverlay" class="center-overlay">
     <div class="brand-title">NEXASTAR 3D</div>
     <div class="subtitle" id="runScoreHud">Best: 0m | Mining: 1.50/hr</div>
@@ -271,19 +266,16 @@
     <button id="adminMenuBtn" class="btn-glass hidden" style="border-color:#ef4444;color:#fca5a5;" onclick="openPanel('admin')">⚙️ Admin Control Panel</button>
   </div>
 
-  <!-- 3D Run Complete Screen -->
   <div id="resultOverlay" class="center-overlay hidden">
     <div class="brand-title">RUN COMPLETE</div>
     <div class="subtitle" id="resultSummary">Collected Gems: +0 💎</div>
     <button class="btn-primary" onclick="start3DRun()">🔄 RACE AGAIN (-1 ⚡)</button>
-    <button class="btn-glass" style="border-color:#f59e0b;color:#fde047;" onclick="openPanel('stars')">⭐ Get Boosts with Stars</button>
+    <button class="btn-glass" style="border-color:#f59e0b;color:#fde047;" onclick="openPanel('stars')">⭐ Upgrade Ship & Boosts (Stars)</button>
     <button class="btn-glass" onclick="goHome()">🏠 Main Base</button>
   </div>
 
-  <!-- Tab Panel -->
   <div id="panelModal" class="modal-panel hidden"></div>
 
-  <!-- 5-Tab Bottom Navigation -->
   <div class="bottom-nav">
     <div class="nav-btn active" id="nav-home" onclick="goHome()"><span>🚀</span><span>3D Race</span></div>
     <div class="nav-btn" id="nav-mining" onclick="openPanel('mining')"><span>⛏️</span><span>Mine/Spin</span></div>
@@ -308,6 +300,26 @@
 
   if (userHandle.toLowerCase() === ADMIN_USERNAME.toLowerCase()) {
     document.getElementById("adminMenuBtn").classList.remove("hidden");
+  }
+
+  // Synthesized Retro-SciFi Sound Effects (No external audio files needed)
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let audioCtx = null;
+  function playTone(freq, type, duration, vol = 0.08) {
+    try {
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (e) {}
   }
 
   let userState = {
@@ -444,6 +456,7 @@
   function goHome() {
     isRunning = false;
     document.getElementById("liveRunHud").classList.add("hidden");
+    document.getElementById("powerupBar").classList.add("hidden");
     document.getElementById("panelModal").classList.add("hidden");
     document.getElementById("resultOverlay").classList.add("hidden");
     document.getElementById("homeOverlay").classList.remove("hidden");
@@ -457,7 +470,7 @@
     { id: "turbo",   name: "🚀 Super Turbo Kit", desc: "+10 Energy + 5 Spins + 1,000 💎", stars: 60 },
     { id: "miner2",  name: "⛏️ Quantum Miner", desc: "+2 Mining Rig Levels (Permanent)", stars: 100 },
     { id: "mult1",   name: "💎 Gold Multiplier Pack", desc: "+1 Permanent Score Multiplier + 2,500 💎", stars: 150 },
-    { id: "vip",     name: "👑 EMPEROR VIP PACK", desc: "+25 Energy + 15 Spins + 5,000 💎 +2 Rig + Gold Name", stars: 250 }
+    { id: "vip",     name: "👑 EMPEROR VIP PACK", desc: "+25 Energy + 15 Spins + 5,000 💎 +2 Rig + Gold Ship", stars: 250 }
   ];
 
   async function buyWithStars(packId) {
@@ -474,15 +487,13 @@
       const data = await res.json();
       if (data.ok && data.result) {
         tg.openInvoice(data.result, function(status) {
-          if (status === "paid") {
-            applyStarPackage(packId);
-          }
+          if (status === "paid") applyStarPackage(packId);
         });
       } else {
-        alert("Invoice error: " + (data.description || data.error || "Unknown error"));
+        alert("Invoice service pending setup. Please complete Cloudflare Worker deployment.");
       }
     } catch (e) {
-      alert("Connection error: Please check your Worker deployment.");
+      alert("Invoice service is being finalized. Please try again shortly.");
     }
   }
 
@@ -499,10 +510,11 @@
       userState.minerLevel = (userState.minerLevel || 1) + 2;
       userState.isVip = true;
     }
+    playTone(880, "triangle", 0.35, 0.12);
     if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
     updateHUD();
     saveState();
-    alert("🎉 Payment successful! Your package has been added to your account.");
+    alert("🎉 Payment successful! Your package has been activated.");
   }
 
   const WHEEL_SLICES = [
@@ -526,7 +538,6 @@
       const y1 = cy + r * Math.sin(startRad);
       const x2 = cx + r * Math.cos(endRad);
       const y2 = cy + r * Math.sin(endRad);
-
       const midDeg = startDeg + 30;
       const midRad = (midDeg * Math.PI) / 180;
       const tx = cx + (r * 0.64) * Math.cos(midRad);
@@ -553,6 +564,7 @@
     if (isSpinning || userState.spins <= 0) return;
     isSpinning = true;
     userState.spins -= 1;
+    playTone(520, "sine", 0.25);
     updateHUD();
     const winIdx = Math.floor(Math.random() * WHEEL_SLICES.length);
     const targetSliceCenter = winIdx * 60 + 30;
@@ -568,6 +580,7 @@
     setTimeout(() => {
       const slice = WHEEL_SLICES[winIdx];
       slice.apply();
+      playTone(880, "triangle", 0.3);
       if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
       const resEl = document.getElementById("spinResult");
       if (resEl) resEl.innerText = "🎉 Won: " + slice.full;
@@ -587,66 +600,55 @@
     userState.balance = (userState.balance || 0) + amt;
     userState.minedPending = 0;
     userState.lastMineTime = Date.now();
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+    playTone(740, "sine", 0.2);
     updateHUD();
     saveState();
     openPanel("mining");
   }
 
   function upgradeMiner(cost) {
-    if ((userState.balance || 0) < cost) {
-      alert("Not enough Nexa Coin!");
-      return;
-    }
+    if ((userState.balance || 0) < cost) { alert("Not enough Nexa Coin!"); return; }
     userState.balance -= cost;
     userState.minerLevel = (userState.minerLevel || 1) + 1;
+    playTone(660, "triangle", 0.25);
     updateHUD();
     saveState();
     openPanel("mining");
   }
 
   function convertGems() {
-    if ((userState.vault || 0) < 1000) {
-      alert("You need at least 1,000 💎 Gems!");
-      return;
-    }
+    if ((userState.vault || 0) < 1000) { alert("You need at least 1,000 💎 Gems!"); return; }
     userState.vault -= 1000;
     userState.balance = (userState.balance || 0) + 10;
+    playTone(780, "sine", 0.2);
     updateHUD();
     saveState();
     openPanel("shop");
   }
 
   function buyCoinPack(type, cost) {
-    if ((userState.balance || 0) < cost) {
-      alert("Not enough Nexa Coin!");
-      return;
-    }
+    if ((userState.balance || 0) < cost) { alert("Not enough Nexa Coin!"); return; }
     userState.balance -= cost;
     if (type === "energy5") userState.energy += 5;
     if (type === "spin5") userState.spins += 5;
+    playTone(660, "sine", 0.2);
     updateHUD();
     saveState();
     openPanel("shop");
   }
 
   function buyGemUpgrade(cost) {
-    if ((userState.vault || 0) < cost) {
-      alert("Not enough Gems!");
-      return;
-    }
+    if ((userState.vault || 0) < cost) { alert("Not enough Gems!"); return; }
     userState.vault -= cost;
     userState.multiplier = (userState.multiplier || 1) + 1;
+    playTone(820, "triangle", 0.25);
     updateHUD();
     saveState();
     openPanel("shop");
   }
 
   async function raidUser(targetId, targetName, targetVault) {
-    if (userState.energy <= 0) {
-      alert("You need at least 1 ⚡ Energy to raid!");
-      return;
-    }
+    if (userState.energy <= 0) { alert("You need at least 1 ⚡ Energy to raid!"); return; }
     userState.energy -= 1;
     const stolen = Math.max(10, Math.floor(targetVault * 0.15));
     userState.vault += stolen;
@@ -656,7 +658,7 @@
         body: JSON.stringify({ vault: Math.max(0, targetVault - stolen) })
       });
     } catch (e) {}
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+    playTone(900, "sawtooth", 0.25);
     alert(`⚔️ Raid Successful! You stole +${stolen} 💎 Gems from ${targetName}!`);
     updateHUD();
     saveState();
@@ -676,6 +678,7 @@
   async function openPanel(tab) {
     isRunning = false;
     document.getElementById("liveRunHud").classList.add("hidden");
+    document.getElementById("powerupBar").classList.add("hidden");
     document.getElementById("homeOverlay").classList.add("hidden");
     document.getElementById("resultOverlay").classList.add("hidden");
     const panel = document.getElementById("panelModal");
@@ -693,7 +696,7 @@
               <div class="card-title">⚡ Quantum Rig (Level ${userState.minerLevel})</div>
               <div class="card-sub">Hourly Output: <strong style="color:#4ade80;font-size:20px;">${getHourlyMineRate().toFixed(2)} 🪙</strong></div>
             </div>
-            <button class="btn-small btn-green" onclick="claimMining()">Claim<br><span style="font-size:22px;" id="liveMineVal">${(userState.minedPending || 0).toFixed(4)}</span></button>
+            <button class="btn-small btn-green" onclick="claimMining()">Claim<br><span style="font-size:20px;" id="liveMineVal">${(userState.minedPending || 0).toFixed(4)}</span></button>
           </div>
           <button class="btn-glass" style="max-width:100%;margin-top:12px;" onclick="upgradeMiner(${upgradeMineCost})">
             ⬆️ Upgrade Rig with Coin (${upgradeMineCost} 🪙)
@@ -703,7 +706,7 @@
           </button>
         </div>
 
-        <h2 style="margin-top:12px;">🎰 VIP LUCKY WHEEL</h2>
+        <h2 style="margin-top:10px;">🎰 VIP LUCKY WHEEL</h2>
         <div class="wheel-wrapper">
           <div class="wheel-pointer"></div>
           <div class="wheel-outer-ring"></div>
@@ -719,17 +722,17 @@
 
     if (tab === "stars") {
       panel.innerHTML = `<h2>⭐ TELEGRAM STARS STORE</h2>
-        <p style="color:#fde68a;font-size:14px;font-weight:700;margin-bottom:12px;text-align:center;">
-          Power up instantly, boost your miner, and unlock VIP status with Telegram Stars!
+        <p style="color:#fde68a;font-size:13px;font-weight:700;margin-bottom:10px;text-align:center;">
+          Unlock Gold VIP Ship, boost mining speed, and dominate the leaderboard!
         </p>` +
         STAR_PACKS.map(p => `
-          <div class="card" style="${p.id === 'vip' ? 'border-color:#fbbf24;background:rgba(120,53,15,0.35);' : ''}">
+          <div class="card" style="${p.id === 'vip' ? 'border-color:#fbbf24;background:rgba(120,53,15,0.4);' : ''}">
             <div>
               <div class="card-title">${p.name}</div>
               <div class="card-sub">${p.desc}</div>
             </div>
             <button class="btn-small btn-stars" onclick="buyWithStars('${p.id}')">
-              <span style="font-size:22px;">${p.stars}</span> ⭐
+              <span style="font-size:20px;">${p.stars}</span> ⭐
             </button>
           </div>
         `).join("");
@@ -747,27 +750,27 @@
             <div class="card-title">⚡ +5 Race Energy</div>
             <div class="card-sub">Buy energy with your Nexa Coin balance.</div>
           </div>
-          <button class="btn-small btn-green" onclick="buyCoinPack('energy5', 25)"><span style="font-size:22px;">25</span> 🪙</button>
+          <button class="btn-small btn-green" onclick="buyCoinPack('energy5', 25)"><span style="font-size:20px;">25</span> 🪙</button>
         </div>
         <div class="card">
           <div>
             <div class="card-title">🎰 +5 VIP Wheel Spins</div>
             <div class="card-sub">Buy spin tickets with Nexa Coin.</div>
           </div>
-          <button class="btn-small btn-green" onclick="buyCoinPack('spin5', 40)"><span style="font-size:22px;">40</span> 🪙</button>
+          <button class="btn-small btn-green" onclick="buyCoinPack('spin5', 40)"><span style="font-size:20px;">40</span> 🪙</button>
         </div>
         <div class="card">
           <div>
             <div class="card-title">💎 Score Multiplier (${userState.multiplier}x → ${userState.multiplier + 1}x)</div>
             <div class="card-sub">Upgrade permanent multiplier with Gems.</div>
           </div>
-          <button class="btn-small" onclick="buyGemUpgrade(${userState.multiplier * 400})"><span style="font-size:20px;">${userState.multiplier * 400}</span> 💎</button>
+          <button class="btn-small" onclick="buyGemUpgrade(${userState.multiplier * 400})"><span style="font-size:19px;">${userState.multiplier * 400}</span> 💎</button>
         </div>
       `;
     }
 
     if (tab === "raid") {
-      panel.innerHTML = `<h2>⚔️ VAULT RAID & LEADERBOARD</h2><p style="color:#cbd5e1;font-size:14px;margin-bottom:10px;">Raid rival vaults to steal 15% of their Gems!</p>`;
+      panel.innerHTML = `<h2>⚔️ VAULT RAID & LEADERBOARD</h2><p style="color:#cbd5e1;font-size:13px;margin-bottom:10px;">Raid rival vaults to steal 15% of their Gems!</p>`;
       const res = await fetch(`${FIREBASE_DB_URL}/nexa3d/users.json`);
       const all = await res.json() || {};
       const entries = Object.entries(all).sort((a, b) => (b[1].vault || 0) - (a[1].vault || 0)).slice(0, 12);
@@ -779,7 +782,7 @@
           <div class="card">
             <div>
               <div class="card-title" style="color:${nameColor};">#${idx + 1} ${vipBadge}${u.name || "Pilot"} ${isMe ? "(You)" : ""}</div>
-              <div class="card-sub">💎 <strong style="font-size:20px;color:#fbbf24;">${Math.floor(u.vault || 0).toLocaleString("en-US")}</strong> | ${u.bestDist || 0}m</div>
+              <div class="card-sub">💎 <strong style="font-size:19px;color:#fbbf24;">${Math.floor(u.vault || 0).toLocaleString("en-US")}</strong> | ${u.bestDist || 0}m</div>
             </div>
             ${!isMe && (u.vault || 0) > 50 ? `<button class="btn-small btn-red" onclick="raidUser('${id}', '${u.name || 'Pilot'}', ${u.vault})">⚔️ Raid</button>` : ''}
           </div>
@@ -800,7 +803,7 @@
     }
   }
 
-  // 3D CYBERSPACE RUNNER ENGINE
+  // UPGRADED 3D SPACE TUNNEL & STARFIGHTER ENGINE
   const canvas = document.getElementById("canvas3d");
   const ctx = canvas.getContext("2d");
   let W, H;
@@ -812,33 +815,58 @@
   resize();
 
   let isRunning = false;
-  let playerLane = 0; // -1, 0, 1
+  let playerLane = 0;
   let targetLane = 0;
   let lives = 3;
   let runDist = 0;
   let runGems = 0;
-  let speed = 0.45;
+  let combo = 1;
+  let speed = 0.5;
   let objects = [];
+  let particles = [];
+  let starsBg = Array.from({ length: 70 }, () => ({
+    x: (Math.random() - 0.5) * 2,
+    y: (Math.random() - 0.5) * 2,
+    z: Math.random()
+  }));
   let gridOffset = 0;
+  let shakeTimer = 0;
+  let shieldTimer = 0;
+  let magnetTimer = 0;
 
   let touchStartX = 0;
   canvas.addEventListener("touchstart", e => { touchStartX = e.touches[0].clientX; });
   canvas.addEventListener("touchend", e => {
     if (!isRunning) return;
     const dx = e.changedTouches[0].clientX - touchStartX;
-    if (dx < -25 && targetLane > -1) targetLane--;
-    if (dx > 25 && targetLane < 1) targetLane++;
+    if (dx < -22 && targetLane > -1) { targetLane--; playTone(320, "sine", 0.08, 0.05); }
+    if (dx > 22 && targetLane < 1) { targetLane++; playTone(320, "sine", 0.08, 0.05); }
   });
   window.addEventListener("keydown", e => {
     if (!isRunning) return;
-    if (e.key === "ArrowLeft" && targetLane > -1) targetLane--;
-    if (e.key === "ArrowRight" && targetLane < 1) targetLane++;
+    if (e.key === "ArrowLeft" && targetLane > -1) { targetLane--; playTone(320, "sine", 0.08, 0.05); }
+    if (e.key === "ArrowRight" && targetLane < 1) { targetLane++; playTone(320, "sine", 0.08, 0.05); }
   });
+
+  function spawnParticles(x, y, color, count = 14) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const spd = 2 + Math.random() * 6;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd,
+        life: 1,
+        color
+      });
+    }
+  }
 
   function start3DRun() {
     if (userState.energy <= 0) return;
     userState.energy -= 1;
     userState.lastEnergyTime = Date.now();
+    playTone(440, "triangle", 0.25);
     updateHUD();
     saveState();
 
@@ -853,13 +881,18 @@
     lives = 3;
     runDist = 0;
     runGems = 0;
-    speed = 0.45;
+    combo = 1;
+    speed = 0.5;
     objects = [];
+    particles = [];
+    shieldTimer = 0;
+    magnetTimer = 0;
   }
 
   function end3DRun() {
     isRunning = false;
     document.getElementById("liveRunHud").classList.add("hidden");
+    document.getElementById("powerupBar").classList.add("hidden");
     const totalGems = Math.floor(runGems * (userState.multiplier || 1));
     userState.vault = (userState.vault || 0) + totalGems;
     if (Math.floor(runDist) > (userState.bestDist || 0)) {
@@ -867,33 +900,110 @@
     }
     updateHUD();
     saveState();
-    document.getElementById("resultSummary").innerText = `Distance: ${Math.floor(runDist)}m | Collected Gems: +${totalGems} 💎 (${userState.multiplier}x)`;
+    document.getElementById("resultSummary").innerText = `Distance: ${Math.floor(runDist)}m | Gems: +${totalGems} 💎 (${userState.multiplier}x)`;
     document.getElementById("resultOverlay").classList.remove("hidden");
   }
 
   function project(lane, z) {
-    const horizon = H * 0.36;
-    const fov = 260;
-    const scale = fov / (fov + z * 420);
-    const x = W / 2 + lane * (W * 0.24) * scale;
+    const horizon = H * 0.34;
+    const fov = 250;
+    const scale = fov / (fov + z * 450);
+    const x = W / 2 + lane * (W * 0.25) * scale;
     const y = horizon + (H - horizon) * scale;
     return { x, y, scale };
   }
 
+  function drawStarfighter(x, y, tilt, isVip) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(tilt * 0.35);
+
+    // Thruster Flames
+    const flameLen = 18 + Math.random() * 14;
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.moveTo(-12, 4); ctx.lineTo(-8, 4 + flameLen); ctx.lineTo(-4, 4);
+    ctx.moveTo(4, 4); ctx.lineTo(8, 4 + flameLen); ctx.lineTo(12, 4);
+    ctx.fill();
+
+    // Wings
+    ctx.fillStyle = isVip ? "#d97706" : "#0284c7";
+    ctx.beginPath();
+    ctx.moveTo(0, -48);
+    ctx.lineTo(-34, 8);
+    ctx.lineTo(-12, 2);
+    ctx.lineTo(0, -14);
+    ctx.lineTo(12, 2);
+    ctx.lineTo(34, 8);
+    ctx.closePath();
+    ctx.fill();
+
+    // Main Fuselage
+    ctx.fillStyle = isVip ? "#fde047" : "#e0f2fe";
+    ctx.beginPath();
+    ctx.moveTo(0, -56);
+    ctx.lineTo(-10, 6);
+    ctx.lineTo(10, 6);
+    ctx.closePath();
+    ctx.fill();
+
+    // Cockpit Glow
+    ctx.fillStyle = isVip ? "#ef4444" : "#38bdf8";
+    ctx.beginPath();
+    ctx.ellipse(0, -24, 4, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Active Shield Aura
+    if (shieldTimer > 0) {
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, -22, 44, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function gameLoop() {
-    ctx.fillStyle = "#030712";
+    ctx.save();
+    if (shakeTimer > 0) {
+      shakeTimer--;
+      ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+    }
+
+    ctx.fillStyle = "#020617";
     ctx.fillRect(0, 0, W, H);
 
-    const horizon = H * 0.36;
-    // Cyber Horizon Glow
-    const grad = ctx.createLinearGradient(0, horizon - 40, 0, H);
-    grad.addColorStop(0, "rgba(56, 189, 248, 0.25)");
-    grad.addColorStop(1, "rgba(15, 23, 42, 0.95)");
-    ctx.fillStyle = grad;
+    const horizon = H * 0.34;
+
+    // Deep Space Starfield
+    starsBg.forEach(s => {
+      s.z -= (isRunning ? speed * 0.015 : 0.003);
+      if (s.z <= 0.01) s.z = 1;
+      const sx = W / 2 + (s.x / s.z) * (W * 0.4);
+      const sy = horizon + (s.y / s.z) * (H * 0.3);
+      if (sy < horizon + 20) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${1 - s.z})`;
+        ctx.fillRect(sx, sy, (1 - s.z) * 3, (1 - s.z) * 3);
+      }
+    });
+
+    // Horizon Nebula Glow
+    const neb = ctx.createRadialGradient(W / 2, horizon, 10, W / 2, horizon, W * 0.6);
+    neb.addColorStop(0, "rgba(168, 85, 247, 0.35)");
+    neb.addColorStop(0.5, "rgba(56, 189, 248, 0.15)");
+    neb.addColorStop(1, "transparent");
+    ctx.fillStyle = neb;
+    ctx.fillRect(0, 0, W, H);
+
+    // 3D Cyber Track Surface
+    const trackGrad = ctx.createLinearGradient(0, horizon, 0, H);
+    trackGrad.addColorStop(0, "rgba(15, 23, 42, 0.4)");
+    trackGrad.addColorStop(1, "rgba(15, 23, 42, 0.96)");
+    ctx.fillStyle = trackGrad;
     ctx.fillRect(0, horizon, W, H - horizon);
 
-    // 3D Lane Lines
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
     ctx.lineWidth = 2;
     [-1.5, -0.5, 0.5, 1.5].forEach(l => {
       const p1 = project(l, 1);
@@ -904,8 +1014,7 @@
       ctx.stroke();
     });
 
-    // Moving Horizontal Grid
-    gridOffset = (gridOffset + (isRunning ? speed * 0.03 : 0.005)) % 0.1;
+    gridOffset = (gridOffset + (isRunning ? speed * 0.032 : 0.006)) % 0.1;
     for (let z = gridOffset; z < 1; z += 0.1) {
       const pL = project(-1.5, z);
       const pR = project(1.5, z);
@@ -916,65 +1025,111 @@
     }
 
     if (isRunning) {
-      runDist += speed * 1.4;
-      speed = Math.min(1.1, 0.45 + runDist / 4000);
-      playerLane += (targetLane - playerLane) * 0.2;
+      runDist += speed * 1.6;
+      speed = Math.min(1.25, 0.5 + runDist / 3800);
+      const prevLane = playerLane;
+      playerLane += (targetLane - playerLane) * 0.22;
+      const tilt = playerLane - prevLane;
 
-      if (Math.random() < 0.045) {
+      if (shieldTimer > 0) shieldTimer--;
+      if (magnetTimer > 0) magnetTimer--;
+
+      if (Math.random() < 0.05) {
         const lane = [-1, 0, 1][Math.floor(Math.random() * 3)];
-        const type = Math.random() < 0.42 ? "gem" : "barrier";
+        const r = Math.random();
+        let type = "barrier";
+        if (r < 0.44) type = "gem";
+        else if (r < 0.48) type = "shield";
+        else if (r < 0.52) type = "magnet";
         objects.push({ lane, z: 1.0, type, hit: false });
       }
 
       for (let i = objects.length - 1; i >= 0; i--) {
         const o = objects[i];
-        o.z -= speed * 0.024;
+        o.z -= speed * 0.026;
+
+        // Magnet pulls nearby gems to player lane
+        if (magnetTimer > 0 && o.type === "gem" && o.z < 0.45) {
+          o.lane += (playerLane - o.lane) * 0.18;
+        }
+
         const p = project(o.lane, o.z);
-        const size = 44 * p.scale;
+        const size = 46 * p.scale;
 
         if (o.type === "gem") {
           ctx.fillStyle = "#fbbf24";
           ctx.beginPath();
-          ctx.arc(p.x, p.y - size * 0.5, size * 0.45, 0, Math.PI * 2);
+          ctx.moveTo(p.x, p.y - size);
+          ctx.lineTo(p.x + size * 0.45, p.y - size * 0.5);
+          ctx.lineTo(p.x, p.y);
+          ctx.lineTo(p.x - size * 0.45, p.y - size * 0.5);
+          ctx.closePath();
+          ctx.fill();
+        } else if (o.type === "shield") {
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y - size * 0.5, size * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (o.type === "magnet") {
+          ctx.fillStyle = "#a855f7";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y - size * 0.5, size * 0.42, 0, Math.PI * 2);
           ctx.fill();
         } else {
+          // Neon Laser Barrier
           ctx.fillStyle = "#ef4444";
-          ctx.fillRect(p.x - size * 0.6, p.y - size, size * 1.2, size);
+          ctx.fillRect(p.x - size * 0.65, p.y - size * 0.9, size * 1.3, size * 0.9);
+          ctx.strokeStyle = "#fca5a5";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(p.x - size * 0.65, p.y - size * 0.9, size * 1.3, size * 0.9);
         }
 
-        if (!o.hit && o.z < 0.08 && o.z > -0.04 && Math.abs(o.lane - playerLane) < 0.45) {
+        if (!o.hit && o.z < 0.08 && o.z > -0.04 && Math.abs(o.lane - playerLane) < 0.46) {
           o.hit = true;
           if (o.type === "gem") {
-            runGems += 15;
-            if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+            runGems += 15 * combo;
+            combo = Math.min(5, combo + 0.25);
+            spawnParticles(p.x, p.y - 20, "#fbbf24", 10);
+            playTone(620 + combo * 60, "sine", 0.09, 0.06);
+          } else if (o.type === "shield") {
+            shieldTimer = 360;
+            spawnParticles(p.x, p.y - 20, "#38bdf8", 16);
+            playTone(760, "triangle", 0.2);
+          } else if (o.type === "magnet") {
+            magnetTimer = 420;
+            spawnParticles(p.x, p.y - 20, "#a855f7", 16);
+            playTone(840, "triangle", 0.2);
           } else {
-            lives -= 1;
-            if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
-            if (lives <= 0) { end3DRun(); break; }
+            if (shieldTimer > 0) {
+              shieldTimer = 0;
+              spawnParticles(p.x, p.y - 20, "#38bdf8", 20);
+              playTone(300, "sawtooth", 0.2);
+            } else {
+              lives -= 1;
+              combo = 1;
+              shakeTimer = 14;
+              spawnParticles(p.x, p.y - 20, "#ef4444", 22);
+              playTone(140, "sawtooth", 0.3, 0.12);
+              if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+              if (lives <= 0) { end3DRun(); break; }
+            }
           }
         }
         if (o.z < -0.1 || o.hit) objects.splice(i, 1);
       }
 
       const hearts = "❤️".repeat(Math.max(0, lives));
-      document.getElementById("liveRunHud").innerText = `🛡️ ${hearts} | ${Math.floor(runDist)}m | +${Math.floor(runGems * (userState.multiplier || 1))} 💎`;
-    }
+      document.getElementById("liveRunHud").innerText = `${hearts} | ${Math.floor(runDist)}m | +${Math.floor(runGems * (userState.multiplier || 1))} 💎`;
 
-    // Player Neon Ship
-    const pp = project(playerLane, 0.03);
-    ctx.fillStyle = "#38bdf8";
-    ctx.beginPath();
-    ctx.moveTo(pp.x, pp.y - 42);
-    ctx.lineTo(pp.x - 26, pp.y);
-    ctx.lineTo(pp.x + 26, pp.y);
-    ctx.closePath();
-    ctx.fill();
+      const puBar = document.getElementById("powerupBar");
+      let badges = "";
+      if (shieldTimer > 0) badges += `<div class="pu-badge">🛡️ SHIELD ${(shieldTimer/60).toFixed(1)}s</div>`;
+      if (magnetTimer > 0) badges += `<div class="pu-badge">🧲 MAGNET ${(magnetTimer/60).toFixed(1)}s</div>`;
+      if (badges) { puBar.innerHTML = badges; puBar.classList.remove("hidden"); }
+      else { puBar.classList.add("hidden"); }
 
-    requestAnimationFrame(gameLoop);
-  }
-
-  initBackend();
-  gameLoop();
-</script>
-</body>
-</html>
+      const pp = project(playerLane, 0.03);
+      drawStarfighter(pp.x, pp.y, tilt, userState.isVip);
+    } else {
+      const pp = project(0, 0.03);
+      drawStarfighter(pp.x, pp.
