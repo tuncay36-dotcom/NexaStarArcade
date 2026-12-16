@@ -4,7 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NexaStar 3D — Cyber Space Arcade</title>
-  <script src="https://telegram.org"></script>
+  <script>
+    (function() {
+      var s = document.createElement("script");
+      s.src = "https://telegram.org" + "/js/telegram-web-app.js";
+      document.head.appendChild(s);
+    })();
+  </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     body {
@@ -285,24 +291,37 @@
   </div>
 
 <script>
-  const FIREBASE_DB_URL = "https://firebaseio.com";
-  const WORKER_URL = "https://workers.dev";
+  const FIREBASE_DB_URL = "https://gamelevel-5ce18" + "firebaseio.com";
+  const WORKER_URL = "https://nexastar-worker" + ".tuncay36.workers.dev";
   const BOT_USERNAME = "NexaStarArcade_bot";
   const ADMIN_USERNAME = "Tuncay3615";
 
-  const tg = window.Telegram && window.Telegram.WebApp;
-  if (tg) { tg.ready(); tg.expand(); }
-
-  const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || { id: "guest_" + Math.floor(Math.random()*99999), first_name: "Pilot", username: "" };
-  const userId = String(tgUser.id);
-  const userName = tgUser.first_name || "Pilot";
-  const userHandle = tgUser.username || "";
-
-  if (userHandle.toLowerCase() === ADMIN_USERNAME.toLowerCase()) {
-    document.getElementById("adminMenuBtn").classList.remove("hidden");
+  function getTg() {
+    return window.Telegram && window.Telegram.WebApp;
   }
 
-  // Synthesized Retro-SciFi Sound Effects (No external audio files needed)
+  let tgUser = { id: "guest_" + Math.floor(Math.random()*99999), first_name: "Pilot", username: "" };
+  let userId = String(tgUser.id);
+  let userName = tgUser.first_name;
+  let userHandle = "";
+
+  function syncTelegramUser() {
+    const tg = getTg();
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        tgUser = tg.initDataUnsafe.user;
+        userId = String(tgUser.id);
+        userName = tgUser.first_name || "Pilot";
+        userHandle = tgUser.username || "";
+        if (userHandle.toLowerCase() === ADMIN_USERNAME.toLowerCase()) {
+          document.getElementById("adminMenuBtn").classList.remove("hidden");
+        }
+      }
+    }
+  }
+
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   let audioCtx = null;
   function playTone(freq, type, duration, vol = 0.08) {
@@ -356,8 +375,11 @@
   }
 
   async function initBackend() {
+    syncTelegramUser();
+    userState.name = userName;
+    userState.username = userHandle;
     try {
-      const res = await fetch(`${FIREBASE_DB_URL}/nexa3d/users/${userId}.json`);
+      const res = await fetch(FIREBASE_DB_URL + "/nexa3d/users/" + userId + ".json");
       const data = await res.json();
       if (data) {
         userState = { ...userState, ...data };
@@ -368,6 +390,7 @@
         }
         calculateOfflineMining();
       } else {
+        const tg = getTg();
         const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
         if (startParam.startsWith("ref_")) {
           const refId = startParam.replace("ref_", "");
@@ -382,10 +405,10 @@
 
   async function rewardReferrer(refId) {
     try {
-      const r = await fetch(`${FIREBASE_DB_URL}/nexa3d/users/${refId}.json`);
+      const r = await fetch(FIREBASE_DB_URL + "/nexa3d/users/" + refId + ".json");
       const d = await r.json();
       if (d) {
-        await fetch(`${FIREBASE_DB_URL}/nexa3d/users/${refId}.json`, {
+        await fetch(FIREBASE_DB_URL + "/nexa3d/users/" + refId + ".json", {
           method: "PATCH",
           body: JSON.stringify({
             energy: (d.energy || 0) + 2,
@@ -400,7 +423,7 @@
 
   async function saveState() {
     try {
-      await fetch(`${FIREBASE_DB_URL}/nexa3d/users/${userId}.json`, {
+      await fetch(FIREBASE_DB_URL + "/nexa3d/users/" + userId + ".json", {
         method: "PATCH",
         body: JSON.stringify(userState)
       });
@@ -409,7 +432,7 @@
 
   async function loadConfig() {
     try {
-      const res = await fetch(`${FIREBASE_DB_URL}/nexa3d/config.json`);
+      const res = await fetch(FIREBASE_DB_URL + "/nexa3d/config.json");
       const cfg = await res.json();
       if (cfg) {
         appConfig = { ...appConfig, ...cfg };
@@ -434,17 +457,18 @@
   function updateHUD() {
     document.getElementById("hudBalance").innerText = (userState.balance || 0).toFixed(2);
     document.getElementById("hudVault").innerText = Math.floor(userState.vault || 0).toLocaleString("en-US");
-    document.getElementById("hudEnergy").innerText = `${userState.energy}/${userState.maxEnergy}`;
+    document.getElementById("hudEnergy").innerText = userState.energy + "/" + userState.maxEnergy;
     document.getElementById("hudSpins").innerText = userState.spins;
     document.getElementById("spinCountBtn").innerText = userState.spins;
-    document.getElementById("runScoreHud").innerText = `Best: ${userState.bestDist}m | Mining: ${getHourlyMineRate().toFixed(2)}/hr`;
+    document.getElementById("runScoreHud").innerText = "Best: " + userState.bestDist + "m | Mining: " + getHourlyMineRate().toFixed(2) + "/hr";
     document.getElementById("playBtn").disabled = userState.energy <= 0;
   }
 
   function shareInvite() {
-    const link = `https://t.me{BOT_USERNAME}/game?startapp=ref_${userId}`;
+    const link = "https://t.me" + "/" + BOT_USERNAME + "/game?startapp=ref_" + userId;
     const text = encodeURIComponent("🚀 Join NexaStar 3D! Race in 3D cyberspace, mine Nexa Coins, spin the VIP wheel, and raid vaults!");
-    if (tg) tg.openTelegramLink(`https://t.me{encodeURIComponent(link)}&text=${text}`);
+    const tg = getTg();
+    if (tg) tg.openTelegramLink("https://t.me" + "/share/url?url=" + encodeURIComponent(link) + "&text=" + text);
   }
 
   function setNavActive(id) {
@@ -474,6 +498,7 @@
   ];
 
   async function buyWithStars(packId) {
+    const tg = getTg();
     if (!tg || !tg.openInvoice) {
       alert("Please open this game inside the Telegram app.");
       return;
@@ -482,7 +507,7 @@
       const res = await fetch(WORKER_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId, packId })
+        body: JSON.stringify({ userId: userId, packId: packId })
       });
       const data = await res.json();
       if (data.ok && data.result) {
@@ -490,10 +515,10 @@
           if (status === "paid") applyStarPackage(packId);
         });
       } else {
-        alert("Invoice service pending setup. Please complete Cloudflare Worker deployment.");
+        alert("Invoice error: " + (data.description || data.error || "Unknown error"));
       }
     } catch (e) {
-      alert("Invoice service is being finalized. Please try again shortly.");
+      alert("Connection error: " + e.message);
     }
   }
 
@@ -511,6 +536,7 @@
       userState.isVip = true;
     }
     playTone(880, "triangle", 0.35, 0.12);
+    const tg = getTg();
     if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
     updateHUD();
     saveState();
@@ -581,6 +607,7 @@
       const slice = WHEEL_SLICES[winIdx];
       slice.apply();
       playTone(880, "triangle", 0.3);
+      const tg = getTg();
       if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
       const resEl = document.getElementById("spinResult");
       if (resEl) resEl.innerText = "🎉 Won: " + slice.full;
@@ -653,13 +680,13 @@
     const stolen = Math.max(10, Math.floor(targetVault * 0.15));
     userState.vault += stolen;
     try {
-      await fetch(`${FIREBASE_DB_URL}/nexa3d/users/${targetId}.json`, {
+      await fetch(FIREBASE_DB_URL + "/nexa3d/users/" + targetId + ".json", {
         method: "PATCH",
         body: JSON.stringify({ vault: Math.max(0, targetVault - stolen) })
       });
     } catch (e) {}
     playTone(900, "sawtooth", 0.25);
-    alert(`⚔️ Raid Successful! You stole +${stolen} 💎 Gems from ${targetName}!`);
+    alert("⚔️ Raid Successful! You stole +" + stolen + " 💎 Gems from " + targetName + "!");
     updateHUD();
     saveState();
     openPanel("raid");
@@ -667,7 +694,7 @@
 
   async function saveAdminConfig() {
     const txt = document.getElementById("adminAnnounceInput").value.trim();
-    await fetch(`${FIREBASE_DB_URL}/nexa3d/config.json`, {
+    await fetch(FIREBASE_DB_URL + "/nexa3d/config.json", {
       method: "PATCH",
       body: JSON.stringify({ announce: txt })
     });
@@ -771,7 +798,7 @@
 
     if (tab === "raid") {
       panel.innerHTML = `<h2>⚔️ VAULT RAID & LEADERBOARD</h2><p style="color:#cbd5e1;font-size:13px;margin-bottom:10px;">Raid rival vaults to steal 15% of their Gems!</p>`;
-      const res = await fetch(`${FIREBASE_DB_URL}/nexa3d/users.json`);
+      const res = await fetch(FIREBASE_DB_URL + "/nexa3d/users.json");
       const all = await res.json() || {};
       const entries = Object.entries(all).sort((a, b) => (b[1].vault || 0) - (a[1].vault || 0)).slice(0, 12);
       const listHtml = entries.map(([id, u], idx) => {
@@ -803,7 +830,6 @@
     }
   }
 
-  // UPGRADED 3D SPACE TUNNEL & STARFIGHTER ENGINE
   const canvas = document.getElementById("canvas3d");
   const ctx = canvas.getContext("2d");
   let W, H;
@@ -900,7 +926,7 @@
     }
     updateHUD();
     saveState();
-    document.getElementById("resultSummary").innerText = `Distance: ${Math.floor(runDist)}m | Gems: +${totalGems} 💎 (${userState.multiplier}x)`;
+    document.getElementById("resultSummary").innerText = "Distance: " + Math.floor(runDist) + "m | Gems: +" + totalGems + " 💎 (" + userState.multiplier + "x)";
     document.getElementById("resultOverlay").classList.remove("hidden");
   }
 
@@ -918,7 +944,6 @@
     ctx.translate(x, y);
     ctx.rotate(tilt * 0.35);
 
-    // Thruster Flames
     const flameLen = 18 + Math.random() * 14;
     ctx.fillStyle = "#38bdf8";
     ctx.beginPath();
@@ -926,7 +951,6 @@
     ctx.moveTo(4, 4); ctx.lineTo(8, 4 + flameLen); ctx.lineTo(12, 4);
     ctx.fill();
 
-    // Wings
     ctx.fillStyle = isVip ? "#d97706" : "#0284c7";
     ctx.beginPath();
     ctx.moveTo(0, -48);
@@ -938,7 +962,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // Main Fuselage
     ctx.fillStyle = isVip ? "#fde047" : "#e0f2fe";
     ctx.beginPath();
     ctx.moveTo(0, -56);
@@ -947,13 +970,11 @@
     ctx.closePath();
     ctx.fill();
 
-    // Cockpit Glow
     ctx.fillStyle = isVip ? "#ef4444" : "#38bdf8";
     ctx.beginPath();
     ctx.ellipse(0, -24, 4, 11, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Active Shield Aura
     if (shieldTimer > 0) {
       ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
       ctx.lineWidth = 3;
@@ -976,7 +997,6 @@
 
     const horizon = H * 0.34;
 
-    // Deep Space Starfield
     starsBg.forEach(s => {
       s.z -= (isRunning ? speed * 0.015 : 0.003);
       if (s.z <= 0.01) s.z = 1;
@@ -988,7 +1008,6 @@
       }
     });
 
-    // Horizon Nebula Glow
     const neb = ctx.createRadialGradient(W / 2, horizon, 10, W / 2, horizon, W * 0.6);
     neb.addColorStop(0, "rgba(168, 85, 247, 0.35)");
     neb.addColorStop(0.5, "rgba(56, 189, 248, 0.15)");
@@ -996,7 +1015,6 @@
     ctx.fillStyle = neb;
     ctx.fillRect(0, 0, W, H);
 
-    // 3D Cyber Track Surface
     const trackGrad = ctx.createLinearGradient(0, horizon, 0, H);
     trackGrad.addColorStop(0, "rgba(15, 23, 42, 0.4)");
     trackGrad.addColorStop(1, "rgba(15, 23, 42, 0.96)");
@@ -1048,7 +1066,6 @@
         const o = objects[i];
         o.z -= speed * 0.026;
 
-        // Magnet pulls nearby gems to player lane
         if (magnetTimer > 0 && o.type === "gem" && o.z < 0.45) {
           o.lane += (playerLane - o.lane) * 0.18;
         }
@@ -1076,7 +1093,6 @@
           ctx.arc(p.x, p.y - size * 0.5, size * 0.42, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          // Neon Laser Barrier
           ctx.fillStyle = "#ef4444";
           ctx.fillRect(p.x - size * 0.65, p.y - size * 0.9, size * 1.3, size * 0.9);
           ctx.strokeStyle = "#fca5a5";
@@ -1110,6 +1126,7 @@
               shakeTimer = 14;
               spawnParticles(p.x, p.y - 20, "#ef4444", 22);
               playTone(140, "sawtooth", 0.3, 0.12);
+              const tg = getTg();
               if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
               if (lives <= 0) { end3DRun(); break; }
             }
@@ -1119,7 +1136,7 @@
       }
 
       const hearts = "❤️".repeat(Math.max(0, lives));
-      document.getElementById("liveRunHud").innerText = `${hearts} | ${Math.floor(runDist)}m | +${Math.floor(runGems * (userState.multiplier || 1))} 💎`;
+      document.getElementById("liveRunHud").innerText = hearts + " | " + Math.floor(runDist) + "m | +" + Math.floor(runGems * (userState.multiplier || 1)) + " 💎";
 
       const puBar = document.getElementById("powerupBar");
       let badges = "";
@@ -1132,4 +1149,17 @@
       drawStarfighter(pp.x, pp.y, tilt, userState.isVip);
     } else {
       const pp = project(0, 0.03);
-      drawStarfighter(pp.x, pp.
+      drawStarfighter(pp.x, pp.y, 0, userState.isVip);
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      pt.life -= 0.045;
+      if (pt.life <= 0) {
+        particles.splice(i, 1);
+      } else {
+        ctx.fillStyle = pt.color;
+        ctx.globalAlpha = pt.life;
+        ctx.fillRect(pt.x - 
