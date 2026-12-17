@@ -237,15 +237,28 @@
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : {
-      id: "guest_" + (localStorage.getItem("nexa_guest_id") || (function() {
-        const id = Math.floor(100000 + Math.random() * 900000);
-        localStorage.setItem("nexa_guest_id", id);
-        return id;
-      })()),
-      first_name: "Kaptan",
-      username: ""
-    };
+    let tgUser = null;
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      tgUser = tg.initDataUnsafe.user;
+    } else if (tg && tg.initData) {
+      try {
+        const params = new URLSearchParams(tg.initData);
+        const uStr = params.get("user");
+        if (uStr) tgUser = JSON.parse(uStr);
+      } catch (e) {}
+    }
+
+    if (!tgUser) {
+      tgUser = {
+        id: "guest_" + (localStorage.getItem("nexa_guest_id") || (function() {
+          const id = Math.floor(100000 + Math.random() * 900000);
+          localStorage.setItem("nexa_guest_id", id);
+          return id;
+        })()),
+        first_name: "Kaptan",
+        username: ""
+      };
+    }
 
     const PLAYER_ID = String(tgUser.id);
     const IS_ADMIN = (PLAYER_ID === ADMIN_ID) || (tgUser.username && tgUser.username.toLowerCase() === ADMIN_USERNAME.toLowerCase());
@@ -500,7 +513,11 @@
         if (!snap1.exists()) return;
         const d1 = snap1.val();
         await lvl1Ref.update({ nexaCoin: (d1.nexaCoin || 0) + 2500, gems: (d1.gems || 0) + 500, refCount1: (d1.refCount1 || 0) + 1 });
-        await db.ref("tycoon_game/referrals/" + referrerId + "/" + PLAYER_ID).set({ username: state.username, joinedAt: Date.now() });
+        await db.ref("tycoon_game/referrals/" + referrerId + "/" + PLAYER_ID).set({
+          username: state.username,
+          tgHandle: state.tgHandle,
+          joinedAt: Date.now()
+        });
 
         if (d1.referredBy && d1.referredBy !== PLAYER_ID) {
           const lvl2Ref = db.ref("tycoon_game/players/" + d1.referredBy);
@@ -734,7 +751,7 @@
           const row = document.createElement("div");
           row.className = "player-row";
           row.innerHTML =
-            '<div><div style="font-size:19px;font-weight:800;">👤 ' + (p.username || "Kaptan") + ' (Sektör ' + (p.sector || 1) + ')</div><div style="font-size:15px;color:#fbbf24;font-weight:700;">Ganimet: ' + formatNum(loot) + ' 🪙</div></div>' +
+            '<div><div style="font-size:19px;font-weight:800;">👤 ' + (p.username || "Kaptan") + ' ' + (p.tgHandle ? '(@' + p.tgHandle + ')' : '') + '</div><div style="font-size:15px;color:#fbbf24;font-weight:700;">Ganimet: ' + formatNum(loot) + ' 🪙</div></div>' +
             '<button class="raid-mini-btn" ' + (loot <= 0 ? 'disabled' : '') + ' onclick="attackPlayer(\'' + id + '\',\'' + (p.username || "Rakip") + '\',' + loot + ')">⚔ Saldır</button>';
           listEl.appendChild(row);
         });
@@ -782,7 +799,7 @@
           const r = refs[uid];
           const row = document.createElement("div");
           row.className = "player-row";
-          row.innerHTML = '<div><div style="font-size:18px;font-weight:800;">👨‍🚀 ' + (r.username || "Kaptan") + '</div></div><div style="color:#22c55e;font-weight:800;">+500 💎</div>';
+          row.innerHTML = '<div><div style="font-size:18px;font-weight:800;">👨‍🚀 ' + (r.username || "Kaptan") + ' ' + (r.tgHandle ? '(@' + r.tgHandle + ')' : '') + '</div></div><div style="color:#22c55e;font-weight:800;">+500 💎</div>';
           listEl.appendChild(row);
         });
       } catch (e) { listEl.innerHTML = '<div class="card-desc">Liste alınamadı.</div>'; }
@@ -838,7 +855,7 @@
             showToast("👤 Seçildi: " + (p.username || id));
           };
           row.innerHTML =
-            '<div><div style="font-size:18px;font-weight:800;">' + (isOnline ? '🟢' : '⚪') + ' ' + (p.username || "İsimsiz") + '</div><div style="font-size:14px;color:#94a3b8;">ID: ' + id + '</div></div>' +
+            '<div><div style="font-size:18px;font-weight:800;">' + (isOnline ? '🟢' : '⚪') + ' ' + (p.username || "İsimsiz") + ' ' + (p.tgHandle ? '(@' + p.tgHandle + ')' : '') + '</div><div style="font-size:14px;color:#94a3b8;">ID: ' + id + '</div></div>' +
             '<div style="text-align:right;"><div style="color:#fbbf24;font-weight:800;">' + formatNum(p.nexaCoin || 0) + ' 🪙</div><div style="color:#c084fc;font-weight:800;">' + formatNum(p.gems || 0) + ' 💎</div></div>';
           listEl.appendChild(row);
         });
