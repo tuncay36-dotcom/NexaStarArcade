@@ -80,7 +80,7 @@
     <button class="btn-primary" id="playBtn" onclick="start3DRun()">🚀 START 3D RACE (-1 ⚡)</button>
     <button class="btn-glass" onclick="openPanel('mining')">⛏️ Mining & VIP Wheel (<span id="spinCountBtn">3</span>)</button>
     <button class="btn-glass" style="border-color:#f59e0b;color:#fde047;" onclick="openPanel('stars')">⭐ Telegram Stars Store</button>
-    <button class="btn-glass" onclick="shareInvite()">🎁 Invite Friends (<span id="refCountBtn">0</span> Refs)</button>
+    <button class="btn-glass" onclick="openPanel('friends')">🎁 Invite Friends (<span id="refCountBtn">0</span> Refs)</button>
     <button id="adminMenuBtn" class="btn-glass hidden" style="border-color:#ef4444;color:#fca5a5;" onclick="openPanel('admin')">⚙️ Admin Control Panel</button>
   </div>
 
@@ -170,7 +170,6 @@
         }
         calculateOfflineMining();
       }
-      // Reward referrer if user hasn't been referred before
       if (refId && refId !== userId && !userState.referredBy) {
         userState.referredBy = refId;
         userState.vault = (userState.vault || 0) + 250;
@@ -235,8 +234,23 @@
     document.getElementById("playBtn").disabled = userState.energy <= 0;
   }
 
+  function getInviteUrl() {
+    return "https://t.me" + "/" + BOT_USERNAME + "/game?startapp=ref_" + userId;
+  }
+
+  function copyInviteLink() {
+    const link = getInviteUrl();
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(link);
+      alert("✅ Davet bağlantısı kopyalandı!");
+    } else {
+      const inp = document.getElementById("refLinkInput");
+      if (inp) { inp.select(); document.execCommand("copy"); alert("✅ Davet bağlantısı kopyalandı!"); }
+    }
+  }
+
   function shareInvite() {
-    const link = "https://t.me" + "/" + BOT_USERNAME + "/game?startapp=ref_" + userId;
+    const link = getInviteUrl();
     const text = encodeURIComponent("🚀 Join NexaStar 3D! Race in 3D cyberspace, mine Nexa Coins, spin the VIP wheel, and earn rewards!");
     const tg = getTg();
     if (tg) tg.openTelegramLink("https://t.me" + "/share/url?url=" + encodeURIComponent(link) + "&text=" + text);
@@ -478,6 +492,21 @@
     const panel = document.getElementById("panelModal");
     panel.classList.remove("hidden");
     setNavActive(tab);
+
+    if (tab === "friends") {
+      const inviteLink = getInviteUrl();
+      panel.innerHTML = `
+        <h2>🎁 INVITE & EARN</h2>
+        <div class="card-col" style="border-color:#38bdf8;text-align:center;">
+          <div class="card-title">Total Invited Pilots: <span style="color:#fbbf24;font-size:20px;">${userState.referrals || 0}</span></div>
+          <div class="card-sub" style="margin-top:8px;">Per Friend: <strong style="color:#4ade80;">+2 ⚡ Energy, +1 🎰 Spin, +500 💎 Gems</strong></div>
+          <input id="refLinkInput" type="text" readonly value="${inviteLink}" style="margin-top:12px;text-align:center;color:#38bdf8;" />
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button class="btn-small" style="flex:1;" onclick="copyInviteLink()">📋 Copy Link</button>
+            <button class="btn-small btn-green" style="flex:1;" onclick="shareInvite()">📤 Invite</button>
+          </div>
+        </div>`;
+    }
 
     if (tab === "mining") {
       calculateOfflineMining();
