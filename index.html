@@ -509,24 +509,25 @@
     </button>
   </nav>
 
-  <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getDatabase, ref, get, set, update } from "https://gstatic.com";
+  <!-- Firebase Compat SDK (Tam ve Kesintisiz URL) -->
+  <script src="https://gstatic.com"></script>
+  <script src="https://gstatic.com"></script>
 
+  <script>
     const firebaseConfig = {
       databaseURL: "https://firebaseio.com"
     };
 
     const WORKER_URL = "https://workers.dev";
 
-    const tg = window.Telegram?.WebApp;
+    const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
     }
 
-    const tgUser = tg?.initDataUnsafe?.user || {
-      id: "guest_" + (localStorage.getItem("nexa_guest_id") || (() => {
+    const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : {
+      id: "guest_" + (localStorage.getItem("nexa_guest_id") || (function() {
         const id = Math.floor(100000 + Math.random() * 900000);
         localStorage.setItem("nexa_guest_id", id);
         return id;
@@ -539,9 +540,9 @@
     let PLAYER_REF = null;
 
     try {
-      const app = initializeApp(firebaseConfig);
-      db = getDatabase(app);
-      PLAYER_REF = ref(db, `tycoon_game/players/${PLAYER_ID}`);
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      PLAYER_REF = db.ref("tycoon_game/players/" + PLAYER_ID);
     } catch (err) {
       console.error("Firebase başlatma hatası:", err);
     }
@@ -563,7 +564,7 @@
         baseCost: 50,
         growth: 1.45,
         energyUse: 2,
-        effectText: (lvl) => `Üretim Gücü: +${(lvl * 4).toFixed(1)} Coin/sn`
+        effectText: function(lvl) { return "Üretim Gücü: +" + (lvl * 4).toFixed(1) + " Coin/sn"; }
       },
       {
         key: "refinery",
@@ -572,7 +573,7 @@
         baseCost: 150,
         growth: 1.5,
         energyUse: 3,
-        effectText: (lvl) => `Rafineri Bonusu: +${(lvl * 12).toFixed(1)} Coin/sn`
+        effectText: function(lvl) { return "Rafineri Bonusu: +" + (lvl * 12).toFixed(1) + " Coin/sn"; }
       },
       {
         key: "powerPlant",
@@ -581,7 +582,7 @@
         baseCost: 100,
         growth: 1.4,
         energyUse: 0,
-        effectText: (lvl) => `Sağlanan Enerji: ${lvl * 10} Birim`
+        effectText: function(lvl) { return "Sağlanan Enerji: " + (lvl * 10) + " Birim"; }
       },
       {
         key: "cargoFleet",
@@ -590,7 +591,7 @@
         baseCost: 120,
         growth: 1.48,
         energyUse: 1,
-        effectText: (lvl) => `Depo Kapasitesi: ${formatNum(lvl * 500)} Coin`
+        effectText: function(lvl) { return "Depo Kapasitesi: " + formatNum(lvl * 500) + " Coin"; }
       },
       {
         key: "defenseTurret",
@@ -599,7 +600,7 @@
         baseCost: 300,
         growth: 1.55,
         energyUse: 2,
-        effectText: (lvl) => `Savunma Gücü: Seviye ${lvl}`
+        effectText: function(lvl) { return "Savunma Gücü: Seviye " + lvl; }
       }
     ];
 
@@ -610,7 +611,7 @@
         desc: "Manuel asteroid kazımından gelen elmas ve coin miktarını artırır.",
         baseGemCost: 100,
         growth: 1.6,
-        effectText: (lvl) => `Kazım Gücü: +${2 + lvl * 2} Gem / Dokunuş`
+        effectText: function(lvl) { return "Kazım Gücü: +" + (2 + lvl * 2) + " Gem / Dokunuş"; }
       },
       {
         key: "commanderNova",
@@ -618,7 +619,7 @@
         desc: "Tüm otomatik tesislerin üretim hızını kalıcı olarak %25 artırır.",
         baseGemCost: 250,
         growth: 1.8,
-        effectText: (lvl) => `Üretim Bonusu: +%${lvl * 25}`
+        effectText: function(lvl) { return "Üretim Bonusu: +%" + (lvl * 25); }
       },
       {
         key: "warpLogistics",
@@ -626,7 +627,7 @@
         desc: "Çevrimdışı kazanç süresini ve kargo verimliliğini artırır.",
         baseGemCost: 200,
         growth: 1.7,
-        effectText: (lvl) => `Lojistik Bonusu: +%${lvl * 20}`
+        effectText: function(lvl) { return "Lojistik Bonusu: +%" + (lvl * 20); }
       }
     ];
 
@@ -665,16 +666,16 @@
       t.innerText = msg;
       t.style.display = "block";
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
+      window._toastTimer = setTimeout(function() { t.style.display = "none"; }, 2600);
     }
 
     function getEnergyStats() {
       const produced = (state.buildings.powerPlant || 1) * 10;
       let used = 0;
-      BUILDINGS_META.forEach(b => {
+      BUILDINGS_META.forEach(function(b) {
         used += (state.buildings[b.key] || 0) * b.energyUse;
       });
-      return { produced, used, isLow: used > produced };
+      return { produced: produced, used: used, isLow: used > produced };
     }
 
     function getProductionPerSec() {
@@ -697,15 +698,13 @@
       if (!PLAYER_REF) return;
 
       try {
-        const snap = await get(PLAYER_REF);
+        const snap = await PLAYER_REF.once("value");
         if (snap.exists()) {
           const saved = snap.val();
-          state = {
-            ...state,
-            ...saved,
-            buildings: { ...state.buildings, ...(saved.buildings || {}) },
-            tech: { ...state.tech, ...(saved.tech || {}) }
-          };
+          state = Object.assign({}, state, saved, {
+            buildings: Object.assign({}, state.buildings, saved.buildings || {}),
+            tech: Object.assign({}, state.tech, saved.tech || {})
+          });
 
           const now = Date.now();
           const elapsedSec = Math.max(0, Math.floor((now - (state.lastSync || now)) / 1000));
@@ -715,7 +714,7 @@
             const earned = Math.min(maxC - state.cargoStored, rate * elapsedSec);
             if (earned > 0) {
               state.cargoStored += earned;
-              showToast(`🚀 Hoş geldin! Yokluğunda +${formatNum(earned)} Coin üretildi.`);
+              showToast("🚀 Hoş geldin! Yokluğunda +" + formatNum(earned) + " Coin üretildi.");
             }
           }
           renderAll();
@@ -731,13 +730,13 @@
       state.lastSync = Date.now();
       if (!PLAYER_REF) return;
       try {
-        await set(PLAYER_REF, state);
+        await PLAYER_REF.set(state);
       } catch (e) {
         console.error("Kayıt hatası:", e);
       }
     }
 
-    setInterval(() => {
+    setInterval(function() {
       const rate = getProductionPerSec();
       const maxC = getMaxCargo();
       if (state.cargoStored < maxC) {
@@ -746,23 +745,23 @@
       updateTopUI();
     }, 1000);
 
-    setInterval(() => {
+    setInterval(function() {
       saveState();
     }, 15000);
 
     function updateTopUI() {
-      const sectorObj = SECTORS.find(s => s.id === state.sector) || SECTORS[0];
-      document.getElementById("sectorDisplay").innerText = `🪐 Sektör ${sectorObj.id}: ${sectorObj.name}`;
-      document.getElementById("multDisplay").innerText = `Çarpan: x${state.prestigeMult.toFixed(1)}`;
+      const sectorObj = SECTORS.find(function(s) { return s.id === state.sector; }) || SECTORS[0];
+      document.getElementById("sectorDisplay").innerText = "🪐 Sektör " + sectorObj.id + ": " + sectorObj.name;
+      document.getElementById("multDisplay").innerText = "Çarpan: x" + state.prestigeMult.toFixed(1);
       document.getElementById("coinDisplay").innerText = formatNum(state.nexaCoin);
       document.getElementById("gemDisplay").innerText = formatNum(state.gems);
 
       const rate = getProductionPerSec();
-      document.getElementById("rateDisplay").innerText = `+${formatNum(rate)} / sn`;
+      document.getElementById("rateDisplay").innerText = "+" + formatNum(rate) + " / sn";
 
       const energy = getEnergyStats();
       const energyEl = document.getElementById("energyDisplay");
-      energyEl.innerText = `⚡ Enerji: ${energy.used}/${energy.produced}`;
+      energyEl.innerText = "⚡ Enerji: " + energy.used + "/" + energy.produced;
       if (energy.isLow) {
         energyEl.classList.add("energy-low");
       } else {
@@ -772,7 +771,7 @@
       const maxC = getMaxCargo();
       const pct = Math.min(100, (state.cargoStored / maxC) * 100);
       document.getElementById("cargoBar").style.width = pct + "%";
-      document.getElementById("cargoText").innerText = `${formatNum(state.cargoStored)} / ${formatNum(maxC)} 🪙`;
+      document.getElementById("cargoText").innerText = formatNum(state.cargoStored) + " / " + formatNum(maxC) + " 🪙";
       document.getElementById("collectAmount").innerText = formatNum(state.cargoStored);
     }
 
@@ -780,24 +779,23 @@
       const container = document.getElementById("buildingsList");
       container.innerHTML = "";
 
-      BUILDINGS_META.forEach(b => {
+      BUILDINGS_META.forEach(function(b) {
         const lvl = state.buildings[b.key] || 0;
         const cost = Math.floor(b.baseCost * Math.pow(b.growth, lvl));
         const canAfford = state.nexaCoin >= cost;
 
         const div = document.createElement("div");
         div.className = "card";
-        div.innerHTML = `
-          <div class="card-header">
-            <div class="card-title">${b.name}</div>
-            <div class="lvl-pill">Seviye ${lvl}</div>
-          </div>
-          <div class="card-desc">${b.desc} ${b.energyUse > 0 ? `(⚡ -${b.energyUse} Enerji)` : ''}</div>
-          <div class="card-effect">${b.effectText(lvl)}</div>
-          <button class="action-btn" ${canAfford ? "" : "disabled"} onclick="upgradeBuilding('${b.key}', ${cost})">
-            ⬆ Yükselt (${formatNum(cost)} 🪙)
-          </button>
-        `;
+        div.innerHTML =
+          '<div class="card-header">' +
+            '<div class="card-title">' + b.name + '</div>' +
+            '<div class="lvl-pill">Seviye ' + lvl + '</div>' +
+          '</div>' +
+          '<div class="card-desc">' + b.desc + (b.energyUse > 0 ? ' (⚡ -' + b.energyUse + ' Enerji)' : '') + '</div>' +
+          '<div class="card-effect">' + b.effectText(lvl) + '</div>' +
+          '<button class="action-btn" ' + (canAfford ? '' : 'disabled') + ' onclick="upgradeBuilding(\'' + b.key + '\', ' + cost + ')">' +
+            '⬆ Yükselt (' + formatNum(cost) + ' 🪙)' +
+          '</button>';
         container.appendChild(div);
       });
     }
@@ -806,24 +804,23 @@
       const container = document.getElementById("techList");
       container.innerHTML = "";
 
-      TECH_META.forEach(t => {
+      TECH_META.forEach(function(t) {
         const lvl = state.tech[t.key] || 0;
         const cost = Math.floor(t.baseGemCost * Math.pow(t.growth, lvl));
         const canAfford = state.gems >= cost;
 
         const div = document.createElement("div");
         div.className = "card";
-        div.innerHTML = `
-          <div class="card-header">
-            <div class="card-title">${t.name}</div>
-            <div class="lvl-pill">Seviye ${lvl}</div>
-          </div>
-          <div class="card-desc">${t.desc}</div>
-          <div class="card-effect">${t.effectText(lvl)}</div>
-          <button class="action-btn gem-btn" ${canAfford ? "" : "disabled"} onclick="upgradeTech('${t.key}', ${cost})">
-            💎 Geliştir (${formatNum(cost)} Gem)
-          </button>
-        `;
+        div.innerHTML =
+          '<div class="card-header">' +
+            '<div class="card-title">' + t.name + '</div>' +
+            '<div class="lvl-pill">Seviye ' + lvl + '</div>' +
+          '</div>' +
+          '<div class="card-desc">' + t.desc + '</div>' +
+          '<div class="card-effect">' + t.effectText(lvl) + '</div>' +
+          '<button class="action-btn gem-btn" ' + (canAfford ? '' : 'disabled') + ' onclick="upgradeTech(\'' + t.key + '\', ' + cost + ')">' +
+            '💎 Geliştir (' + formatNum(cost) + ' Gem)' +
+          '</button>';
         container.appendChild(div);
       });
     }
@@ -835,14 +832,14 @@
       document.getElementById("tapPowerDisplay").innerText = gemGain;
       document.getElementById("tapCoinDisplay").innerText = formatNum(coinGain);
 
-      const nextSector = SECTORS.find(s => s.id === state.sector + 1);
+      const nextSector = SECTORS.find(function(s) { return s.id === state.sector + 1; });
       const reqEl = document.getElementById("prestigeReqText");
       const nameEl = document.getElementById("nextSectorName");
       const btn = document.getElementById("prestigeBtn");
 
       if (nextSector) {
-        nameEl.innerText = `Hedef: ${nextSector.name}`;
-        reqEl.innerText = `Gereksinim: ${formatNum(nextSector.cost)} Nexa Coin`;
+        nameEl.innerText = "Hedef: " + nextSector.name;
+        reqEl.innerText = "Gereksinim: " + formatNum(nextSector.cost) + " Nexa Coin";
         btn.disabled = state.nexaCoin < nextSector.cost;
       } else {
         nameEl.innerText = "Maksimum Galaktik Sektör!";
@@ -863,7 +860,7 @@
       renderMineAndPrestige();
     }
 
-    window.collectCargo = async function () {
+    async function collectCargo() {
       if (state.cargoStored < 1) {
         showToast("Kargo deposu henüz boş!");
         return;
@@ -871,30 +868,30 @@
       const amount = Math.floor(state.cargoStored);
       state.nexaCoin += amount;
       state.cargoStored = 0;
-      showToast(`💰 +${formatNum(amount)} Nexa Coin kasaya aktarıldı!`);
+      showToast("💰 +" + formatNum(amount) + " Nexa Coin kasaya aktarıldı!");
       renderAll();
       await saveState();
-    };
+    }
 
-    window.upgradeBuilding = async function (key, cost) {
+    async function upgradeBuilding(key, cost) {
       if (state.nexaCoin < cost) return;
       state.nexaCoin -= cost;
       state.buildings[key] = (state.buildings[key] || 0) + 1;
       showToast("✅ Tesis yükseltildi!");
       renderAll();
       await saveState();
-    };
+    }
 
-    window.upgradeTech = async function (key, cost) {
+    async function upgradeTech(key, cost) {
       if (state.gems < cost) return;
       state.gems -= cost;
       state.tech[key] = (state.tech[key] || 0) + 1;
       showToast("🧬 Ar-Ge tamamlandı!");
       renderAll();
       await saveState();
-    };
+    }
 
-    window.manualMine = function () {
+    function manualMine() {
       const drillLvl = state.tech.drillTech || 0;
       const gemGain = 2 + drillLvl * 2;
       const coinGain = Math.floor((15 + drillLvl * 10) * state.prestigeMult);
@@ -904,10 +901,10 @@
       renderBuildings();
       renderTech();
       renderMineAndPrestige();
-    };
+    }
 
-    window.doPrestige = async function () {
-      const nextSector = SECTORS.find(s => s.id === state.sector + 1);
+    async function doPrestige() {
+      const nextSector = SECTORS.find(function(s) { return s.id === state.sector + 1; });
       if (!nextSector || state.nexaCoin < nextSector.cost) return;
 
       state.sector += 1;
@@ -921,59 +918,58 @@
         cargoFleet: 1,
         defenseTurret: 0
       };
-      showToast(`🚀 ${nextSector.name} gezegenine göç edildi! Yeni Çarpan: x${state.prestigeMult}`);
+      showToast("🚀 " + nextSector.name + " gezegenine göç edildi! Yeni Çarpan: x" + state.prestigeMult);
       renderAll();
       await saveState();
-    };
+    }
 
-    window.loadRaidTargets = async function () {
+    async function loadRaidTargets() {
       const listEl = document.getElementById("raidTargetsList");
-      listEl.innerHTML = `<div class="card-desc">Rakipler taranıyor...</div>`;
+      listEl.innerHTML = '<div class="card-desc">Rakipler taranıyor...</div>';
       if (!db) {
-        listEl.innerHTML = `<div class="card-desc">Veritabanı bağlantısı kurulamadı.</div>`;
+        listEl.innerHTML = '<div class="card-desc">Veritabanı bağlantısı kurulamadı.</div>';
         return;
       }
       try {
-        const snap = await get(ref(db, "tycoon_game/players"));
+        const snap = await db.ref("tycoon_game/players").once("value");
         listEl.innerHTML = "";
         if (!snap.exists()) {
-          listEl.innerHTML = `<div class="card-desc">Henüz rakip bulunamadı.</div>`;
+          listEl.innerHTML = '<div class="card-desc">Henüz rakip bulunamadı.</div>';
           return;
         }
         const players = snap.val();
         let count = 0;
-        Object.entries(players).forEach(([id, p]) => {
-          if (id === PLAYER_ID) return;
-          if (count >= 10) return;
+        Object.keys(players).forEach(function(id) {
+          if (id === PLAYER_ID || count >= 10) return;
+          const p = players[id];
           count++;
           const loot = Math.floor((p.nexaCoin || 0) * 0.15);
           const hasShield = (p.shieldUntil || 0) > Date.now();
           const row = document.createElement("div");
           row.className = "player-row";
-          row.innerHTML = `
-            <div>
-              <div style="font-size:19px; font-weight:800;">👤 ${p.username || "Kaptan"} (Sektör ${p.sector || 1})</div>
-              <div style="font-size:15px; color:#fbbf24; font-weight:700;">Tahmini Ganimet: ${formatNum(loot)} 🪙</div>
-            </div>
-            <button class="raid-mini-btn" ${hasShield || loot <= 0 ? "disabled" : ""} onclick="attackPlayer('${id}', '${p.username || "Rakip"}', ${loot})">
-              ${hasShield ? "🛡 Kalkanlı" : "⚔ Saldır"}
-            </button>
-          `;
+          row.innerHTML =
+            '<div>' +
+              '<div style="font-size:19px; font-weight:800;">👤 ' + (p.username || "Kaptan") + ' (Sektör ' + (p.sector || 1) + ')</div>' +
+              '<div style="font-size:15px; color:#fbbf24; font-weight:700;">Tahmini Ganimet: ' + formatNum(loot) + ' 🪙</div>' +
+            '</div>' +
+            '<button class="raid-mini-btn" ' + (hasShield || loot <= 0 ? 'disabled' : '') + ' onclick="attackPlayer(\'' + id + '\', \'' + (p.username || "Rakip") + '\', ' + loot + ')">' +
+              (hasShield ? '🛡 Kalkanlı' : '⚔ Saldır') +
+            '</button>';
           listEl.appendChild(row);
         });
         if (count === 0) {
-          listEl.innerHTML = `<div class="card-desc">Şu an saldırılacak aktif rakip yok.</div>`;
+          listEl.innerHTML = '<div class="card-desc">Şu an saldırılacak aktif rakip yok.</div>';
         }
       } catch (e) {
-        listEl.innerHTML = `<div class="card-desc">Rakip listesi alınamadı.</div>`;
+        listEl.innerHTML = '<div class="card-desc">Rakip listesi alınamadı.</div>';
       }
-    };
+    }
 
-    window.attackPlayer = async function (targetId, targetName, loot) {
+    async function attackPlayer(targetId, targetName, loot) {
       if (loot <= 0 || !db) return;
       try {
-        const targetRef = ref(db, `tycoon_game/players/${targetId}`);
-        const snap = await get(targetRef);
+        const targetRef = db.ref("tycoon_game/players/" + targetId);
+        const snap = await targetRef.once("value");
         if (!snap.exists()) return;
         const targetData = snap.val();
         if ((targetData.shieldUntil || 0) > Date.now()) {
@@ -981,33 +977,33 @@
           return;
         }
         const actualLoot = Math.min(targetData.nexaCoin || 0, loot);
-        await update(targetRef, { nexaCoin: Math.max(0, (targetData.nexaCoin || 0) - actualLoot) });
+        await targetRef.update({ nexaCoin: Math.max(0, (targetData.nexaCoin || 0) - actualLoot) });
         state.nexaCoin += actualLoot;
         await saveState();
         renderAll();
         loadRaidTargets();
-        showToast(`💥 ${targetName} üssüne baskın başarılı! +${formatNum(actualLoot)} Coin yağmalandı!`);
+        showToast("💥 " + targetName + " üssüne baskın başarılı! +" + formatNum(actualLoot) + " Coin yağmalandı!");
       } catch (e) {
         showToast("Baskın sırasında bağlantı hatası oluştu.");
       }
-    };
+    }
 
-    window.buyWithStars = async function (itemId, starsAmount, title) {
+    async function buyWithStars(itemId, starsAmount, title) {
       showToast("⭐ Telegram Stars faturası hazırlanıyor...");
       try {
-        const res = await fetch(`${WORKER_URL}/create-invoice`, {
+        const res = await fetch(WORKER_URL + "/create-invoice", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             userId: PLAYER_ID,
-            itemId,
+            itemId: itemId,
             stars: starsAmount,
-            title
+            title: title
           })
         });
         const data = await res.json();
-        if (data.invoiceLink && tg?.openInvoice) {
-          tg.openInvoice(data.invoiceLink, async (status) => {
+        if (data.invoiceLink && tg && tg.openInvoice) {
+          tg.openInvoice(data.invoiceLink, async function(status) {
             if (status === "paid") {
               applyStarReward(itemId);
             } else {
@@ -1020,7 +1016,7 @@
       } catch (e) {
         showToast("Ödeme sunucusuna bağlanılamadı.");
       }
-    };
+    }
 
     async function applyStarReward(itemId) {
       if (itemId === "vip_boost") {
@@ -1038,14 +1034,14 @@
       await saveState();
     }
 
-    window.switchTab = function (tabName, btnEl) {
-      document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
-      document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll(".tab-content").forEach(function(el) { el.classList.remove("active"); });
+      document.querySelectorAll(".nav-item").forEach(function(el) { el.classList.remove("active"); });
       document.getElementById("tab-" + tabName).classList.add("active");
       btnEl.classList.add("active");
 
       if (tabName === "raid") loadRaidTargets();
-    };
+    }
 
     initGame();
   </script>
