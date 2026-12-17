@@ -1,6 +1,988 @@
 <!DOCTYPE html>
 <html lang="tr">
-<head><meta charset="UTF-8"><title>NexaStar</title></head>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NexaStar Galaktik Tycoon</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --card: #0f172a;
+      --primary: #38bdf8;
+      --gold: #fbbf24;
+      --gem: #c084fc;
+      --green: #22c55e;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); font-size: 18px; line-height: 1.45; padding-bottom: 105px; overflow-x: hidden; }
+    .top-bar { position: sticky; top: 0; z-index: 50; background: rgba(5,8,17,0.96); backdrop-filter: blur(10px); border-bottom: 2px solid #1e293b; padding: 12px 14px; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 6px; }
+    .sector-badge { background: linear-gradient(135deg, #1d4ed8, #3b82f6); padding: 6px 10px; border-radius: 12px; font-size: 14px; font-weight: 800; }
+    .top-right-group { display: flex; align-items: center; gap: 6px; }
+    .fb-status-pill { background: #0f172a; border: 1.5px solid #334155; padding: 5px 10px; border-radius: 12px; font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 5px; }
+    .fb-dot { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; display: inline-block; }
+    .fb-dot.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .mult-badge { background: #422006; border: 1.5px solid var(--gold); color: var(--gold); padding: 5px 9px; border-radius: 12px; font-size: 14px; font-weight: 800; }
+    .admin-btn-top { background: linear-gradient(135deg, #dc2626, #991b1b); border: 1.5px solid #f87171; color: #fff; padding: 5px 10px; border-radius: 12px; font-size: 14px; font-weight: 900; cursor: pointer; display: none; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-box { background: linear-gradient(180deg, #0f172a, #090d16); border: 1.5px solid #253459; border-radius: 14px; padding: 8px 14px; }
+    .stat-label { font-size: 13px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .stat-val { font-size: 22px; font-weight: 900; margin-top: 2px; }
+    .gold-text { color: var(--gold); } .gem-text { color: var(--gem); } .green-text { color: var(--green); } .blue-text { color: var(--primary); }
+    .space-stage-wrap { position: relative; margin: 12px 16px 0; border-radius: 20px; overflow: hidden; border: 2px solid #253459; background: #03050a; }
+    #spaceCanvas { display: block; width: 100%; height: 210px; cursor: pointer; }
+    .stage-overlay-top { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: none; }
+    .hud-pill { background: rgba(15,23,42,0.85); border: 1px solid rgba(56,189,248,0.4); padding: 5px 12px; border-radius: 10px; font-size: 15px; font-weight: 800; color: var(--green); }
+    .hud-pill.energy-low { border-color: var(--red); color: var(--red); }
+    .stage-hint { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.8); pointer-events: none; }
+    .cargo-panel { margin: 12px 16px 0; background: linear-gradient(135deg, #0f172a, #172033); border: 1.5px solid #334155; border-radius: 16px; padding: 14px; }
+    .cargo-bar-bg { width: 100%; height: 16px; background: #050811; border-radius: 10px; overflow: hidden; border: 1px solid #253459; margin: 8px 0 12px; }
+    .cargo-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #fbbf24); transition: width 0.3s ease; }
+    .collect-btn { width: 100%; padding: 15px; font-size: 19px; font-weight: 900; border: none; border-radius: 14px; background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; cursor: pointer; }
+    .tab-content { display: none; padding: 16px; }
+    .tab-content.active { display: block; }
+    .section-title { font-size: 22px; font-weight: 900; margin-bottom: 14px; }
+    .card { background: linear-gradient(145deg, #0f172a, #131c33); border: 2px solid #253459; border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+    .card-top-flex { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+    .building-art { width: 64px; height: 64px; border-radius: 16px; background: #090d16; border: 2px solid #38bdf8; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 32px; }
+    .card-header { flex: 1; }
+    .card-title-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .card-title { font-size: 20px; font-weight: 800; }
+    .lvl-pill { background: #1e293b; border: 1px solid var(--primary); color: var(--primary); padding: 3px 10px; border-radius: 10px; font-size: 15px; font-weight: 800; white-space: nowrap; }
+    .card-desc { font-size: 15px; color: var(--muted); }
+    .card-effect { font-size: 17px; font-weight: 800; color: var(--green); margin-bottom: 12px; background: rgba(34,197,94,0.1); padding: 8px 12px; border-radius: 10px; }
+    .action-btn { width: 100%; padding: 15px; font-size: 19px; font-weight: 800; border: none; border-radius: 14px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; cursor: pointer; }
+    .action-btn:disabled { background: #1e293b; color: #64748b; cursor: not-allowed; }
+    .action-btn.gem-btn { background: linear-gradient(135deg, #7e22ce, #6b21a8); }
+    .action-btn.green-btn { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .action-btn.prestige-btn { background: linear-gradient(135deg, #ec4899, #be185d); }
+    .ref-link-box { background: #050811; border: 1.5px dashed var(--primary); border-radius: 12px; padding: 12px; font-size: 15px; color: #e2e8f0; word-break: break-all; margin: 12px 0; font-weight: 700; }
+    .form-input { width: 100%; padding: 14px; font-size: 18px; background: #050811; border: 2px solid #334155; border-radius: 12px; color: #fff; margin-bottom: 12px; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #080c17; border-top: 2px solid #1e293b; display: grid; grid-template-columns: repeat(6, 1fr); padding: 8px 2px; z-index: 100; }
+    .nav-item { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 1px; font-size: 12px; font-weight: 800; cursor: pointer; gap: 4px; }
+    .nav-item span.icon { font-size: 22px; }
+    .nav-item.active { color: var(--primary); }
+    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: #1e293b; border: 2px solid var(--primary); color: #fff; padding: 14px 22px; border-radius: 14px; font-size: 18px; font-weight: 800; z-index: 999; display: none; text-align: center; width: 90%; max-width: 420px; }
+    .player-row { display: flex; justify-content: space-between; align-items: center; background: #0f172a; border: 1.5px solid #253459; padding: 14px; border-radius: 14px; margin-bottom: 10px; gap: 10px; }
+    .raid-mini-btn { padding: 10px 14px; font-size: 16px; font-weight: 800; background: var(--red); color: #fff; border: none; border-radius: 10px; cursor: pointer; }
+    .approve-btn { padding: 10px 14px; font-size: 16px; font-weight: 800; background: var(--green); color: #000; border: none; border-radius: 10px; cursor: pointer; }
+  </style>
+</head>
 <body>
-<script>
-const b64 = "PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9InRyIj4KPGhlYWQ+CiAgPG1ldGEgY2hhcnNldD0iVVRGLTgiIC8+CiAgPG1ldGEgbmFtZT0idmlld3BvcnQiIGNvbnRlbnQ9IndpZHRoPWRldmljZS13aWR0aCwgaW5pdGlhbC1zY2FsZT0xLjAsIG1heGltdW0tc2NhbGU9MS4wLCB1c2VyLXNjYWxhYmxlPW5vIiAvPgogIDx0aXRsZT5OZXhhU3RhciBHYWxha3RpayBUeWNvb248L3RpdGxlPgogIDxzY3JpcHQgc3JjPSJodHRwczovL3RlbGVncmFtLm9yZy9qcy90ZWxlZ3JhbS13ZWItYXBwLmpzIj48L3NjcmlwdD4KICA8c3R5bGU+CiAgICA6cm9vdCB7CiAgICAgIC0tYmc6ICMwNTA4MTE7CiAgICAgIC0tY2FyZDogIzBmMTcyYTsKICAgICAgLS1wcmltYXJ5OiAjMzhiZGY4OwogICAgICAtLWdvbGQ6ICNmYmJmMjQ7CiAgICAgIC0tZ2VtOiAjYzA4NGZjOwogICAgICAtLWdyZWVuOiAjMjJjNTVlOwogICAgICAtLXJlZDogI2VmNDQ0NDsKICAgICAgLS10ZXh0OiAjZjhmYWZjOwogICAgICAtLW11dGVkOiAjOTRhM2I4OwogICAgfQogICAgKiB7IGJveC1zaXppbmc6IGJvcmRlci1ib3g7IG1hcmdpbjogMDsgcGFkZGluZzogMDsgZm9udC1mYW1pbHk6ICdTZWdvZSBVSScsIFJvYm90bywgQXJpYWwsIHNhbnMtc2VyaWY7IC13ZWJraXQtdGFwLWhpZ2hsaWdodC1jb2xvcjogdHJhbnNwYXJlbnQ7IH0KICAgIGJvZHkgeyBiYWNrZ3JvdW5kOiB2YXIoLS1iZyk7IGNvbG9yOiB2YXIoLS10ZXh0KTsgZm9udC1zaXplOiAxOHB4OyBsaW5lLWhlaWdodDogMS40NTsgcGFkZGluZy1ib3R0b206IDEwNXB4OyBvdmVyZmxvdy14OiBoaWRkZW47IH0KICAgIC50b3AtYmFyIHsgcG9zaXRpb246IHN0aWNreTsgdG9wOiAwOyB6LWluZGV4OiA1MDsgYmFja2dyb3VuZDogcmdiYSg1LDgsMTcsMC45Nik7IGJhY2tkcm9wLWZpbHRlcjogYmx1cigxMHB4KTsgYm9yZGVyLWJvdHRvbTogMnB4IHNvbGlkICMxZTI5M2I7IHBhZGRpbmc6IDEycHggMTRweDsgfQogICAgLmhlYWRlci1yb3cgeyBkaXNwbGF5OiBmbGV4OyBqdXN0aWZ5LWNvbnRlbnQ6IHNwYWNlLWJldHdlZW47IGFsaWduLWl0ZW1zOiBjZW50ZXI7IG1hcmdpbi1ib3R0b206IDEwcHg7IGdhcDogNnB4OyB9CiAgICAuc2VjdG9yLWJhZGdlIHsgYmFja2dyb3VuZDogbGluZWFyLWdyYWRpZW50KDEzNWRlZywgIzFkNGVkOCwgIzNiODJmNik7IHBhZGRpbmc6IDZweCAxMHB4OyBib3JkZXItcmFkaXVzOiAxMnB4OyBmb250LXNpemU6IDE0cHg7IGZvbnQtd2VpZ2h0OiA4MDA7IH0KICAgIC50b3AtcmlnaHQtZ3JvdXAgeyBkaXNwbGF5OiBmbGV4OyBhbGlnbi1pdGVtczogY2VudGVyOyBnYXA6IDZweDsgfQogICAgLmZiLXN0YXR1cy1waWxsIHsgYmFja2dyb3VuZDogIzBmMTcyYTsgYm9yZGVyOiAxLjVweCBzb2xpZCAjMzM0MTU1OyBwYWRkaW5nOiA1cHggMTBweDsgYm9yZGVyLXJhZGl1czogMTJweDsgZm9udC1zaXplOiAxM3B4OyBmb250LXdlaWdodDogODAwOyBkaXNwbGF5OiBmbGV4OyBhbGlnbi1pdGVtczogY2VudGVyOyBnYXA6IDVweDsgfQogICAgLmZiLWRvdCB7IHdpZHRoOiAxMHB4OyBoZWlnaHQ6IDEwcHg7IGJvcmRlci1yYWRpdXM6IDUwJTsgYmFja2dyb3VuZDogI2VmNDQ0NDsgZGlzcGxheTogaW5saW5lLWJsb2NrOyB9CiAgICAuZmItZG90Lm9ubGluZSB7IGJhY2tncm91bmQ6ICMyMmM1NWU7IGJveC1zaGFkb3c6IDAgMCA4cHggIzIyYzU1ZTsgfQogICAgLm11bHQtYmFkZ2UgeyBiYWNrZ3JvdW5kOiAjNDIyMDA2OyBib3JkZXI6IDEuNXB4IHNvbGlkIHZhcigtLWdvbGQpOyBjb2xvcjogdmFyKC0tZ29sZCk7IHBhZGRpbmc6IDVweCA5cHg7IGJvcmRlci1yYWRpdXM6IDEycHg7IGZvbnQtc2l6ZTogMTRweDsgZm9udC13ZWlnaHQ6IDgwMDsgfQogICAgLmFkbWluLWJ0bi10b3AgeyBiYWNrZ3JvdW5kOiBsaW5lYXItZ3JhZGllbnQoMTM1ZGVnLCAjZGMyNjI2LCAjOTkxYjFiKTsgYm9yZGVyOiAxLjVweCBzb2xpZCAjZjg3MTcxOyBjb2xvcjogI2ZmZjsgcGFkZGluZzogNXB4IDEwcHg7IGJvcmRlci1yYWRpdXM6IDEycHg7IGZvbnQtc2l6ZTogMTRweDsgZm9udC13ZWlnaHQ6IDkwMDsgY3Vyc29yOiBwb2ludGVyOyBkaXNwbGF5OiBub25lOyB9CiAgICAuc3RhdHMtZ3JpZCB7IGRpc3BsYXk6IGdyaWQ7IGdyaWQtdGVtcGxhdGUtY29sdW1uczogMWZyIDFmcjsgZ2FwOiAxMHB4OyB9CiAgICAuc3RhdC1ib3ggeyBiYWNrZ3JvdW5kOiBsaW5lYXItZ3JhZGllbnQoMTgwZGVnLCAjMGYxNzJhLCAjMDkwZDE2KTsgYm9yZGVyOiAxLjVweCBzb2xpZCAjMjUzNDU5OyBib3JkZXItcmFkaXVzOiAxNHB4OyBwYWRkaW5nOiA4cHggMTRweDsgfQogICAgLnN0YXQtbGFiZWwgeyBmb250LXNpemU6IDEzcHg7IGNvbG9yOiB2YXIoLS1tdXRlZCk7IGZvbnQtd2VpZ2h0OiA3MDA7IHRleHQtdHJhbnNmb3JtOiB1cHBlcmNhc2U7IH0KICAgIC5zdGF0LXZhbCB7IGZvbnQtc2l6ZTogMjJweDsgZm9udC13ZWlnaHQ6IDkwMDsgbWFyZ2luLXRvcDogMnB4OyB9CiAgICAuZ29sZC10ZXh0IHsgY29sb3I6IHZhcigtLWdvbGQpOyB9IC5nZW0tdGV4dCB7IGNvbG9yOiB2YXIoLS1nZW0pOyB9IC5ncmVlbi10ZXh0IHsgY29sb3I6IHZhcigtLWdyZWVuKTsgfSAuYmx1ZS10ZXh0IHsgY29sb3I6IHZhcigtLXByaW1hcnkpOyB9CiAgICAuc3BhY2Utc3RhZ2Utd3JhcCB7IHBvc2l0aW9uOiByZWxhdGl2ZTsgbWFyZ2luOiAxMnB4IDE2cHggMDsgYm9yZGVyLXJhZGl1czogMjBweDsgb3ZlcmZsb3c6IGhpZGRlbjsgYm9yZGVyOiAycHggc29saWQgIzI1MzQ1OTsgYmFja2dyb3VuZDogIzAzMDUwYTsgfQogICAgI3NwYWNlQ2FudmFzIHsgZGlzcGxheTogYmxvY2s7IHdpZHRoOiAxMDAlOyBoZWlnaHQ6IDIxMHB4OyBjdXJzb3I6IHBvaW50ZXI7IH0KICAgIC5zdGFnZS1vdmVybGF5LXRvcCB7IHBvc2l0aW9uOiBhYnNvbHV0ZTsgdG9wOiAxMHB4OyBsZWZ0OiAxMnB4OyByaWdodDogMTJweDsgZGlzcGxheTogZmxleDsganVzdGlmeS1jb250ZW50OiBzcGFjZS1iZXR3ZWVuOyBwb2ludGVyLWV2ZW50czogbm9uZTsgfQogICAgLmh1ZC1waWxsIHsgYmFja2dyb3VuZDogcmdiYSgxNSwyMyw0MiwwLjg1KTsgYm9yZGVyOiAxcHggc29saWQgcmdiYSg1NiwxODksMjQ4LDAuNCk7IHBhZGRpbmc6IDVweCAxMnB4OyBib3JkZXItcmFkaXVzOiAxMHB4OyBmb250LXNpemU6IDE1cHg7IGZvbnQtd2VpZ2h0OiA4MDA7IGNvbG9yOiB2YXIoLS1ncmVlbik7IH0KICAgIC5odWQtcGlsbC5lbmVyZ3ktbG93IHsgYm9yZGVyLWNvbG9yOiB2YXIoLS1yZWQpOyBjb2xvcjogdmFyKC0tcmVkKTsgfQogICAgLnN0YWdlLWhpbnQgeyBwb3NpdGlvbjogYWJzb2x1dGU7IGJvdHRvbTogOHB4OyBsZWZ0OiAwOyByaWdodDogMDsgdGV4dC1hbGlnbjogY2VudGVyOyBmb250LXNpemU6IDEzcHg7IGZvbnQtd2VpZ2h0OiA3MDA7IGNvbG9yOiByZ2JhKDI1NSwyNTUsMjU1LDAuOCk7IHBvaW50ZXItZXZlbnRzOiBub25lOyB9CiAgICAuY2FyZ28tcGFuZWwgeyBtYXJnaW46IDEycHggMTZweCAwOyBiYWNrZ3JvdW5kOiBsaW5lYXItZ3JhZGllbnQoMTM1ZGVnLCAjMGYxNzJhLCAjMTcyMDMzKTsgYm9yZGVyOiAxLjVweCBzb2xpZCAjMzM0MTU1OyBib3JkZXItcmFkaXVzOiAxNnB4OyBwYWRkaW5nOiAxNHB4OyB9CiAgICAuY2FyZ28tYmFyLWJnIHsgd2lkdGg6IDEwMCU7IGhlaWdodDogMTZweDsgYmFja2dyb3VuZDogIzA1MDgxMTsgYm9yZGVyLXJhZGl1czogMTBweDsgb3ZlcmZsb3c6IGhpZGRlbjsgYm9yZGVyOiAxcHggc29saWQgIzI1MzQ1OTsgbWFyZ2luOiA4cHggMCAxMnB4OyB9CiAgICAuY2FyZ28tYmFyLWZpbGwgeyBoZWlnaHQ6IDEwMCU7IHdpZHRoOiAwJTsgYmFja2dyb3VuZDogbGluZWFyLWdyYWRpZW50KDkwZGVnLCAjZjU5ZTBiLCAjZmJiZjI0KTsgdHJhbnNpdGlvbjogd2lkdGggMC4zcyBlYXNlOyB9CiAgICAuY29sbGVjdC1idG4geyB3aWR0aDogMTAwJTsgcGFkZGluZzogMTVweDsgZm9udC1zaXplOiAxOXB4OyBmb250LXdlaWdodDogOTAwOyBib3JkZXI6IG5vbmU7IGJvcmRlci1yYWRpdXM6IDE0cHg7IGJhY2tncm91bmQ6IGxpbmVhci1ncmFkaWVudCgxMzVkZWcsICNmNTllMGIsICNkOTc3MDYpOyBjb2xvcjogIzAwMDsgY3Vyc29yOiBwb2ludGVyOyB9CiAgICAudGFiLWNvbnRlbnQgeyBkaXNwbGF5OiBub25lOyBwYWRkaW5nOiAxNnB4OyB9CiAgICAudGFiLWNvbnRlbnQuYWN0aXZlIHsgZGlzcGxheTogYmxvY2s7IH0KICAgIC5zZWN0aW9uLXRpdGxlIHsgZm9udC1zaXplOiAyMnB4OyBmb250LXdlaWdodDogOTAwOyBtYXJnaW4tYm90dG9tOiAxNHB4OyB9CiAgICAuY2FyZCB7IGJhY2tncm91bmQ6IGxpbmVhci1ncmFkaWVudCgxNDVkZWcsICMwZjE3MmEsICMxMzFjMzMpOyBib3JkZXI6IDJweCBzb2xpZCAjMjUzNDU5OyBib3JkZXItcmFkaXVzOiAxOHB4OyBwYWRkaW5nOiAxNnB4OyBtYXJnaW4tYm90dG9tOiAxNHB4OyB9CiAgICAuY2FyZC10b3AtZmxleCB7IGRpc3BsYXk6IGZsZXg7IGdhcDogMTRweDsgYWxpZ24taXRlbXM6IGNlbnRlcjsgbWFyZ2luLWJvdHRvbTogMTJweDsgfQogICAgLmJ1aWxkaW5nLWFydCB7IHdpZHRoOiA2NHB4OyBoZWlnaHQ6IDY0cHg7IGJvcmRlci1yYWRpdXM6IDE2cHg7IGJhY2tncm91bmQ6ICMwOTBkMTY7IGJvcmRlcjogMnB4IHNvbGlkICMzOGJkZjg7IGRpc3BsYXk6IGZsZXg7IGFsaWduLWl0ZW1zOiBjZW50ZXI7IGp1c3RpZnktY29udGVudDogY2VudGVyOyBmbGV4LXNocmluazogMDsgZm9udC1zaXplOiAzMnB4OyB9CiAgICAuY2FyZC1oZWFkZXIgeyBmbGV4OiAxOyB9CiAgICAuY2FyZC10aXRsZS1yb3cgeyBkaXNwbGF5OiBmbGV4OyBqdXN0aWZ5LWNvbnRlbnQ6IHNwYWNlLWJldHdlZW47IGFsaWduLWl0ZW1zOiBjZW50ZXI7IGdhcDogNnB4OyBtYXJnaW4tYm90dG9tOiA0cHg7IH0KICAgIC5jYXJkLXRpdGxlIHsgZm9udC1zaXplOiAyMHB4OyBmb250LXdlaWdodDogODAwOyB9CiAgICAubHZsLXBpbGwgeyBiYWNrZ3JvdW5kOiAjMWUyOTNiOyBib3JkZXI6IDFweCBzb2xpZCB2YXIoLS1wcmltYXJ5KTsgY29sb3I6IHZhcigtLXByaW1hcnkpOyBwYWRkaW5nOiAzcHggMTBweDsgYm9yZGVyLXJhZGl1czogMTBweDsgZm9udC1zaXplOiAxNXB4OyBmb250LXdlaWdodDogODAwOyB3aGl0ZS1zcGFjZTogbm93cmFwOyB9CiAgICAuY2FyZC1kZXNjIHsgZm9udC1zaXplOiAxNXB4OyBjb2xvcjogdmFyKC0tbXV0ZWQpOyB9CiAgICAuY2FyZC1lZmZlY3QgeyBmb250LXNpemU6IDE3cHg7IGZvbnQtd2VpZ2h0OiA4MDA7IGNvbG9yOiB2YXIoLS1ncmVlbik7IG1hcmdpbi1ib3R0b206IDEycHg7IGJhY2tncm91bmQ6IHJnYmEoMzQsMTk3LDk0LDAuMSk7IHBhZGRpbmc6IDhweCAxMnB4OyBib3JkZXItcmFkaXVzOiAxMHB4OyB9CiAgICAuYWN0aW9uLWJ0biB7IHdpZHRoOiAxMDAlOyBwYWRkaW5nOiAxNXB4OyBmb250LXNpemU6IDE5cHg7IGZvbnQtd2VpZ2h0OiA4MDA7IGJvcmRlcjogbm9uZTsgYm9yZGVyLXJhZGl1czogMTRweDsgYmFja2dyb3VuZDogbGluZWFyLWdyYWRpZW50KDEzNWRlZywgIzI1NjNlYiwgIzFkNGVkOCk7IGNvbG9yOiAjZmZmOyBjdXJzb3I6IHBvaW50ZXI7IH0KICAgIC5hY3Rpb24tYnRuOmRpc2FibGVkIHsgYmFja2dyb3VuZDogIzFlMjkzYjsgY29sb3I6ICM2NDc0OGI7IGN1cnNvcjogbm90LWFsbG93ZWQ7IH0KICAgIC5hY3Rpb24tYnRuLmdlbS1idG4geyBiYWNrZ3JvdW5kOiBsaW5lYXItZ3JhZGllbnQoMTM1ZGVnLCAjN2UyMmNlLCAjNmIyMWE4KTsgfQogICAgLmFjdGlvbi1idG4uZ3JlZW4tYnRuIHsgYmFja2dyb3VuZDogbGluZWFyLWdyYWRpZW50KDEzNWRlZywgIzE2YTM0YSwgIzE1ODAzZCk7IH0KICAgIC5hY3Rpb24tYnRuLnByZXN0aWdlLWJ0biB7IGJhY2tncm91bmQ6IGxpbmVhci1ncmFkaWVudCgxMzVkZWcsICNlYzQ4OTksICNiZTE4NWQpOyB9CiAgICAucmVmLWxpbmstYm94IHsgYmFja2dyb3VuZDogIzA1MDgxMTsgYm9yZGVyOiAxLjVweCBkYXNoZWQgdmFyKC0tcHJpbWFyeSk7IGJvcmRlci1yYWRpdXM6IDEycHg7IHBhZGRpbmc6IDEycHg7IGZvbnQtc2l6ZTogMTVweDsgY29sb3I6ICNlMmU4ZjA7IHdvcmQtYnJlYWs6IGJyZWFrLWFsbDsgbWFyZ2luOiAxMnB4IDA7IGZvbnQtd2VpZ2h0OiA3MDA7IH0KICAgIC5mb3JtLWlucHV0IHsgd2lkdGg6IDEwMCU7IHBhZGRpbmc6IDE0cHg7IGZvbnQtc2l6ZTogMThweDsgYmFja2dyb3VuZDogIzA1MDgxMTsgYm9yZGVyOiAycHggc29saWQgIzMzNDE1NTsgYm9yZGVyLXJhZGl1czogMTJweDsgY29sb3I6ICNmZmY7IG1hcmdpbi1ib3R0b206IDEycHg7IH0KICAgIC5ib3R0b20tbmF2IHsgcG9zaXRpb246IGZpeGVkOyBib3R0b206IDA7IGxlZnQ6IDA7IHJpZ2h0OiAwOyBiYWNrZ3JvdW5kOiAjMDgwYzE3OyBib3JkZXItdG9wOiAycHggc29saWQgIzFlMjkzYjsgZGlzcGxheTogZ3JpZDsgZ3JpZC10ZW1wbGF0ZS1jb2x1bW5zOiByZXBlYXQoNiwgMWZyKTsgcGFkZGluZzogOHB4IDJweDsgei1pbmRleDogMTAwOyB9CiAgICAubmF2LWl0ZW0geyBiYWNrZ3JvdW5kOiBub25lOyBib3JkZXI6IG5vbmU7IGNvbG9yOiB2YXIoLS1tdXRlZCk7IGRpc3BsYXk6IGZsZXg7IGZsZXgtZGlyZWN0aW9uOiBjb2x1bW47IGFsaWduLWl0ZW1zOiBjZW50ZXI7IGp1c3RpZnktY29udGVudDogY2VudGVyOyBwYWRkaW5nOiA2cHggMXB4OyBmb250LXNpemU6IDEycHg7IGZvbnQtd2VpZ2h0OiA4MDA7IGN1cnNvcjogcG9pbnRlcjsgZ2FwOiA0cHg7IH0KICAgIC5uYXYtaXRlbSBzcGFuLmljb24geyBmb250LXNpemU6IDIycHg7IH0KICAgIC5uYXYtaXRlbS5hY3RpdmUgeyBjb2xvcjogdmFyKC0tcHJpbWFyeSk7IH0KICAgIC50b2FzdCB7IHBvc2l0aW9uOiBmaXhlZDsgdG9wOiAxOHB4OyBsZWZ0OiA1MCU7IHRyYW5zZm9ybTogdHJhbnNsYXRlWCgtNTAlKTsgYmFja2dyb3VuZDogIzFlMjkzYjsgYm9yZGVyOiAycHggc29saWQgdmFyKC0tcHJpbWFyeSk7IGNvbG9yOiAjZmZmOyBwYWRkaW5nOiAxNHB4IDIycHg7IGJvcmRlci1yYWRpdXM6IDE0cHg7IGZvbnQtc2l6ZTogMThweDsgZm9udC13ZWlnaHQ6IDgwMDsgei1pbmRleDogOTk5OyBkaXNwbGF5OiBub25lOyBib3gtc2hhZG93OiAwIDEwcHggMjVweCByZ2JhKDAsMCwwLDAuNik7IHRleHQtYWxpZ246IGNlbnRlcjsgd2lkdGg6IDkwJTsgbWF4LXdpZHRoOiA0MjBweDsgfQogICAgLnBsYXllci1yb3cgeyBkaXNwbGF5OiBmbGV4OyBqdXN0aWZ5LWNvbnRlbnQ6IHNwYWNlLWJldHdlZW47IGFsaWduLWl0ZW1zOiBjZW50ZXI7IGJhY2tncm91bmQ6ICMwZjE3MmE7IGJvcmRlcjogMS41cHggc29saWQgIzI1MzQ1OTsgcGFkZGluZzogMTRweDsgYm9yZGVyLXJhZGl1czogMTRweDsgbWFyZ2luLWJvdHRvbTogMTBweDsgZ2FwOiAxMHB4OyB9CiAgICAucmFpZC1taW5pLWJ0biB7IHBhZGRpbmc6IDEwcHggMTRweDsgZm9udC1zaXplOiAxNnB4OyBmb250LXdlaWdodDogODAwOyBiYWNrZ3JvdW5kOiB2YXIoLS1yZWQpOyBjb2xvcjogI2ZmZjsgYm9yZGVyOiBub25lOyBib3JkZXItcmFkaXVzOiAxMHB4OyBjdXJzb3I6IHBvaW50ZXI7IH0KICAgIC5hcHByb3ZlLWJ0biB7IHBhZGRpbmc6IDEwcHggMTRweDsgZm9udC1zaXplOiAxNnB4OyBmb250LXdlaWdodDogODAwOyBiYWNrZ3JvdW5kOiB2YXIoLS1ncmVlbik7IGNvbG9yOiAjMDAwOyBib3JkZXI6IG5vbmU7IGJvcmRlci1yYWRpdXM6IDEwcHg7IGN1cnNvcjogcG9pbnRlcjsgfQogIDwvc3R5bGU+CjwvaGVhZD4KPGJvZHk+CgogIDxkaXYgaWQ9InRvYXN0IiBjbGFzcz0idG9hc3QiPjwvZGl2PgoKICA8ZGl2IGNsYXNzPSJ0b3AtYmFyIj4KICAgIDxkaXYgY2xhc3M9ImhlYWRlci1yb3ciPgogICAgICA8ZGl2IGNsYXNzPSJzZWN0b3ItYmFkZ2UiIGlkPSJzZWN0b3JEaXNwbGF5Ij7wn6qQIFNla3TDtnIgMTogQXkgw5xzc8O8PC9kaXY+CiAgICAgIDxkaXYgY2xhc3M9InRvcC1yaWdodC1ncm91cCI+CiAgICAgICAgPGRpdiBjbGFzcz0iZmItc3RhdHVzLXBpbGwiPgogICAgICAgICAgPHNwYW4gaWQ9ImZiRG90IiBjbGFzcz0iZmItZG90Ij48L3NwYW4+CiAgICAgICAgICA8c3BhbiBpZD0iZmJTdGF0dXNUZXh0Ij5CYcSfbGFuxLF5b3I8L3NwYW4+CiAgICAgICAgPC9kaXY+CiAgICAgICAgPGRpdiBjbGFzcz0ibXVsdC1iYWRnZSIgaWQ9Im11bHREaXNwbGF5Ij54MS4wPC9kaXY+CiAgICAgICAgPGJ1dHRvbiBpZD0iYWRtaW5Ub3BCdG4iIGNsYXNzPSJhZG1pbi1idG4tdG9wIiBvbmNsaWNrPSJvcGVuQWRtaW5UYWIoKSI+4pqZIEFkbWluPC9idXR0b24+CiAgICAgIDwvZGl2PgogICAgPC9kaXY+CiAgICA8ZGl2IGNsYXNzPSJzdGF0cy1ncmlkIj4KICAgICAgPGRpdiBjbGFzcz0ic3RhdC1ib3giPgogICAgICAgIDxkaXYgY2xhc3M9InN0YXQtbGFiZWwiPvCfqpkgTmV4YSBDb2luPC9kaXY+CiAgICAgICAgPGRpdiBjbGFzcz0ic3RhdC12YWwgZ29sZC10ZXh0IiBpZD0iY29pbkRpc3BsYXkiPjEwMDwvZGl2PgogICAgICA8L2Rpdj4KICAgICAgPGRpdiBjbGFzcz0ic3RhdC1ib3giPgogICAgICAgIDxkaXYgY2xhc3M9InN0YXQtbGFiZWwiPvCfkI4gR2FtZSBHZW1zPC9kaXY+CiAgICAgICAgPGRpdiBjbGFzcz0ic3RhdC12YWwgZ2VtLXRleHQiIGlkPSJnZW1EaXNwbGF5Ij4yNTA8L2Rpdj4KICAgICAgPC9kaXY+CiAgICA8L2Rpdj4KICA8L2Rpdj4KCiAgPGRpdiBjbGFzcz0ic3BhY2Utc3RhZ2Utd3JhcCI+CiAgICA8ZGl2IGNsYXNzPSJzdGFnZS1vdmVybGF5LXRvcCI+CiAgICAgIDxkaXYgY2xhc3M9Imh1ZC1waWxsIiBpZD0icmF0ZURpc3BsYXkiPis0LjAgLyBzbjwvZGl2PgogICAgICA8ZGl2IGNsYXNzPSJodWQtcGlsbCIgaWQ9ImVuZXJneURpc3BsYXkiPuKaoSBFbmVyamk6IDMvMTA8L2Rpdj4KICAgIDwvZGl2PgogICAgPGNhbnZhcyBpZD0ic3BhY2VDYW52YXMiIG9uY2xpY2s9InRhcFBsYW5ldChldmVudCkiPjwvY2FudmFzPgogICAgPGRpdiBjbGFzcz0ic3RhZ2UtaGludCI+8J+RiCBHZXplZ2VuZSBkb2t1bmFyYWsgbGF6ZXIga2F6xLFtxLEgeWFwICYgZWxtYXMgdG9wbGEhPC9kaXY+CiAgPC9kaXY+CgogIDxkaXYgY2xhc3M9ImNhcmdvLXBhbmVsIj4KICAgIDxkaXYgc3R5bGU9ImRpc3BsYXk6ZmxleDsganVzdGlmeS1jb250ZW50OnNwYWNlLWJldHdlZW47IGZvbnQtc2l6ZToxNnB4OyBjb2xvcjojZTJlOGYwOyBmb250LXdlaWdodDo4MDA7Ij4KICAgICAgPHNwYW4+8J+agCBLYXJnbyBGaWxvc3UgRGVwb3N1PC9zcGFuPgogICAgICA8c3BhbiBpZD0iY2FyZ29UZXh0Ij4wIC8gNTAwIPCfqpk8L3NwYW4+CiAgICA8L2Rpdj4KICAgIDxkaXYgY2xhc3M9ImNhcmdvLWJhci1iZyI+CiAgICAgIDxkaXYgY2xhc3M9ImNhcmdvLWJhci1maWxsIiBpZD0iY2FyZ29CYXIiPjwvZGl2PgogICAgPC9kaXY+CiAgICA8YnV0dG9uIGNsYXNzPSJjb2xsZWN0LWJ0biIgb25jbGljaz0iY29sbGVjdENhcmdvKCkiPgogICAgICDwn5KwIEthcmdveXUgQW5hIEthc2F5YSBBa3RhciAoPHNwYW4gaWQ9ImNvbGxlY3RBbW91bnQiPjA8L3NwYW4+IPCfqpkpCiAgICA8L2J1dHRvbj4KICA8L2Rpdj4KCiAgPGRpdiBpZD0idGFiLWJhc2UiIGNsYXNzPSJ0YWItY29udGVudCBhY3RpdmUiPgogICAgPGRpdiBjbGFzcz0ic2VjdGlvbi10aXRsZSI+8J+PrSBHYWxha3RpayDDnHMgVGVzaXNsZXJpPC9kaXY+CiAgICA8ZGl2IGlkPSJidWlsZGluZ3NMaXN0Ij48L2Rpdj4KICA8L2Rpdj4KCiAgPGRpdiBpZD0idGFiLW1pbmUiIGNsYXNzPSJ0YWItY29udGVudCI+CiAgICA8ZGl2IGNsYXNzPSJzZWN0aW9uLXRpdGxlIj7wn4yMIEdlemVnZW4gR8O2w6fDvCAoUHJlc3RpajApPC9kaXY+CiAgICA8ZGl2IGNsYXNzPSJjYXJkIj4KICAgICAgPGRpdiBjbGFzcz0iY2FyZC10aXRsZS1yb3ciIHN0eWxlPSJtYXJnaW4tYm90dG9tOjEwcHg7Ij4KICAgICAgICA8ZGl2IGNsYXNzPSJjYXJkLXRpdGxlIiBpZD0ibmV4dFNlY3Rvck5hbWUiPkhlZGVmOiBNYXJzIEtvbG9uaXNpPC9kaXY+CiAgICAgICAgPGRpdiBjbGFzcz0ibHZsLXBpbGwiPkthbMSxY8SxICt4MS41IMOHYXJwYW48L2Rpdj4KICAgICAgPC9kaXY+CiAgICAgIDxkaXYgY2xhc3M9ImNhcmQtZGVzYyIgc3R5bGU9Im1hcmdpbi1ib3R0b206MTJweDsiPgogICAgICAgIFllbmkgZ2V6ZWdlbmUgZ8O2w6cgZXR0acSfaW5kZSBnZXplZ2VuIGfDtnLDvG7DvG3DvCBkZcSfacWfaXIsIMO8c3PDvG4gc8SxZsSxcmxhbsSxciBhbmNhayB0w7xtIGdlbGlybGVyaW4ga2FsxLFjxLEgb2xhcmFrIGthdGxhbsSxci4KICAgICAgPC9kaXY+CiAgICAgIDxkaXYgY2xhc3M9ImNhcmQtZWZmZWN0IiBpZD0icHJlc3RpZ2VSZXFUZXh0Ij5HZXJla3NpbmltOiAyNS4wMDAgTmV4YSBDb2luPC9kaXY+CiAgICAgIDxidXR0b24gY2xhc3M9ImFjdGlvbi1idG4gcHJlc3RpZ2UtYnRuIiBpZD0icHJlc3RpZ2VCdG4iIG9uY2xpY2s9ImRvUHJlc3RpZ2UoKSI+8J+agCBZZW5pIEdlemVnZW5lIEfDtsOnIEV0PC9idXR0b24+CiAgICA8L2Rpdj4KICA8L2Rpdj4KCiAgPGRpdiBpZD0idGFiLXRlY2giIGNsYXNzPSJ0YWItY29udGVudCI+CiAgICA8ZGl2IGNsYXNzPSJzZWN0aW9uLXRpdGxlIj7wn6esIEFyLUdlIHZlIEtvbXV0YW4gS2FydGxhcsSxPC9kaXY+CiAgICA8ZGl2IGlkPSJ0ZWNoTGlzdCI+PC9kaXY+CiAgPC9kaXY+CgogIDxkaXYgaWQ9InRhYi1yYWlkIiBjbGFzcz0idGFiLWNvbnRlbnQiPgogICAgPGRpdiBjbGFzcz0ic2VjdGlvbi10aXRsZSI+4pqUIFJha2lwIMOcbHNsZXJlIEJhc2vEsW4gWWFwPC9kaXY+CiAgICA8ZGl2IGNsYXNzPSJjYXJkIj4KICAgICAgPGRpdiBjbGFzcz0iY2FyZC1kZXNjIiBzdHlsZT0ibWFyZ2luLWJvdHRvbToxMnB4OyI+CiAgICAgICAgRGnEn2VyIG95dW5jdWxhcsSxbiBrYXJnbyBkZXBvbGFyxLFuYSBzYWxkxLFyYXJhayBiaXJpa21pxZ8gPGI+TmV4YSBDb2luPC9iPiBzdG9rbGFyxLFuxLFuICUxNSdpbmkgemnEn21hbGF5YWJpbGlyc2luLgogICAgICA8L2Rpdj4KICAgICAgPGJ1dHRvbiBjbGFzcz0iYWN0aW9uLWJ0biIgb25jbGljaz0ibG9hZFJhaWRUYXJnZXRzKCkiPvCflIQgUmFraXAgTGlzdGVzaW5pIFllbmlsZTwvYnV0dG9uPgogICAgPC9kaXY+CiAgICA8ZGl2IGlkPSJyYWlkVGFyZ2V0c0xpc3QiPjwvZGl2PgogIDwvZGl2PgoKICA8ZGl2IGlkPSJ0YWItZGVwb3NpdCIgY2xhc3M9InRhYi1jb250ZW50Ij4KICAgIDxkaXYgY2xhc3M9InNlY3Rpb24tdGl0bGUiPvCfkLMgQmFraXllICYgRWxtYXMgWcO8a2xlbWU8L2Rpdj4KICAgIDxkaXYgY2xhc3M9ImNhcmQiPgogICAgICA8ZGl2IGNsYXNzPSJjYXJkLXRpdGxlIiBzdHlsZT0ibWFyZ2luLWJvdHRvbTo4cHg7Ij7wn4+mIFlhdMSxcsSxbSBDw7x6ZGFuIEFkcmVzaSAoVVNEVCAvIFRPTik8L2Rpdj4KICAgICAgPGRpdiBjbGFzcz0iY2FyZC1kZXNjIj4KICAgICAgICBBxZ9hxJ/EsWRha2kgY8O8emRhbiBhZHJlc2luZSBnw7ZuZGVyaW0geWFwdMSxa3RhbiBzb25yYSB0dXRhcsSxIHZlIGnFn2xlbSBrb2R1bnUgKFRYSUQpIHlhesSxcCBvbmF5IGfDtm5kZXJpbi4gPGI+MSBVU0RUID0gMS4wMDAgR2VtIPCfkI4gKyA1MC4wMDAgQ29pbiDwn6qZPC9iPgogICAgICA8L2Rpdj4KICAgICAgPGRpdiBjbGFzcz0icmVmLWxpbmstYm94IiBpZD0iZGVwb3NpdFdhbGxldERpc3BsYXkiPkPDvHpkYW4gYWRyZXNpIHnDvGtsZW5peW9yLi4uPC9kaXY+CiAgICAgIDxidXR0b24gY2xhc3M9ImFjdGlvbi1idG4iIHN0eWxlPSJtYXJnaW4tYm90dG9tOjE0cHg7IiBvbmNsaWNrPSJjb3B5RGVwb3NpdFdhbGxldCgpIj7wn5OLIEPDvHpkYW4gQWRyZXNpbmkgS29weWFsYTwvYnV0dG9uPgoKICAgICAgPGlucHV0IHR5cGU9Im51bWJlciIgaWQ9ImRlcG9zaXRBbW91bnRJbnB1dCIgY2xhc3M9ImZvcm0taW5wdXQiIHBsYWNlaG9sZGVyPSJZYXTEsXLEsWxhbiBUdXRhciAow5ZybjogNSkiIC8+CiAgICAgIDxpbnB1dCB0eXBlPSJ0ZXh0IiBpZD0iZGVwb3NpdFR4aWRJbnB1dCIgY2xhc3M9ImZvcm0taW5wdXQiIHBsYWNlaG9sZGVyPSLEsMWfbGVtIEhhc2ggLyBUWElEIHZleWEgR8O2bmRlcmVuIEFkxLEiIC8+CiAgICAgIDxidXR0b24gY2xhc3M9ImFjdGlvbi1idG4gZ3JlZW4tYnRuIiBvbmNsaWNrPSJzdWJtaXREZXBvc2l0UmVxdWVzdCgpIj7inIUgWWF0xLFyxLFtIEJpbGRpcmltaSBHw7ZuZGVyPC9idXR0b24+CiAgICA8L2Rpdj4KCiAgICA8ZGl2IGNsYXNzPSJzZWN0aW9uLXRpdGxlIj7wn5OcIFlhdMSxcsSxbSBUYWxlcGxlcmltPC9kaXY+CiAgICA8ZGl2IGlkPSJteURlcG9zaXRzTGlzdCI+PC9kaXY+CiAgPC9kaXY+CgogIDxkaXYgaWQ9InRhYi1yZWYiIGNsYXNzPSJ0YWItY29udGVudCI+CiAgICA8ZGl2IGNsYXNzPSJzZWN0aW9uLXRpdGxlIj7wn46BIEdhbGFrdGlrIEZpbG8gRGF2ZXRpPC9kaXY+CiAgICA8ZGl2IGNsYXNzPSJzdGF0cy1ncmlkIiBzdHlsZT0ibWFyZ2luLWJvdHRvbToxNHB4OyI+CiAgICAgIDxkaXYgY2xhc3M9InN0YXQtYm94Ij4KICAgICAgICA8ZGl2IGNsYXNzPSJzdGF0LWxhYmVsIj7wn5GlIDEuIFNldml5ZSBEYXZldDwvZGl2PgogICAgICAgIDxkaXYgY2xhc3M9InN0YXQtdmFsIGJsdWUtdGV4dCIgaWQ9InJlZkx2bDFDb3VudCI+MDwvZGl2PgogICAgICA8L2Rpdj4KICAgICAgPGRpdiBjbGFzcz0ic3RhdC1ib3giPgogICAgICAgIDxkaXYgY2xhc3M9InN0YXQtbGFiZWwiPvCfjJAgMi4gU2V2aXllIEVraXA8L2Rpdj4KICAgICAgICA8ZGl2IGNsYXNzPSJzdGF0LXZhbCBnZW0tdGV4dCIgaWQ9InJlZkx2bDJDb3VudCI+MDwvZGl2PgogICAgICA8L2Rpdj4KICAgIDwvZGl2PgogICAgPGRpdiBjbGFzcz0iY2FyZCI+CiAgICAgIDxkaXYgY2xhc3M9ImNhcmQtdGl0bGUiIHN0eWxlPSJtYXJnaW4tYm90dG9tOjhweDsiPvCfmoAgQXJrYWRhxZ/EsW7EsSBEYXZldCBFdCwgS29taXN5b24gS2F6YW4hPC9kaXY+CiAgICAgIDxkaXYgY2xhc3M9ImNhcmQtZGVzYyI+CiAgICAgICAg4oCiIEhlciBkYXZldCBpw6dpbiBhbsSxbmRhIDxiPis1MDAgR2VtIPCfkI48L2I+IHZlIDxiPisyLjUwMCBDb2luIPCfqpk8L2I+IGthemFuxLFyc8Sxbi48YnI+CiAgICAgICAg4oCiIEFya2FkYcWfbGFyxLFuxLFuIHRvcGxhZMSxxJ/EsSBrYXJnb2xhcmRhbiA8Yj4lMTA8L2I+ICgyLiBzZXZpeWVkZW4gPGI+JTU8L2I+KSBwYXkgYWzEsXJzxLFuLgogICAgICA8L2Rpdj4KICAgICAgPGRpdiBjbGFzcz0icmVmLWxpbmstYm94IiBpZD0ibXlSZWZMaW5rIj5Zw7xrbGVuaXlvci4uLjwvZGl2PgogICAgICA8ZGl2IHN0eWxlPSJkaXNwbGF5OmdyaWQ7IGdyaWQtdGVtcGxhdGUtY29sdW1uczoxZnIgMWZyOyBnYXA6MTBweDsiPgogICAgICAgIDxidXR0b24gY2xhc3M9ImFjdGlvbi1idG4gZ3JlZW4tYnRuIiBvbmNsaWNrPSJzaGFyZVRlbGVncmFtUmVmKCkiPvCfk6QgUGF5bGHFnzwvYnV0dG9uPgogICAgICAgIDxidXR0b24gY2xhc3M9ImFjdGlvbi1idG4iIG9uY2xpY2s9ImNvcHlSZWZMaW5rKCkiPvCfk4sgS29weWFsYTwvYnV0dG9uPgogICAgICA8L2Rpdj4KICAgIDwvZGl2PgogICAgPGRpdiBjbGFzcz0ic2VjdGlvbi10aXRsZSI+8J+TiyBEYXZldCBFdHRpxJ9pbiBLYXB0YW5sYXI8L2Rpdj4KICAgIDxkaXYgaWQ9Imludml0ZWRQbGF5ZXJzTGlzdCI+PC9kaXY+CiAgPC9kaXY+CgogIDxkaXYgaWQ9InRhYi1hZG1pbiIgY2xhc3M9InRhYi1jb250ZW50Ij4KICAgIDxkaXYgY2xhc3M9InNlY3Rpb24tdGl0bGUiPuKaoSBZw7ZuZXRpY2kgS29udHJvbCBQYW5lbGk8L2Rpdj4KICAgIDxkaXYgY2xhc3M9InN0YXRzLWdyaWQiIHN0eWxlPSJtYXJnaW4tYm90dG9tOjE0cHg7Ij4KICAgICAgPGRpdiBjbGFzcz0ic3RhdC1ib3giPgogICAgICAgIDxkaXYgY2xhc3M9InN0YXQtbGFiZWwiPvCfkaUgVG9wbGFtIE95dW5jdTwvZGl2PgogICAgICAgIDxkaXYgY2xhc3M9InN0YXQtdmFsIGJsdWUtdGV4dCIgaWQ9ImFkbWluVG90YWxQbGF5ZXJzIj4wPC9kaXY+CiAgICAgIDwvZGl2PgogICAgICA8ZGl2IGNsYXNzPSJzdGF0LWJveCI+CiAgICAgICAgPGRpdiBjbGFzcz0ic3RhdC1sYWJlbCI+8J+foiBBa3RpZiAoMTUgZGspPC9kaXY+CiAgICAgICAgPGRpdiBjbGFzcz0ic3RhdC12YWwgZ3JlZW4tdGV4dCIgaWQ9ImFkbWluT25saW5lUGxheWVycyI+MDwvZGl2PgogICAgICA8L2Rpdj4KICAgICAgPGRpdiBjbGFzcz0ic3RhdC1ib3giPgogICAgICAgIDxkaXYgY2xhc3M9InN0YXQtbGFiZWwiPvCfqpkgVG9wbGFtIENvaW48L2Rpdj4KICAgICAgICA8ZGl2IGNsYXNzPSJzdGF0LXZhbCBnb2xkLXRleHQiIGlkPSJhZG1pblRvdGFsQ29pbnMiPjA8L2Rpdj4KICAgICAgPC9kaXY+CiAgICAgIDxkaXYgY2xhc3M9InN0YXQtYm94Ij4KICAgICAgICA8ZGl2IGNsYXNzPSJzdGF0LWxhYmVsIj7wn5COIFRvcGxhbSBHZW08L2Rpdj4KICAgICAgICA8ZGl2IGNsYXNzPSJzdGF0LXZhbCBnZW0tdGV4dCIgaWQ9ImFkbWluVG90YWxHZW1zIj4wPC9kaXY+CiAgICAgIDwvZGl2PgogICAgPC9kaXY+CgogICAgPGRpdiBjbGFzcz0iY2FyZCI+CiAgICAgIDxkaXYgY2xhc3M9ImNhcmQtdGl0bGUiIHN0eWxlPSJtYXJnaW4tYm90dG9tOjEwcHg7Ij7wn4+mIFlhdMSxcsSxbSBDw7x6ZGFuxLEgJiBCb3QgWW9sdSBBeWFyxLE8L2Rpdj4KICAgICAgPGlucHV0IHR5cGU9InRleHQiIGlkPSJhZG1pbldhbGxldElucHV0IiBjbGFzcz0iZm9ybS1pbnB1dCIgcGxhY2Vob2xkZXI9IlVTRFQgLyBUT04gQ8O8emRhbiBBZHJlc2luaXoiIC8+CiAgICAgIDxpbnB1dCB0eXBlPSJ0ZXh0IiBpZD0iYWRtaW5Cb3RQYXRoSW5wdXQiIGNsYXNzPSJmb3JtLWlucHV0IiBwbGFjZWhvbGRlcj0iTmV4YVN0YXJBcmNhZGVfYm90L2dhbWUiIC8+CiAgICAgIDxidXR0b24gY2xhc3M9ImFjdGlvbi1idG4gZ3JlZW4tYnRuIiBvbmNsaWNrPSJzYXZlQWRtaW5Db25maWcoKSI+8J+SvSBBeWFybGFyxLEgS2F5ZGV0PC9idXR0b24+CiAgICA8L2Rpdj4KCiAgICA8ZGl2IGNsYXNzPSJzZWN0aW9uLXRpdGxlIj7ij7MgQmVrbGV5ZW4gUGFyYSBZYXTEsXJtYSBUYWxlcGxlcmk8L2Rpdj4KICAgIDxkaXYgaWQ9ImFkbWluRGVwb3NpdHNMaXN0Ij48L2Rpdj4KCiAgICA8ZGl2IGNsYXNzPSJjYXJkIj4KICAgICAgPGRpdiBjbGFzcz0iY2FyZC10aXRsZSIgc3R5bGU9Im1hcmdpbi1ib3R0b206MTBweDsiPvCfjoEgT3l1bmN1eWEgQ29pbiAvIEdlbSBHw7ZuZGVyPC9kaXY+CiAgICAgIDxpbnB1dCB0eXBlPSJ0ZXh0IiBpZD0iYWRtaW5UYXJnZXRJZElucHV0IiBjbGFzcz0iZm9ybS1pbnB1dCIgcGxhY2Vob2xkZXI9Ik95dW5jdSBUZWxlZ3JhbSBJRCIgLz4KICAgICAgPGlucHV0IHR5cGU9Im51bWJlciIgaWQ9ImFkbWluQWRkQ29pbklucHV0IiBjbGFzcz0iZm9ybS1pbnB1dCIgcGxhY2Vob2xkZXI9IkVrbGVuZWNlayBOZXhhIENvaW4iIC8+CiAgICAgIDxpbnB1dCB0eXBlPSJudW1iZXIiIGlkPSJhZG1pbkFkZEdlbUlucHV0IiBjbGFzcz0iZm9ybS1pbnB1dCIgcGxhY2Vob2xkZXI9IkVrbGVuZWNlayBHYW1lIEdlbXMiIC8+CiAgICAgIDxidXR0b24gY2xhc3M9ImFjdGlvbi1idG4iIG9uY2xpY2s9ImFkbWluU2VuZFJlc291cmNlcygpIj7wn5qAIEtheW5ha2xhcsSxIEfDtm5kZXI8L2J1dHRvbj4KICAgIDwvZGl2PgoKICAgIDxkaXYgY2xhc3M9InNlY3Rpb24tdGl0bGUiPvCfkaQgS2F5xLF0bMSxIE95dW5jdWxhcjwvZGl2PgogICAgPGRpdiBpZD0iYWRtaW5QbGF5ZXJzTGlzdCI+PC9kaXY+CiAgPC9kaXY+CgogIDxuYXYgY2xhc3M9ImJvdHRvbS1uYXYiPgogICAgPGJ1dHRvbiBjbGFzcz0ibmF2LWl0ZW0gYWN0aXZlIiBvbmNsaWNrPSJzd2l0Y2hUYWIoJ2Jhc2UnLCB0aGlzKSI+PHNwYW4gY2xhc3M9Imljb24iPvCfj608L3NwYW4+PHNwYW4+w5xzPC9zcGFuPjwvYnV0dG9uPgogICAgPGJ1dHRvbiBjbGFzcz0ibmF2LWl0ZW0iIG9uY2xpY2s9InN3aXRjaFRhYignbWluZScsIHRoaXMpIj48c3BhbiBjbGFzcz0iaWNvbiI+8J+MjDwvc3Bhbj48c3Bhbj5Hw7bDpzwvc3Bhbj48L2J1dHRvbj4KICAgIDxidXR0b24gY2xhc3M9Im5hdi1pdGVtIiBvbmNsaWNrPSJzd2l0Y2hUYWIoJ3RlY2gnLCB0aGlzKSI+PHNwYW4gY2xhc3M9Imljb24iPvCfp6w8L3NwYW4+PHNwYW4+QXItR2U8L3NwYW4+PC9idXR0b24+CiAgICA8YnV0dG9uIGNsYXNzPSJuYXYtaXRlbSIgb25jbGljaz0ic3dpdGNoVGFiKCdyYWlkJywgdGhpcykiPjxzcGFuIGNsYXNzPSJpY29uIj7imZQ8L3NwYW4+PHNwYW4+QmFza8Sxbjwvc3Bhbj48L2J1dHRvbj4KICAgIDxidXR0b24gY2xhc3M9Im5hdi1pdGVtIiBvbmNsaWNrPSJzd2l0Y2hUYWIoJ2RlcG9zaXQnLCB0aGlzKSI+PHNwYW4gY2xhc3M9Imljb24iPvCfkLM8L3NwYW4+PHNwYW4+WWF0xLFyPC9zcGFuPjwvYnV0dG9uPgogICAgPGJ1dHRvbiBjbGFzcz0ibmF2LWl0ZW0iIG9uY2xpY2s9InN3aXRjaFRhYigncmVmJywgdGhpcykiPjxzcGFuIGNsYXNzPSJpY29uIj7wn46BPC9zcGFuPjxzcGFuPkRhdmV0PC9zcGFuPjwvYnV0dG9uPgogIDwvbmF2PgoKICA8c2NyaXB0PgogICAgY29uc3QgREJfQkFTRSA9ICJodHRwczovL2dhbWVsZXZlbC01Y2UxOC1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20vdHljb29uX2dhbWUiOwogICAgY29uc3QgQURNSU5fSUQgPSAiNTI4ODg0OTM5NCI7CiAgICBjb25zdCBBRE1JTl9VU0VSTkFNRSA9ICJUdW5jYXkzNjE1IjsKICAgIGxldCBCT1RfQVBQX1BBVEggPSAiTmV4YVN0YXJBcmNhZGVfYm90L2dhbWUiOwogICAgbGV0IERFUE9TSVRfV0FMTEVUID0gIlnDtm5ldGljaSBjw7x6ZGFuIGFkcmVzaSBoZW7DvHogZ2lyaWxtZWRpIjsKCiAgICBhc3luYyBmdW5jdGlvbiBmYkdldChwYXRoKSB7CiAgICAgIGNvbnN0IHIgPSBhd2FpdCBmZXRjaChEQl9CQVNFICsgIi8iICsgcGF0aCArICIuanNvbiIpOwogICAgICBpZiAoIXIub2spIHRocm93IG5ldyBFcnJvcigiSFRUUCAiICsgci5zdGF0dXMpOwogICAgICByZXR1cm4gYXdhaXQgcS5qc29uKCk7CiAgICB9CgogICAgYXN5bmMgZnVuY3Rpb24gZmJQdXQocGF0aCwgZGF0YSkgewogICAgICBjb25zdCByID0gYXdhaXQgZmV0Y2goREJfQkFTRSCrICIvIiArIHBhdGggKyAiLmpzb24iLCB7CiAgICAgICAgbWV0aG9kOiAiUFVUIiwKICAgICAgICBoZWFkZXJzOiB7ICJDb250ZW50LVR5cGUiOiAiYXBwbGljYXRpb24vanNvbiIgfSwKICAgICAgICBib2R5OiBKU09OLnN0cmluZ2lmeShkYXRhKQogICAgICB9KTsKICAgICAgaWYgKCFyLm9rKSB0aHJvdyBuZXcgRXJyb3IoIkhUVFAgIiArIHIuc3RhdHVzKTsKICAgICAgcmV0dXJuIGF3YWl0IHIuanNvbigpOwogICAgfQoKICAgIGFzeW5jIGZ1bmN0aW9uIGZiUGF0Y2gocGF0aCwgZGF0YSkgewogICAgICBjb25zdCByID0gYXdhaXQgZmV0Y2goREJfQkFTRSCrICIvIiArIHBhdGggKyAiLmpzb24iLCB7CiAgICAgICAgbWV0aG9kOiAiUEFUQ0giLAogICAgICAgIGhlYWRlcnM6IHsgIkNvbnRlbnQtVHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIiB9LAogICAgICAgIGJvZHk6IEpTT04uc3RyaW5naWZ5KGRhdGEpCiAgICAgIH0pOwogICAgICBpZiAoIXIub2spIHRocm93IG5ldyBFcnJvcigiSFRUUCAiICsgci5zdGF0dXMpOwogICAgICByZXR1cm4gYXdhaXQgci5qc29uKCk7CiAgICB9CgogICAgYXN5bmMgZnVuY3Rpb24gZmJQb3N0KHBhdGgsIGRhdGEpgewogICAgICBjb25zdCByID0gYXdhaXQgZmV0Y2goREJfQkFTRSCrICIvIiArIHBhdGggKyAiLmpzb24iLCB7CiAgICAgICAgbWV0aG9kOiAiUE9TVCIsCiAgICAgICAgaGVhZGVyczogeyAiQ29udGVudC1UeXBlIjogImFwcGxpY2F0aW9uL2pzb24iIH0sCiAgICAgICAgYm9keTogSlNPTi5zdHJpbmdpZnkoZGF0YSkKICAgICAgfSk7CiAgICAgIGlmICghci5vaykgdGhyb3cgbmV3IEVycm9yKCJIVFRQICIgKyByLnN0YXR1cyk7CiAgICAgIHJldHVybiBhd2FpdCByLmpzb24oKTsKICAgIH0KCiAgICBmdW5jdGlvbiBzZXRGYlN0YXR1cyhpc09ubGluZSkgewogICAgICBjb25zdCBkb3QgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiZmJEb3QiKTsKICAgICAgY29uc3QgdHh0ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImZiU3RhdHVzVGV4dCIpOwogICAgICBpZiAoaXNPbmxpbmUpIHsKICAgICAgICBkb3QuY2xhc3NMaXN0LmFkZCgib25saW5lIik7CiAgICAgICAgdHh0LmlubmVyVGV4dCA9ICJCYcSfbMSxIjsKICAgICAgICB0eHQuc3R5bGUuY29sb3IgPSAiIzIyYzU1ZSI7CiAgICAgIH0gZWxzZSB7CiAgICAgICAgZG90LmNsYXNzTGlzdC5yZW1vdmUoIm9ubGluZSIpOwogICAgICAgIHR4dC5pbm5lclRleHQgPSAiQmHEn2xhbnTEsSBZb2siOwogICAgICAgIHR4dC5zdHlsZS5jb2xvciA9ICIjZWY0NDQ0IjsKICAgICAgfQogICAgfQoKICAgIGZ1bmN0aW9uIHJlc29sdmVUZWxlZ3JhbVVzZXIoKSB7CiAgICAgIGNvbnN0IHRnID0gd2luZG93LlRlbGVncmFtICYmIHdpbmRvdy5UZWxlZ3JhbS5XZWJBcHA7CiAgICAgIGlmICh0ZykgewogICAgICAgIHRnLnJlYWR5KCk7CiAgICAgICAgdGcuZXhwYW5kKCk7CiAgICAgIH0KICAgICAgbGV0IHUgPSBudWxsOwogICAgICBpZiAodGcgJiYgdGcuaW5pdERhdGFVbnNhZmUgJiYgdGcuaW5pdERhdGFVbnNhZmUudXNlcikgewogICAgICAgIHUgPSB0Zy5pbml0RGF0YVVuc2FmZS51c2VyOwogICAgICB9CiAgICAgIGlmICghdSB8fCAhdS5pZCkgewogICAgICAgIGNvbnN0IGhhc2hTdHIgPSB3aW5kb3cubG9jYXRpb24uaGFzaC5yZXBsYWNlKC9eIy8sICIiKTsKICAgICAgICBjb25zdCBoYXNoUGFyYW1zID0gbmV3IFVSTFNlYXJjaFBhcmFtcyhoYXNoU3RyKTsKICAgICAgICBjb25zdCB0Z1dlYkFwcERhdGEgPSBoYXNoUGFyYW1zLmdldCgidGdXZWJBcHBEYXRhIik7CiAgICAgICAgaWYgKHRnV2ViQXBwRGF0YSkgewogICAgICAgICAgdHJ5IHsKICAgICAgICAgICAgY29uc3QgcDIgPSBuZXcgVVJMU2VhcmNoUGFyYW1zKHRnV2ViQXBwRGF0YSk7CiAgICAgICAgICAgIGNvbnN0IHUyID0gcDIuZ2V0KCJ1c2VyIik7CiAgICAgICAgICAgIGlmICh1MikgdSA9IEpTT04ucGFyc2UodTIpOwogICAgICAgICAgfSBjYXRjaCAoZSkge30KICAgICAgICB9CiAgICAgIH0KICAgICAgaWYgKCF1IHx8ICF1LmlkKSB7CiAgICAgICAgY29uc3Qgc2VhcmNoUGFyYW1zID0gbmV3IFVSTFNlYXJjaFBhcmFtcyh3aW5kb3cubG9jYXRpb24uc2VhcmNoKTsKICAgICAgICBjb25zdCB0Z1dlYkFwcERhdGEyID0gc2VhcmNoUGFyYW1zLmdldCgidGdXZWJBcHBEYXRhIik7CiAgICAgICAgaWYgKHRnV2ViQXBwRGF0YTIpIHsKICAgICAgICAgIHRyeSB7CiAgICAgICAgICAgIGNvbnN0IHAzID0gbmV3IFVSTFNlYXJjaFBhcmFtcyh0Z1dlYkFwcERhdGEyKTsKICAgICAgICAgICAgY29uc3QgdTMgPSBwMy5nZXQoInVzZXIiKTsKICAgICAgICAgICAgaWYgKHUzKSB1ID0gSlNPTi5wYXJzZSh1Myk7CiAgICAg
+
+  <div id="toast" class="toast"></div>
+
+  <div class="top-bar">
+    <div class="header-row">
+      <div class="sector-badge" id="sectorDisplay">🪐 Sektör 1: Ay Üssü</div>
+      <div class="top-right-group">
+        <div class="fb-status-pill">
+          <span id="fbDot" class="fb-dot"></span>
+          <span id="fbStatusText">Bağlanıyor</span>
+        </div>
+        <div class="mult-badge" id="multDisplay">x1.0</div>
+        <button id="adminTopBtn" class="admin-btn-top" onclick="openAdminTab()">⚙ Admin</button>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">🪙 Nexa Coin</div>
+        <div class="stat-val gold-text" id="coinDisplay">100</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">💎 Game Gems</div>
+        <div class="stat-val gem-text" id="gemDisplay">250</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="space-stage-wrap">
+    <div class="stage-overlay-top">
+      <div class="hud-pill" id="rateDisplay">+4.0 / sn</div>
+      <div class="hud-pill" id="energyDisplay">⚡ Enerji: 3/10</div>
+    </div>
+    <canvas id="spaceCanvas" onclick="tapPlanet(event)"></canvas>
+    <div class="stage-hint">👆 Gezegene dokunarak lazer kazımı yap & elmas topla!</div>
+  </div>
+
+  <div class="cargo-panel">
+    <div style="display:flex; justify-content:space-between; font-size:16px; color:#e2e8f0; font-weight:800;">
+      <span>🚀 Kargo Filosu Deposu</span>
+      <span id="cargoText">0 / 500 🪙</span>
+    </div>
+    <div class="cargo-bar-bg">
+      <div class="cargo-bar-fill" id="cargoBar"></div>
+    </div>
+    <button class="collect-btn" onclick="collectCargo()">
+      💰 Kargoyu Ana Kasaya Aktar (<span id="collectAmount">0</span> 🪙)
+    </button>
+  </div>
+
+  <div id="tab-base" class="tab-content active">
+    <div class="section-title">🏭 Galaktik Üs Tesisleri</div>
+    <div id="buildingsList"></div>
+  </div>
+
+  <div id="tab-mine" class="tab-content">
+    <div class="section-title">🌌 Gezegen Göçü (Prestij)</div>
+    <div class="card">
+      <div class="card-title-row" style="margin-bottom:10px;">
+        <div class="card-title" id="nextSectorName">Hedef: Mars Kolonisi</div>
+        <div class="lvl-pill">Kalıcı +x1.5 Çarpan</div>
+      </div>
+      <div class="card-desc" style="margin-bottom:12px;">
+        Yeni gezegene göç ettiğinde gezegen görünümü değişir, üssün sıfırlanır ancak tüm gelirlerin kalıcı olarak katlanır.
+      </div>
+      <div class="card-effect" id="prestigeReqText">Gereksinim: 25.000 Nexa Coin</div>
+      <button class="action-btn prestige-btn" id="prestigeBtn" onclick="doPrestige()">🚀 Yeni Gezegene Göç Et</button>
+    </div>
+  </div>
+
+  <div id="tab-tech" class="tab-content">
+    <div class="section-title">🧬 Ar-Ge ve Komutan Kartları</div>
+    <div id="techList"></div>
+  </div>
+
+  <div id="tab-raid" class="tab-content">
+    <div class="section-title">⚔ Rakip Üslere Baskın Yap</div>
+    <div class="card">
+      <div class="card-desc" style="margin-bottom:12px;">
+        Diğer oyuncuların kargo depolarına saldırarak birikmiş <b>Nexa Coin</b> stoklarının %15'ini yağmalayabilirsin.
+      </div>
+      <button class="action-btn" onclick="loadRaidTargets()">🔄 Rakip Listesini Yenile</button>
+    </div>
+    <div id="raidTargetsList"></div>
+  </div>
+
+  <div id="tab-deposit" class="tab-content">
+    <div class="section-title">💳 Bakiye & Elmas Yükleme</div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:8px;">🏦 Yatırım Cüzdan Adresi (USDT / TON)</div>
+      <div class="card-desc">
+        Aşağıdaki cüzdan adresine gönderim yaptıktan sonra tutarı ve işlem kodunu (TXID) yazıp onay gönderin. <b>1 USDT = 1.000 Gem 💎 + 50.000 Coin 🪙</b>
+      </div>
+      <div class="ref-link-box" id="depositWalletDisplay">Cüzdan adresi yükleniyor...</div>
+      <button class="action-btn" style="margin-bottom:14px;" onclick="copyDepositWallet()">📋 Cüzdan Adresini Kopyala</button>
+
+      <input type="number" id="depositAmountInput" class="form-input" placeholder="Yatırılan Tutar (Örn: 5)" />
+      <input type="text" id="depositTxidInput" class="form-input" placeholder="İşlem Hash / TXID veya Gönderen Adı" />
+      <button class="action-btn green-btn" onclick="submitDepositRequest()">✅ Yatırım Bildirimi Gönder</button>
+    </div>
+
+    <div class="section-title">📜 Yatırım Taleplerim</div>
+    <div id="myDepositsList"></div>
+  </div>
+
+  <div id="tab-ref" class="tab-content">
+    <div class="section-title">🎁 Galaktik Filo Daveti</div>
+    <div class="stats-grid" style="margin-bottom:14px;">
+      <div class="stat-box">
+        <div class="stat-label">👥 1. Seviye Davet</div>
+        <div class="stat-val blue-text" id="refLvl1Count">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">🌐 2. Seviye Ekip</div>
+        <div class="stat-val gem-text" id="refLvl2Count">0</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:8px;">🚀 Arkadaşını Davet Et, Komisyon Kazan!</div>
+      <div class="card-desc">
+        • Her davet için anında <b>+500 Gem 💎</b> ve <b>+2.500 Coin 🪙</b> kazanırsın.<br>
+        • Arkadaşlarının topladığı kargolardan <b>%10</b> (2. seviyeden <b>%5</b>) pay alırsın.
+      </div>
+      <div class="ref-link-box" id="myRefLink">Yükleniyor...</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button class="action-btn green-btn" onclick="shareTelegramRef()">📤 Paylaş</button>
+        <button class="action-btn" onclick="copyRefLink()">📋 Kopyala</button>
+      </div>
+    </div>
+    <div class="section-title">📋 Davet Ettiğin Kaptanlar</div>
+    <div id="invitedPlayersList"></div>
+  </div>
+
+  <div id="tab-admin" class="tab-content">
+    <div class="section-title">⚙ Yönetici Kontrol Paneli</div>
+    <div class="stats-grid" style="margin-bottom:14px;">
+      <div class="stat-box">
+        <div class="stat-label">👥 Toplam Oyuncu</div>
+        <div class="stat-val blue-text" id="adminTotalPlayers">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">🟢 Aktif (15 dk)</div>
+        <div class="stat-val green-text" id="adminOnlinePlayers">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">🪙 Toplam Coin</div>
+        <div class="stat-val gold-text" id="adminTotalCoins">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">💎 Toplam Gem</div>
+        <div class="stat-val gem-text" id="adminTotalGems">0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:10px;">🏦 Yatırım Cüzdanı & Bot Yolu Ayarı</div>
+      <input type="text" id="adminWalletInput" class="form-input" placeholder="USDT / TON Cüzdan Adresiniz" />
+      <input type="text" id="adminBotPathInput" class="form-input" placeholder="NexaStarArcade_bot/game" />
+      <button class="action-btn green-btn" onclick="saveAdminConfig()">💾 Ayarları Kaydet</button>
+    </div>
+
+    <div class="section-title">⏳ Bekleyen Para Yatırma Talepleri</div>
+    <div id="adminDepositsList"></div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:10px;">🎁 Oyuncuya Coin / Gem Gönder</div>
+      <input type="text" id="adminTargetIdInput" class="form-input" placeholder="Oyuncu Telegram ID" />
+      <input type="number" id="adminAddCoinInput" class="form-input" placeholder="Eklenecek Nexa Coin" />
+      <input type="number" id="adminAddGemInput" class="form-input" placeholder="Eklenecek Game Gems" />
+      <button class="action-btn" onclick="adminSendResources()">🚀 Kaynakları Gönder</button>
+    </div>
+
+    <div class="section-title">👤 Kayıtlı Oyuncular</div>
+    <div id="adminPlayersList"></div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('base', this)"><span class="icon">🏭</span><span>Üs</span></button>
+    <button class="nav-item" onclick="switchTab('mine', this)"><span class="icon">🌌</span><span>Göç</span></button>
+    <button class="nav-item" onclick="switchTab('tech', this)"><span class="icon">🧬</span><span>Ar-Ge</span></button>
+    <button class="nav-item" onclick="switchTab('raid', this)"><span class="icon">⚔</span><span>Baskın</span></button>
+    <button class="nav-item" onclick="switchTab('deposit', this)"><span class="icon">💳</span><span>Yatır</span></button>
+    <button class="nav-item" onclick="switchTab('ref', this)"><span class="icon">🎁</span><span>Davet</span></button>
+  </nav>
+
+  <script>
+    var DB_HOST = ["gamelevel-5ce18-default-rtdb", "firebaseio", "com"].join(".");
+    var DB_BASE = ["https:/", DB_HOST, "tycoon_game"].join("/");
+    var TG_HOST = ["t", "me"].join(".");
+    var TG_BASE = ["https:/", TG_HOST].join("/");
+
+    var ADMIN_ID = "5288849394";
+    var ADMIN_USERNAME = "Tuncay3615";
+    var BOT_APP_PATH = "NexaStarArcade_bot/game";
+    var DEPOSIT_WALLET = "Yönetici cüzdan adresi henüz girilmedi";
+
+    async function fbGet(path) {
+      var r = await fetch(DB_BASE + "/" + path + ".json");
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return await r.json();
+    }
+
+    async function fbPut(path, data) {
+      var r = await fetch(DB_BASE + "/" + path + ".json", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return await r.json();
+    }
+
+    async function fbPatch(path, data) {
+      var r = await fetch(DB_BASE + "/" + path + ".json", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return await r.json();
+    }
+
+    async function fbPost(path, data) {
+      var r = await fetch(DB_BASE + "/" + path + ".json", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return await r.json();
+    }
+
+    function setFbStatus(isOnline) {
+      var dot = document.getElementById("fbDot");
+      var txt = document.getElementById("fbStatusText");
+      if (isOnline) {
+        dot.classList.add("online");
+        txt.innerText = "Bağlı";
+        txt.style.color = "#22c55e";
+      } else {
+        dot.classList.remove("online");
+        txt.innerText = "Bağlantı Yok";
+        txt.style.color = "#ef4444";
+      }
+    }
+
+    function resolveTelegramUser() {
+      var tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+      }
+      var u = null;
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        u = tg.initDataUnsafe.user;
+      }
+      if (!u || !u.id) {
+        var hashStr = window.location.hash.replace(/^#/, "");
+        var hashParams = new URLSearchParams(hashStr);
+        var tgWebAppData = hashParams.get("tgWebAppData");
+        if (tgWebAppData) {
+          try {
+            var p2 = new URLSearchParams(tgWebAppData);
+            var u2 = p2.get("user");
+            if (u2) u = JSON.parse(u2);
+          } catch (e) {}
+        }
+      }
+      if (!u || !u.id) {
+        var searchParams = new URLSearchParams(window.location.search);
+        var tgWebAppData2 = searchParams.get("tgWebAppData");
+        if (tgWebAppData2) {
+          try {
+            var p3 = new URLSearchParams(tgWebAppData2);
+            var u3 = p3.get("user");
+            if (u3) u = JSON.parse(u3);
+          } catch (e) {}
+        }
+      }
+      if (!u || !u.id) {
+        u = {
+          id: "guest_" + (localStorage.getItem("nexa_guest_id") || (function() {
+            var id = Math.floor(100000 + Math.random() * 900000);
+            localStorage.setItem("nexa_guest_id", id);
+            return id;
+          })()),
+          first_name: "Kaptan",
+          username: ""
+        };
+      }
+      return u;
+    }
+
+    var tgUser = resolveTelegramUser();
+    var PLAYER_ID = String(tgUser.id);
+    var IS_ADMIN = (PLAYER_ID === ADMIN_ID) || (tgUser.username && tgUser.username.toLowerCase() === ADMIN_USERNAME.toLowerCase());
+    if (IS_ADMIN) {
+      document.getElementById("adminTopBtn").style.display = "inline-block";
+    }
+
+    var SECTORS = [
+      { id: 1, name: "Ay Üssü", cost: 0, color1: "#94a3b8", color2: "#334155", ring: false },
+      { id: 2, name: "Mars Kolonisi", cost: 25000, color1: "#f97316", color2: "#7c2d12", ring: false },
+      { id: 3, name: "Asteroit Kuşağı", cost: 150000, color1: "#a855f7", color2: "#3b0764", ring: true },
+      { id: 4, name: "Jüpiter İstasyonu", cost: 1000000, color1: "#eab308", color2: "#713f12", ring: true },
+      { id: 5, name: "Satürn Halkaları", cost: 10000000, color1: "#38bdf8", color2: "#0c4a6e", ring: true },
+      { id: 6, name: "Kara Delik Reaktörü", cost: 100000000, color1: "#ec4899", color2: "#000000", ring: true }
+    ];
+
+    var BUILDINGS_META = [
+      { key: "extractor", icon: "🛰", name: "Lazer Çıkarıcı", desc: "Gezegen yüzeyinden ham cevher çıkarır.", baseCost: 50, growth: 1.45, energyUse: 2, effectText: function(lvl) { return "Üretim: +" + (lvl * 4).toFixed(1) + " Coin/sn"; } },
+      { key: "refinery", icon: "🏭", name: "Plazma Rafinerisi", desc: "Ham cevheri işleyerek Nexa Coin üretir.", baseCost: 150, growth: 1.5, energyUse: 3, effectText: function(lvl) { return "Rafineri: +" + (lvl * 12).toFixed(1) + " Coin/sn"; } },
+      { key: "powerPlant", icon: "⚡", name: "Füzyon Santrali", desc: "Tesislerin tam hız çalışması için enerji sağlar.", baseCost: 100, growth: 1.4, energyUse: 0, effectText: function(lvl) { return "Enerji Kapasitesi: " + (lvl * 10) + " Birim"; } },
+      { key: "cargoFleet", icon: "🚀", name: "Kargo Filosu", desc: "Yörüngedeki kargo deposu kapasitesini artırır.", baseCost: 120, growth: 1.48, energyUse: 1, effectText: function(lvl) { return "Depo: " + formatNum(lvl * 500) + " Coin"; } },
+      { key: "defenseTurret", icon: "🛡", name: "Savunma Kulesi", desc: "Rakip baskınlarına karşı üssü korur.", baseCost: 300, growth: 1.55, energyUse: 2, effectText: function(lvl) { return "Savunma: Seviye " + lvl; } }
+    ];
+
+    var TECH_META = [
+      { key: "drillTech", icon: "💎", name: "Elmas Matkap", desc: "Gezegene dokunarak yapılan kazımlarda ekstra Gem verir.", baseGemCost: 100, growth: 1.6, effectText: function(lvl) { return "Kazım: +" + (2 + lvl * 2) + " Gem / Dokunuş"; } },
+      { key: "commanderNova", icon: "👩‍🚀", name: "Komutan Nova", desc: "Tüm otomatik tesislerin hızını %25 artırır.", baseGemCost: 250, growth: 1.8, effectText: function(lvl) { return "Üretim Bonusu: +%" + (lvl * 25); } },
+      { key: "warpLogistics", icon: "🌌", name: "Hiper-Uzay Lojistiği", desc: "Kargo kapasitesini ve verimliliği artırır.", baseGemCost: 200, growth: 1.7, effectText: function(lvl) { return "Kapasite Bonusu: +%" + (lvl * 20); } }
+    ];
+
+    var state = {
+      username: tgUser.first_name || "Kaptan",
+      tgHandle: tgUser.username || "",
+      nexaCoin: 100,
+      gems: 250,
+      cargoStored: 0,
+      sector: 1,
+      prestigeMult: 1.0,
+      referredBy: null,
+      refCount1: 0,
+      refCount2: 0,
+      refEarnings: 0,
+      lastSync: Date.now(),
+      buildings: { extractor: 1, refinery: 0, powerPlant: 1, cargoFleet: 1, defenseTurret: 0 },
+      tech: { drillTech: 0, commanderNova: 0, warpLogistics: 0 }
+    };
+
+    var canvas = document.getElementById("spaceCanvas");
+    var ctx = canvas.getContext("2d");
+    var stars = [];
+    var floatingTexts = [];
+    var particles = [];
+    var laserPulse = 0;
+
+    function resizeCanvas() {
+      var rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+      stars = [];
+      for (var i = 0; i < 65; i++) {
+        stars.push({ x: Math.random() * rect.width, y: Math.random() * rect.height, r: Math.random() * 1.8 + 0.4, speed: Math.random() * 0.3 + 0.1 });
+      }
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function drawSpaceScene(time) {
+      var w = canvas.width / window.devicePixelRatio;
+      var h = canvas.height / window.devicePixelRatio;
+      var cx = w / 2;
+      var cy = h / 2 + 8;
+
+      ctx.clearRect(0, 0, w, h);
+      var bgGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, w * 0.7);
+      bgGrad.addColorStop(0, "#0f172a");
+      bgGrad.addColorStop(1, "#03050a");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = "#ffffff";
+      stars.forEach(function(st) {
+        st.x -= st.speed;
+        if (st.x < 0) st.x = w;
+        ctx.globalAlpha = 0.4 + Math.sin(time * 0.003 + st.y) * 0.4;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      var sectorObj = SECTORS.find(function(s) { return s.id === state.sector; }) || SECTORS[0];
+      var planetR = 48;
+
+      var glow = ctx.createRadialGradient(cx, cy, planetR * 0.7, cx, cy, planetR * 1.55);
+      glow.addColorStop(0, sectorObj.color1 + "66");
+      glow.addColorStop(1, "transparent");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, planetR * 1.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      var pGrad = ctx.createRadialGradient(cx - 18, cy - 18, 8, cx, cy, planetR);
+      pGrad.addColorStop(0, sectorObj.color1);
+      pGrad.addColorStop(1, sectorObj.color2);
+      ctx.fillStyle = pGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, planetR, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (sectorObj.ring) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.25);
+        ctx.strokeStyle = sectorObj.color1 + "99";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, planetR * 1.75, planetR * 0.42, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      var shipCount = Math.min(6, Math.max(1, state.buildings.cargoFleet || 1));
+      for (var i = 0; i < shipCount; i++) {
+        var angle = (time * 0.0012) + (i * (Math.PI * 2 / shipCount));
+        var sx = cx + Math.cos(angle) * (planetR + 34);
+        var sy = cy + Math.sin(angle) * (planetR * 0.65 + 15);
+
+        if ((state.buildings.extractor || 0) > 0 && i % 2 === 0) {
+          ctx.strokeStyle = laserPulse > 0 ? "rgba(251,191,36,0.9)" : "rgba(56,189,248,0.35)";
+          ctx.lineWidth = laserPulse > 0 ? 3 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(cx + Math.cos(angle) * 20, cy + Math.sin(angle) * 20);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (laserPulse > 0) laserPulse--;
+
+      particles.forEach(function(p, idx) {
+        p.x += p.vx; p.y += p.vy; p.life -= 0.03;
+        if (p.life <= 0) { particles.splice(idx, 1); return; }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      floatingTexts.forEach(function(ft, idx) {
+        ft.y -= 1.2; ft.life -= 0.025;
+        if (ft.life <= 0) { floatingTexts.splice(idx, 1); return; }
+        ctx.globalAlpha = ft.life;
+        ctx.font = "900 18px sans-serif";
+        ctx.fillStyle = ft.color;
+        ctx.textAlign = "center";
+        ctx.fillText(ft.text, ft.x, ft.y);
+      });
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(drawSpaceScene);
+    }
+    requestAnimationFrame(drawSpaceScene);
+
+    function tapPlanet(e) {
+      var rect = canvas.getBoundingClientRect();
+      var x = (e && e.clientX) ? (e.clientX - rect.left) : rect.width / 2;
+      var y = (e && e.clientY) ? (e.clientY - rect.top) : rect.height / 2;
+      var drillLvl = state.tech.drillTech || 0;
+      var gemGain = 2 + drillLvl * 2;
+      var coinGain = Math.floor((15 + drillLvl * 10) * state.prestigeMult);
+
+      state.gems += gemGain;
+      state.nexaCoin += coinGain;
+      laserPulse = 10;
+
+      for (var i = 0; i < 8; i++) {
+        particles.push({ x: x, y: y, vx: (Math.random() - 0.5) * 6, vy: (Math.random() - 0.5) * 6, life: 1, color: i % 2 === 0 ? "#c084fc" : "#fbbf24" });
+      }
+      floatingTexts.push({ x: x, y: y - 10, text: "+" + gemGain + " 💎  +" + formatNum(coinGain) + " 🪙", color: "#fde047", life: 1 });
+      renderAll();
+    }
+
+    function formatNum(num) {
+      if (num >= 1e9) return (num / 1e9).toFixed(2) + "B";
+      if (num >= 1e6) return (num / 1e6).toFixed(2) + "M";
+      if (num >= 1e3) return (num / 1e3).toFixed(1) + "K";
+      return Math.floor(num).toLocaleString("tr-TR");
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById("toast");
+      t.innerText = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function() { t.style.display = "none"; }, 2600);
+    }
+
+    function getEnergyStats() {
+      var produced = (state.buildings.powerPlant || 1) * 10;
+      var used = 0;
+      BUILDINGS_META.forEach(function(b) { used += (state.buildings[b.key] || 0) * b.energyUse; });
+      return { produced: produced, used: used, isLow: used > produced };
+    }
+
+    function getProductionPerSec() {
+      var ext = (state.buildings.extractor || 0) * 4;
+      var ref = (state.buildings.refinery || 0) * 12;
+      var novaBonus = 1 + ((state.tech.commanderNova || 0) * 0.25);
+      var energy = getEnergyStats();
+      return (ext + ref) * novaBonus * state.prestigeMult * (energy.isLow ? 0.5 : 1.0);
+    }
+
+    function getMaxCargo() {
+      var fleetLvl = state.buildings.cargoFleet || 1;
+      var warpBonus = 1 + ((state.tech.warpLogistics || 0) * 0.20);
+      return Math.floor(fleetLvl * 500 * warpBonus * state.prestigeMult);
+    }
+
+    function extractReferrerId() {
+      var startParam = "";
+      var tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
+        startParam = String(tg.initDataUnsafe.start_param);
+      }
+      if (!startParam) {
+        var hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+        var tgWebAppData = hashParams.get("tgWebAppData");
+        if (tgWebAppData) {
+          var p2 = new URLSearchParams(tgWebAppData);
+          startParam = p2.get("start_param") || "";
+        }
+      }
+      if (!startParam) {
+        var urlParams = new URLSearchParams(window.location.search);
+        startParam = urlParams.get("tgWebAppStartParam") || urlParams.get("ref") || "";
+      }
+      if (startParam.startsWith("ref_")) {
+        var refId = startParam.replace("ref_", "").trim();
+        if (refId && refId !== PLAYER_ID) return refId;
+      }
+      return null;
+    }
+
+    async function processNewReferral(referrerId) {
+      if (!referrerId || referrerId === PLAYER_ID) return;
+      try {
+        var d1 = await fbGet("players/" + referrerId);
+        if (!d1) return;
+        await fbPatch("players/" + referrerId, {
+          nexaCoin: (d1.nexaCoin || 0) + 2500,
+          gems: (d1.gems || 0) + 500,
+          refCount1: (d1.refCount1 || 0) + 1
+        });
+        await fbPut("referrals/" + referrerId + "/" + PLAYER_ID, {
+          username: state.username,
+          tgHandle: state.tgHandle,
+          joinedAt: Date.now()
+        });
+
+        if (d1.referredBy && d1.referredBy !== PLAYER_ID) {
+          var d2 = await fbGet("players/" + d1.referredBy);
+          if (d2) {
+            await fbPatch("players/" + d1.referredBy, {
+              nexaCoin: (d2.nexaCoin || 0) + 1000,
+              gems: (d2.gems || 0) + 200,
+              refCount2: (d2.refCount2 || 0) + 1
+            });
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function initGame() {
+      renderAll();
+      try {
+        var cfg = await fbGet("config");
+        setFbStatus(true);
+        if (cfg) {
+          if (cfg.botAppPath) BOT_APP_PATH = cfg.botAppPath;
+          if (cfg.depositWallet) DEPOSIT_WALLET = cfg.depositWallet;
+        }
+        document.getElementById("depositWalletDisplay").innerText = DEPOSIT_WALLET;
+
+        var saved = await fbGet("players/" + PLAYER_ID);
+        if (saved) {
+          state = Object.assign({}, state, saved, {
+            username: tgUser.first_name !== "Kaptan" ? tgUser.first_name : (saved.username || "Kaptan"),
+            tgHandle: tgUser.username || saved.tgHandle || "",
+            buildings: Object.assign({}, state.buildings, saved.buildings || {}),
+            tech: Object.assign({}, state.tech, saved.tech || {})
+          });
+          var elapsedSec = Math.max(0, Math.floor((Date.now() - (state.lastSync || Date.now())) / 1000));
+          if (elapsedSec > 5) {
+            var earned = Math.min(getMaxCargo() - state.cargoStored, getProductionPerSec() * elapsedSec);
+            if (earned > 0) {
+              state.cargoStored += earned;
+              showToast("🚀 Yokluğunda +" + formatNum(earned) + " Coin üretildi!");
+            }
+          }
+          renderAll();
+        } else {
+          var refId = extractReferrerId();
+          if (refId) {
+            state.referredBy = refId;
+            state.nexaCoin += 1000;
+            state.gems += 100;
+            await saveState();
+            await processNewReferral(refId);
+            showToast("🎁 Davet bonusu: +1.000 Coin & +100 Gem!");
+          } else {
+            await saveState();
+          }
+        }
+      } catch (e) {
+        setFbStatus(false);
+      }
+      updateRefUI();
+    }
+
+    async function saveState() {
+      state.lastSync = Date.now();
+      try {
+        await fbPut("players/" + PLAYER_ID, state);
+        setFbStatus(true);
+      } catch (e) {
+        setFbStatus(false);
+      }
+    }
+
+    setInterval(function() {
+      var maxC = getMaxCargo();
+      if (state.cargoStored < maxC) state.cargoStored = Math.min(maxC, state.cargoStored + getProductionPerSec());
+      updateTopUI();
+    }, 1000);
+
+    setInterval(saveState, 15000);
+
+    function updateTopUI() {
+      var sectorObj = SECTORS.find(function(s) { return s.id === state.sector; }) || SECTORS[0];
+      document.getElementById("sectorDisplay").innerText = "🪐 Sektör " + sectorObj.id + ": " + sectorObj.name;
+      document.getElementById("multDisplay").innerText = "x" + state.prestigeMult.toFixed(1);
+      document.getElementById("coinDisplay").innerText = formatNum(state.nexaCoin);
+      document.getElementById("gemDisplay").innerText = formatNum(state.gems);
+      document.getElementById("rateDisplay").innerText = "+" + formatNum(getProductionPerSec()) + " / sn";
+
+      var energy = getEnergyStats();
+      var energyEl = document.getElementById("energyDisplay");
+      energyEl.innerText = "⚡ Enerji: " + energy.used + "/" + energy.produced;
+      energyEl.classList.toggle("energy-low", energy.isLow);
+
+      var maxC = getMaxCargo();
+      document.getElementById("cargoBar").style.width = Math.min(100, (state.cargoStored / maxC) * 100) + "%";
+      document.getElementById("cargoText").innerText = formatNum(state.cargoStored) + " / " + formatNum(maxC) + " 🪙";
+      document.getElementById("collectAmount").innerText = formatNum(state.cargoStored);
+    }
+
+    function renderBuildings() {
+      var container = document.getElementById("buildingsList");
+      container.innerHTML = "";
+      BUILDINGS_META.forEach(function(b) {
+        var lvl = state.buildings[b.key] || 0;
+        var cost = Math.floor(b.baseCost * Math.pow(b.growth, lvl));
+        var div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML =
+          '<div class="card-top-flex">' +
+            '<div class="building-art">' + b.icon + '</div>' +
+            '<div class="card-header">' +
+              '<div class="card-title-row"><div class="card-title">' + b.name + '</div><div class="lvl-pill">Sv. ' + lvl + '</div></div>' +
+              '<div class="card-desc">' + b.desc + (b.energyUse > 0 ? ' (⚡ -' + b.energyUse + ')' : '') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="card-effect">' + b.effectText(lvl) + '</div>' +
+          '<button class="action-btn" ' + (state.nexaCoin >= cost ? '' : 'disabled') + ' onclick="upgradeBuilding(\'' + b.key + '\',' + cost + ')">⬆ Yükselt (' + formatNum(cost) + ' 🪙)</button>';
+        container.appendChild(div);
+      });
+    }
+
+    function renderTech() {
+      var container = document.getElementById("techList");
+      container.innerHTML = "";
+      TECH_META.forEach(function(t) {
+        var lvl = state.tech[t.key] || 0;
+        var cost = Math.floor(t.baseGemCost * Math.pow(t.growth, lvl));
+        var div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML =
+          '<div class="card-top-flex">' +
+            '<div class="building-art" style="border-color:#c084fc;">' + t.icon + '</div>' +
+            '<div class="card-header">' +
+              '<div class="card-title-row"><div class="card-title">' + t.name + '</div><div class="lvl-pill" style="border-color:#c084fc;color:#c084fc;">Sv. ' + lvl + '</div></div>' +
+              '<div class="card-desc">' + t.desc + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="card-effect">' + t.effectText(lvl) + '</div>' +
+          '<button class="action-btn gem-btn" ' + (state.gems >= cost ? '' : 'disabled') + ' onclick="upgradeTech(\'' + t.key + '\',' + cost + ')">💎 Geliştir (' + formatNum(cost) + ' Gem)</button>';
+        container.appendChild(div);
+      });
+    }
+
+    function renderMineAndPrestige() {
+      var nextSector = SECTORS.find(function(s) { return s.id === state.sector + 1; });
+      var btn = document.getElementById("prestigeBtn");
+      if (nextSector) {
+        document.getElementById("nextSectorName").innerText = "Hedef: " + nextSector.name;
+        document.getElementById("prestigeReqText").innerText = "Gereksinim: " + formatNum(nextSector.cost) + " Nexa Coin";
+        btn.disabled = state.nexaCoin < nextSector.cost;
+      } else {
+        document.getElementById("nextSectorName").innerText = "Maksimum Galaktik Sektör!";
+        document.getElementById("prestigeReqText").innerText = "Evrenin hakimi oldun.";
+        btn.disabled = true;
+      }
+    }
+
+    function renderAll() {
+      updateTopUI();
+      renderBuildings();
+      renderTech();
+      renderMineAndPrestige();
+      updateRefUI();
+    }
+
+    async function collectCargo() {
+      if (state.cargoStored < 1) { showToast("Kargo deposu henüz boş!"); return; }
+      var amount = Math.floor(state.cargoStored);
+      state.nexaCoin += amount;
+      state.cargoStored = 0;
+      showToast("💰 +" + formatNum(amount) + " Nexa Coin kasaya aktarıldı!");
+      renderAll();
+      await saveState();
+
+      if (state.referredBy) {
+        try {
+          var d1 = await fbGet("players/" + state.referredBy);
+          if (d1) {
+            var comm1 = Math.floor(amount * 0.10);
+            if (comm1 > 0) await fbPatch("players/" + state.referredBy, { nexaCoin: (d1.nexaCoin || 0) + comm1, refEarnings: (d1.refEarnings || 0) + comm1 });
+            if (d1.referredBy) {
+              var d2 = await fbGet("players/" + d1.referredBy);
+              if (d2) {
+                var comm2 = Math.floor(amount * 0.05);
+                if (comm2 > 0) await fbPatch("players/" + d1.referredBy, { nexaCoin: (d2.nexaCoin || 0) + comm2, refEarnings: (d2.refEarnings || 0) + comm2 });
+              }
+            }
+          }
+        } catch (e) {}
+      }
+    }
+
+    async function upgradeBuilding(key, cost) {
+      if (state.nexaCoin < cost) return;
+      state.nexaCoin -= cost;
+      state.buildings[key] = (state.buildings[key] || 0) + 1;
+      showToast("✅ Tesis yükseltildi!");
+      renderAll();
+      await saveState();
+    }
+
+    async function upgradeTech(key, cost) {
+      if (state.gems < cost) return;
+      state.gems -= cost;
+      state.tech[key] = (state.tech[key] || 0) + 1;
+      showToast("🧬 Ar-Ge tamamlandı!");
+      renderAll();
+      await saveState();
+    }
+
+    async function doPrestige() {
+      var nextSector = SECTORS.find(function(s) { return s.id === state.sector + 1; });
+      if (!nextSector || state.nexaCoin < nextSector.cost) return;
+      state.sector += 1;
+      state.prestigeMult = Number((state.prestigeMult + 1.5).toFixed(1));
+      state.nexaCoin = 250;
+      state.cargoStored = 0;
+      state.buildings = { extractor: 1, refinery: 0, powerPlant: 1, cargoFleet: 1, defenseTurret: 0 };
+      showToast("🚀 " + nextSector.name + " gezegenine göç edildi!");
+      renderAll();
+      await saveState();
+    }
+
+    function copyDepositWallet() {
+      if (navigator.clipboard) navigator.clipboard.writeText(DEPOSIT_WALLET);
+      showToast("📋 Cüzdan adresi kopyalandı!");
+    }
+
+    async function submitDepositRequest() {
+      var amount = Number(document.getElementById("depositAmountInput").value || 0);
+      var txid = document.getElementById("depositTxidInput").value.trim();
+      if (amount <= 0 || !txid) { showToast("Lütfen tutar ve işlem kodu (TXID) girin!"); return; }
+      try {
+        await fbPost("deposits", {
+          userId: PLAYER_ID,
+          username: state.username,
+          tgHandle: state.tgHandle,
+          amount: amount,
+          txid: txid,
+          status: "pending",
+          createdAt: Date.now()
+        });
+        document.getElementById("depositAmountInput").value = "";
+        document.getElementById("depositTxidInput").value = "";
+        showToast("✅ Yatırım bildiriminiz yönetici onayına gönderildi!");
+        loadMyDeposits();
+      } catch (e) { showToast("Bildirim gönderilirken hata oluştu."); }
+    }
+
+    async function loadMyDeposits() {
+      var listEl = document.getElementById("myDepositsList");
+      listEl.innerHTML = '<div class="card-desc">Yükleniyor...</div>';
+      try {
+        var all = await fbGet("deposits");
+        listEl.innerHTML = "";
+        if (!all) { listEl.innerHTML = '<div class="card-desc">Henüz yatırım talebiniz yok.</div>'; return; }
+        var found = false;
+        Object.keys(all).reverse().forEach(function(k) {
+          var d = all[k];
+          if (d.userId !== PLAYER_ID) return;
+          found = true;
+          var badgeColor = d.status === "approved" ? "#22c55e" : "#fbbf24";
+          var badgeText = d.status === "approved" ? "Onaylandı ✅" : "Bekliyor ⏳";
+          var row = document.createElement("div");
+          row.className = "player-row";
+          row.innerHTML =
+            '<div><div style="font-size:18px;font-weight:800;">💵 ' + d.amount + ' USDT</div><div style="font-size:14px;color:#94a3b8;">TX: ' + d.txid + '</div></div>' +
+            '<div style="color:' + badgeColor + ';font-weight:800;font-size:16px;">' + badgeText + '</div>';
+          listEl.appendChild(row);
+        });
+        if (!found) listEl.innerHTML = '<div class="card-desc">Henüz yatırım talebiniz yok.</div>';
+      } catch (e) { listEl.innerHTML = '<div class="card-desc">Talepler alınamadı.</div>'; }
+    }
+
+    async function loadRaidTargets() {
+      var listEl = document.getElementById("raidTargetsList");
+      listEl.innerHTML = '<div class="card-desc">Rakipler taranıyor...</div>';
+      try {
+        var players = await fbGet("players");
+        listEl.innerHTML = "";
+        if (!players) { listEl.innerHTML = '<div class="card-desc">Henüz rakip yok.</div>'; return; }
+        var count = 0;
+        Object.keys(players).forEach(function(id) {
+          if (id === PLAYER_ID || count >= 12) return;
+          var p = players[id];
+          count++;
+          var loot = Math.floor((p.nexaCoin || 0) * 0.15);
+          var row = document.createElement("div");
+          row.className = "player-row";
+          row.innerHTML =
+            '<div><div style="font-size:19px;font-weight:800;">👤 ' + (p.username || "Kaptan") + ' ' + (p.tgHandle ? '(@' + p.tgHandle + ')' : '') + '</div><div style="font-size:15px;color:#fbbf24;font-weight:700;">Ganimet: ' + formatNum(loot) + ' 🪙</div></div>' +
+            '<button class="raid-mini-btn" ' + (loot <= 0 ? 'disabled' : '') + ' onclick="attackPlayer(\'' + id + '\',\'' + (p.username || "Rakip") + '\',' + loot + ')">⚔ Saldır</button>';
+          listEl.appendChild(row);
+        });
+        if (count === 0) listEl.innerHTML = '<div class="card-desc">Şu an saldırılacak rakip yok.</div>';
+      } catch (e) { listEl.innerHTML = '<div class="card-desc">Liste alınamadı.</div>'; }
+    }
+
+    async function attackPlayer(targetId, targetName, loot) {
+      if (loot <= 0) return;
+      try {
+        var targetData = await fbGet("players/" + targetId);
+        if (!targetData) return;
+        var actualLoot = Math.min(targetData.nexaCoin || 0, loot);
+        await fbPatch("players/" + targetId, { nexaCoin: Math.max(0, (targetData.nexaCoin || 0) - actualLoot) });
+        state.nexaCoin += actualLoot;
+        await saveState();
+        renderAll();
+        loadRaidTargets();
+        showToast("💥 " + targetName + " üssünden +" + formatNum(actualLoot) + " Coin yağmalandı!");
+      } catch (e) { showToast("Baskın hatası."); }
+    }
+
+    function getMyInviteUrl() {
+      return TG_BASE + "/" + BOT_APP_PATH + "?startapp=ref_" + PLAYER_ID;
+    }
+
+    function updateRefUI() {
+      document.getElementById("refLvl1Count").innerText = state.refCount1 || 0;
+      document.getElementById("refLvl2Count").innerText = state.refCount2 || 0;
+      document.getElementById("myRefLink").innerText = getMyInviteUrl();
+    }
+
+    async function loadInvitedPlayers() {
+      var listEl = document.getElementById("invitedPlayersList");
+      listEl.innerHTML = '<div class="card-desc">Yükleniyor...</div>';
+      try {
+        var refs = await fbGet("referrals/" + PLAYER_ID);
+        listEl.innerHTML = "";
+        if (!refs) { listEl.innerHTML = '<div class="card-desc">Henüz davet ettiğin kimse yok.</div>'; return; }
+        Object.keys(refs).forEach(function(uid) {
+          var r = refs[uid];
+          var row = document.createElement("div");
+          row.className = "player-row";
+          row.innerHTML = '<div><div style="font-size:18px;font-weight:800;">👨‍🚀 ' + (r.username || "Kaptan") + ' ' + (r.tgHandle ? '(@' + r.tgHandle + ')' : '') + '</div></div><div style="color:#22c55e;font-weight:800;">+500 💎</div>';
+          listEl.appendChild(row);
+        });
+      } catch (e) { listEl.innerHTML = '<div class="card-desc">Liste alınamadı.</div>'; }
+    }
+
+    function copyRefLink() {
+      if (navigator.clipboard) navigator.clipboard.writeText(getMyInviteUrl());
+      showToast("📋 Davet linki kopyalandı!");
+    }
+
+    function shareTelegramRef() {
+      var link = getMyInviteUrl();
+      var text = encodeURIComponent("🚀 NexaStar Galaktik Tycoon'a katıl, 1.000 Coin ve 100 Gem bonusuyla uzay üssünü kur!");
+      var shareUrl = TG_BASE + "/share/url?url=" + encodeURIComponent(link) + "&text=" + text;
+      var tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
+      else window.open(shareUrl, "_blank");
+    }
+
+    function openAdminTab() {
+      if (!IS_ADMIN) return;
+      document.querySelectorAll(".tab-content").forEach(function(el) { el.classList.remove("active"); });
+      document.querySelectorAll(".nav-item").
