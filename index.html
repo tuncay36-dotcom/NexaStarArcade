@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NexaStar Galaktik Tycoon</title>
-  <script src="telegram.org"></script>
+  <script src="https://telegram.org"></script>
   <style>
     :root {
       --bg: #050811;
@@ -258,7 +258,7 @@
   </nav>
 
   <script>
-    const DB_BASE = "firebaseio.com";
+    const DB_BASE = "https://firebaseio.com";
     const ADMIN_ID = "5288849394";
     const ADMIN_USERNAME = "Tuncay3615";
     let BOT_APP_PATH = "NexaStarArcade_bot/game";
@@ -927,59 +927,4 @@
     async function attackPlayer(targetId, targetName, loot) {
       if (loot <= 0) return;
       try {
-        const targetData = await fbGet("players/" + targetId);
-        if (!targetData) return;
-        const actualLoot = Math.min(targetData.nexaCoin || 0, loot);
-        await fbPatch("players/" + targetId, { nexaCoin: Math.max(0, (targetData.nexaCoin || 0) - actualLoot) });
-        state.nexaCoin += actualLoot;
-        await saveState();
-        renderAll();
-        loadRaidTargets();
-        showToast("💥 " + targetName + " üssünden +" + formatNum(actualLoot) + " Coin yağmalandı!");
-      } catch (e) { showToast("Baskın hatası."); }
-    }
-
-    function getMyInviteUrl() {
-      return "https://t.me" + BOT_APP_PATH + "?startapp=ref_" + PLAYER_ID;
-    }
-
-    function updateRefUI() {
-      document.getElementById("refLvl1Count").innerText = state.refCount1 || 0;
-      document.getElementById("refLvl2Count").innerText = state.refCount2 || 0;
-      document.getElementById("myRefLink").innerText = getMyInviteUrl();
-    }
-
-    async function loadInvitedPlayers() {
-      const listEl = document.getElementById("invitedPlayersList");
-      listEl.innerHTML = '<div class="card-desc">Yükleniyor...</div>';
-      try {
-        const refs = await fbGet("referrals/" + PLAYER_ID);
-        listEl.innerHTML = "";
-        if (!refs) { listEl.innerHTML = '<div class="card-desc">Henüz davet ettiğin kimse yok.</div>'; return; }
-        Object.keys(refs).forEach(function(uid) {
-          const r = refs[uid];
-          const row = document.createElement("div");
-          row.className = "player-row";
-          row.innerHTML = '<div><div style="font-size:18px;font-weight:800;">👨‍🚀 ' + (r.username || "Kaptan") + ' ' + (r.tgHandle ? '(@' + r.tgHandle + ')' : '') + '</div></div><div style="color:#22c55e;font-weight:800;">+500 💎</div>';
-          listEl.appendChild(row);
-        });
-      } catch (e) { listEl.innerHTML = '<div class="card-desc">Liste alınamadı.</div>'; }
-    }
-
-    function copyRefLink() {
-      if (navigator.clipboard) navigator.clipboard.writeText(getMyInviteUrl());
-      showToast("📋 Davet linki kopyalandı!");
-    }
-
-    function shareTelegramRef() {
-      const link = getMyInviteUrl();
-      const text = encodeURIComponent("🚀 NexaStar Galaktik Tycoon'a katıl, 1.000 Coin ve 100 Gem bonusuyla uzay üssünü kur!");
-      const shareUrl = "https://t.me" + encodeURIComponent(link) + "&text=" + text;
-      const tg = window.Telegram && window.Telegram.WebApp;
-      if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
-      else window.open(shareUrl, "_blank");
-    }
-
-    function openAdminTab() {
-      if (!IS_ADMIN) return;
-      document.querySelector
+        const targetData = await fbGet("players/"
