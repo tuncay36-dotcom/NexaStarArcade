@@ -19,19 +19,22 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--text); font-size: 18px; line-height: 1.45; padding-bottom: 105px; overflow-x: hidden; }
-    .top-bar { position: sticky; top: 0; z-index: 50; background: rgba(5,8,17,0.95); backdrop-filter: blur(10px); border-bottom: 2px solid #1e293b; padding: 12px 16px; }
-    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
-    .sector-badge { background: linear-gradient(135deg, #1d4ed8, #3b82f6); padding: 6px 12px; border-radius: 12px; font-size: 15px; font-weight: 800; }
-    .top-right-group { display: flex; align-items: center; gap: 8px; }
-    .mult-badge { background: #422006; border: 1.5px solid var(--gold); color: var(--gold); padding: 6px 10px; border-radius: 12px; font-size: 15px; font-weight: 800; }
-    .admin-btn-top { background: linear-gradient(135deg, #dc2626, #991b1b); border: 1.5px solid #f87171; color: #fff; padding: 6px 12px; border-radius: 12px; font-size: 15px; font-weight: 900; cursor: pointer; display: none; }
+    .top-bar { position: sticky; top: 0; z-index: 50; background: rgba(5,8,17,0.96); backdrop-filter: blur(10px); border-bottom: 2px solid #1e293b; padding: 12px 14px; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 6px; }
+    .sector-badge { background: linear-gradient(135deg, #1d4ed8, #3b82f6); padding: 6px 10px; border-radius: 12px; font-size: 14px; font-weight: 800; }
+    .top-right-group { display: flex; align-items: center; gap: 6px; }
+    .fb-status-pill { background: #0f172a; border: 1.5px solid #334155; padding: 5px 10px; border-radius: 12px; font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 5px; }
+    .fb-dot { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; display: inline-block; }
+    .fb-dot.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .mult-badge { background: #422006; border: 1.5px solid var(--gold); color: var(--gold); padding: 5px 9px; border-radius: 12px; font-size: 14px; font-weight: 800; }
+    .admin-btn-top { background: linear-gradient(135deg, #dc2626, #991b1b); border: 1.5px solid #f87171; color: #fff; padding: 5px 10px; border-radius: 12px; font-size: 14px; font-weight: 900; cursor: pointer; display: none; }
     .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .stat-box { background: linear-gradient(180deg, #0f172a, #090d16); border: 1.5px solid #253459; border-radius: 14px; padding: 8px 14px; }
     .stat-label { font-size: 13px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
     .stat-val { font-size: 22px; font-weight: 900; margin-top: 2px; }
     .gold-text { color: var(--gold); } .gem-text { color: var(--gem); } .green-text { color: var(--green); } .blue-text { color: var(--primary); }
     .space-stage-wrap { position: relative; margin: 12px 16px 0; border-radius: 20px; overflow: hidden; border: 2px solid #253459; background: #03050a; }
-    #spaceCanvas { display: block; width: 100%; height: 220px; cursor: pointer; }
+    #spaceCanvas { display: block; width: 100%; height: 210px; cursor: pointer; }
     .stage-overlay-top { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: none; }
     .hud-pill { background: rgba(15,23,42,0.85); border: 1px solid rgba(56,189,248,0.4); padding: 5px 12px; border-radius: 10px; font-size: 15px; font-weight: 800; color: var(--green); }
     .hud-pill.energy-low { border-color: var(--red); color: var(--red); }
@@ -58,24 +61,30 @@
     .action-btn.green-btn { background: linear-gradient(135deg, #16a34a, #15803d); }
     .action-btn.prestige-btn { background: linear-gradient(135deg, #ec4899, #be185d); }
     .ref-link-box { background: #050811; border: 1.5px dashed var(--primary); border-radius: 12px; padding: 12px; font-size: 15px; color: #e2e8f0; word-break: break-all; margin: 12px 0; font-weight: 700; }
-    .admin-input { width: 100%; padding: 14px; font-size: 18px; background: #050811; border: 2px solid #334155; border-radius: 12px; color: #fff; margin-bottom: 12px; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #080c17; border-top: 2px solid #1e293b; display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px; z-index: 100; }
-    .nav-item { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 2px; font-size: 13px; font-weight: 800; cursor: pointer; gap: 4px; }
-    .nav-item span.icon { font-size: 24px; }
+    .form-input { width: 100%; padding: 14px; font-size: 18px; background: #050811; border: 2px solid #334155; border-radius: 12px; color: #fff; margin-bottom: 12px; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #080c17; border-top: 2px solid #1e293b; display: grid; grid-template-columns: repeat(6, 1fr); padding: 8px 2px; z-index: 100; }
+    .nav-item { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 1px; font-size: 12px; font-weight: 800; cursor: pointer; gap: 4px; }
+    .nav-item span.icon { font-size: 22px; }
     .nav-item.active { color: var(--primary); }
     .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: #1e293b; border: 2px solid var(--primary); color: #fff; padding: 14px 22px; border-radius: 14px; font-size: 18px; font-weight: 800; z-index: 999; display: none; text-align: center; width: 90%; max-width: 420px; }
     .player-row { display: flex; justify-content: space-between; align-items: center; background: #0f172a; border: 1.5px solid #253459; padding: 14px; border-radius: 14px; margin-bottom: 10px; gap: 10px; }
     .raid-mini-btn { padding: 10px 14px; font-size: 16px; font-weight: 800; background: var(--red); color: #fff; border: none; border-radius: 10px; cursor: pointer; }
+    .approve-btn { padding: 10px 14px; font-size: 16px; font-weight: 800; background: var(--green); color: #000; border: none; border-radius: 10px; cursor: pointer; }
   </style>
 </head>
 <body>
 
   <div id="toast" class="toast"></div>
 
+  <!-- ÜST PANEL + YEŞİL FIREBASE IŞIĞI -->
   <div class="top-bar">
     <div class="header-row">
       <div class="sector-badge" id="sectorDisplay">🪐 Sektör 1: Ay Üssü</div>
       <div class="top-right-group">
+        <div class="fb-status-pill">
+          <span id="fbDot" class="fb-dot"></span>
+          <span id="fbStatusText">Bağlanıyor</span>
+        </div>
         <div class="mult-badge" id="multDisplay">x1.0</div>
         <button id="adminTopBtn" class="admin-btn-top" onclick="openAdminTab()">⚙ Admin</button>
       </div>
@@ -92,6 +101,7 @@
     </div>
   </div>
 
+  <!-- CANLI UZAY ÜSSÜ SAHNESİ -->
   <div class="space-stage-wrap">
     <div class="stage-overlay-top">
       <div class="hud-pill" id="rateDisplay">+4.0 / sn</div>
@@ -101,6 +111,7 @@
     <div class="stage-hint">👆 Gezegene dokunarak lazer kazımı yap & elmas topla!</div>
   </div>
 
+  <!-- KARGO DEPOSU -->
   <div class="cargo-panel">
     <div style="display:flex; justify-content:space-between; font-size:16px; color:#e2e8f0; font-weight:800;">
       <span>🚀 Kargo Filosu Deposu</span>
@@ -114,11 +125,13 @@
     </button>
   </div>
 
+  <!-- 1. SEKME: ÜS TESİSLERİ -->
   <div id="tab-base" class="tab-content active">
     <div class="section-title">🏭 Galaktik Üs Tesisleri</div>
     <div id="buildingsList"></div>
   </div>
 
+  <!-- 2. SEKME: GEZEGEN GÖÇÜ -->
   <div id="tab-mine" class="tab-content">
     <div class="section-title">🌌 Gezegen Göçü (Prestij)</div>
     <div class="card">
@@ -134,11 +147,13 @@
     </div>
   </div>
 
+  <!-- 3. SEKME: AR-GE -->
   <div id="tab-tech" class="tab-content">
     <div class="section-title">🧬 Ar-Ge ve Komutan Kartları</div>
     <div id="techList"></div>
   </div>
 
+  <!-- 4. SEKME: BASKIN -->
   <div id="tab-raid" class="tab-content">
     <div class="section-title">⚔ Rakip Üslere Baskın Yap</div>
     <div class="card">
@@ -150,6 +165,27 @@
     <div id="raidTargetsList"></div>
   </div>
 
+  <!-- 5. SEKME: PARA YATIRMA (KASA) -->
+  <div id="tab-deposit" class="tab-content">
+    <div class="section-title">💳 Bakiye & Elmas Yükleme</div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:8px;">🏦 Yatırım Cüzdan Adresi (USDT / TON)</div>
+      <div class="card-desc">
+        Aşağıdaki cüzdan adresine gönderim yaptıktan sonra tutarı ve işlem kodunu (TXID) yazıp onay gönderin. <b>1 USDT = 1.000 Gem 💎 + 50.000 Coin 🪙</b>
+      </div>
+      <div class="ref-link-box" id="depositWalletDisplay">Cüzdan adresi yükleniyor...</div>
+      <button class="action-btn" style="margin-bottom:14px;" onclick="copyDepositWallet()">📋 Cüzdan Adresini Kopyala</button>
+
+      <input type="number" id="depositAmountInput" class="form-input" placeholder="Yatırılan Tutar (Örn: 5)" />
+      <input type="text" id="depositTxidInput" class="form-input" placeholder="İşlem Hash / TXID veya Gönderen Adı" />
+      <button class="action-btn green-btn" onclick="submitDepositRequest()">✅ Yatırım Bildirimi Gönder</button>
+    </div>
+
+    <div class="section-title">📜 Yatırım Taleplerim</div>
+    <div id="myDepositsList"></div>
+  </div>
+
+  <!-- 6. SEKME: GERÇEK TELEGRAM REFERANS SİSTEMİ -->
   <div id="tab-ref" class="tab-content">
     <div class="section-title">🎁 Galaktik Filo Daveti</div>
     <div class="stats-grid" style="margin-bottom:14px;">
@@ -178,6 +214,7 @@
     <div id="invitedPlayersList"></div>
   </div>
 
+  <!-- 7. SEKME: ADMİN KONTROL PANELİ -->
   <div id="tab-admin" class="tab-content">
     <div class="section-title">⚙ Yönetici Kontrol Paneli</div>
     <div class="stats-grid" style="margin-bottom:14px;">
@@ -200,16 +237,20 @@
     </div>
 
     <div class="card">
-      <div class="card-title" style="margin-bottom:10px;">🤖 Bot Davet Yolu</div>
-      <input type="text" id="adminBotPathInput" class="admin-input" placeholder="NexaStarArcade_bot/game" />
-      <button class="action-btn green-btn" onclick="saveBotPath()">💾 Davet Yolunu Kaydet</button>
+      <div class="card-title" style="margin-bottom:10px;">🏦 Yatırım Cüzdanı & Bot Yolu Ayarı</div>
+      <input type="text" id="adminWalletInput" class="form-input" placeholder="USDT / TON Cüzdan Adresiniz" />
+      <input type="text" id="adminBotPathInput" class="form-input" placeholder="NexaStarArcade_bot/game" />
+      <button class="action-btn green-btn" onclick="saveAdminConfig()">💾 Ayarları Kaydet</button>
     </div>
+
+    <div class="section-title">⏳ Bekleyen Para Yatırma Talepleri</div>
+    <div id="adminDepositsList"></div>
 
     <div class="card">
       <div class="card-title" style="margin-bottom:10px;">🎁 Oyuncuya Coin / Gem Gönder</div>
-      <input type="text" id="adminTargetIdInput" class="admin-input" placeholder="Oyuncu Telegram ID" />
-      <input type="number" id="adminAddCoinInput" class="admin-input" placeholder="Eklenecek Nexa Coin" />
-      <input type="number" id="adminAddGemInput" class="admin-input" placeholder="Eklenecek Game Gems" />
+      <input type="text" id="adminTargetIdInput" class="form-input" placeholder="Oyuncu Telegram ID" />
+      <input type="number" id="adminAddCoinInput" class="form-input" placeholder="Eklenecek Nexa Coin" />
+      <input type="number" id="adminAddGemInput" class="form-input" placeholder="Eklenecek Game Gems" />
       <button class="action-btn" onclick="adminSendResources()">🚀 Kaynakları Gönder</button>
     </div>
 
@@ -217,26 +258,37 @@
     <div id="adminPlayersList"></div>
   </div>
 
+  <!-- ALT MENÜ (6 SEKME) -->
   <nav class="bottom-nav">
     <button class="nav-item active" onclick="switchTab('base', this)"><span class="icon">🏭</span><span>Üs</span></button>
     <button class="nav-item" onclick="switchTab('mine', this)"><span class="icon">🌌</span><span>Göç</span></button>
     <button class="nav-item" onclick="switchTab('tech', this)"><span class="icon">🧬</span><span>Ar-Ge</span></button>
     <button class="nav-item" onclick="switchTab('raid', this)"><span class="icon">⚔</span><span>Baskın</span></button>
+    <button class="nav-item" onclick="switchTab('deposit', this)"><span class="icon">💳</span><span>Yatır</span></button>
     <button class="nav-item" onclick="switchTab('ref', this)"><span class="icon">🎁</span><span>Davet</span></button>
   </nav>
 
+  <!-- FIREBASE TAM YOLU -->
   <script src="https://gstatic.com"></script>
   <script src="https://gstatic.com"></script>
 
   <script>
-    const firebaseConfig = { databaseURL: "https://firebaseio.com" };
+    const firebaseConfig = {
+      databaseURL: "https://firebaseio.com"
+    };
+
     const ADMIN_ID = "5288849394";
     const ADMIN_USERNAME = "Tuncay3615";
     let BOT_APP_PATH = "NexaStarArcade_bot/game";
+    let DEPOSIT_WALLET = "Yönetici cüzdan adresi henüz girilmedi";
 
     const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
 
+    // Gerçek Telegram Kullanıcı Bilgisini Çözümleme
     let tgUser = null;
     if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
       tgUser = tg.initDataUnsafe.user;
@@ -248,7 +300,7 @@
       } catch (e) {}
     }
 
-    if (!tgUser) {
+    if (!tgUser || !tgUser.id) {
       tgUser = {
         id: "guest_" + (localStorage.getItem("nexa_guest_id") || (function() {
           const id = Math.floor(100000 + Math.random() * 900000);
@@ -262,15 +314,35 @@
 
     const PLAYER_ID = String(tgUser.id);
     const IS_ADMIN = (PLAYER_ID === ADMIN_ID) || (tgUser.username && tgUser.username.toLowerCase() === ADMIN_USERNAME.toLowerCase());
-    if (IS_ADMIN) { document.getElementById("adminTopBtn").style.display = "inline-block"; }
+    if (IS_ADMIN) {
+      document.getElementById("adminTopBtn").style.display = "inline-block";
+    }
 
     let db = null;
     let PLAYER_REF = null;
+
     try {
       firebase.initializeApp(firebaseConfig);
       db = firebase.database();
       PLAYER_REF = db.ref("tycoon_game/players/" + PLAYER_ID);
-    } catch (e) { console.error(e); }
+
+      // Canlı Firebase Bağlantı Durumu (Yeşil / Kırmızı Işık)
+      db.ref(".info/connected").on("value", function(snap) {
+        const dot = document.getElementById("fbDot");
+        const txt = document.getElementById("fbStatusText");
+        if (snap.val() === true) {
+          dot.classList.add("online");
+          txt.innerText = "Bağlı";
+          txt.style.color = "#22c55e";
+        } else {
+          dot.classList.remove("online");
+          txt.innerText = "Bağlantı Yok";
+          txt.style.color = "#ef4444";
+        }
+      });
+    } catch (e) {
+      console.error("Firebase hatası:", e);
+    }
 
     const SECTORS = new Array(
       { id: 1, name: "Ay Üssü", cost: 0, color1: "#94a3b8", color2: "#334155", ring: false },
@@ -357,7 +429,7 @@
       ctx.globalAlpha = 1;
 
       const sectorObj = SECTORS.find(function(s) { return s.id === state.sector; }) || SECTORS[0];
-      const planetR = 50;
+      const planetR = 48;
 
       const glow = ctx.createRadialGradient(cx, cy, planetR * 0.7, cx, cy, planetR * 1.55);
       glow.addColorStop(0, sectorObj.color1 + "66");
@@ -390,8 +462,8 @@
       const shipCount = Math.min(6, Math.max(1, state.buildings.cargoFleet || 1));
       for (let i = 0; i < shipCount; i++) {
         const angle = (time * 0.0012) + (i * (Math.PI * 2 / shipCount));
-        const sx = cx + Math.cos(angle) * (planetR + 36);
-        const sy = cy + Math.sin(angle) * (planetR * 0.65 + 16);
+        const sx = cx + Math.cos(angle) * (planetR + 34);
+        const sy = cy + Math.sin(angle) * (planetR * 0.65 + 15);
 
         if ((state.buildings.extractor || 0) > 0 && i % 2 === 0) {
           ctx.strokeStyle = laserPulse > 0 ? "rgba(251,191,36,0.9)" : "rgba(56,189,248,0.35)";
@@ -512,7 +584,11 @@
         const snap1 = await lvl1Ref.once("value");
         if (!snap1.exists()) return;
         const d1 = snap1.val();
-        await lvl1Ref.update({ nexaCoin: (d1.nexaCoin || 0) + 2500, gems: (d1.gems || 0) + 500, refCount1: (d1.refCount1 || 0) + 1 });
+        await lvl1Ref.update({
+          nexaCoin: (d1.nexaCoin || 0) + 2500,
+          gems: (d1.gems || 0) + 500,
+          refCount1: (d1.refCount1 || 0) + 1
+        });
         await db.ref("tycoon_game/referrals/" + referrerId + "/" + PLAYER_ID).set({
           username: state.username,
           tgHandle: state.tgHandle,
@@ -524,7 +600,11 @@
           const snap2 = await lvl2Ref.once("value");
           if (snap2.exists()) {
             const d2 = snap2.val();
-            await lvl2Ref.update({ nexaCoin: (d2.nexaCoin || 0) + 1000, gems: (d2.gems || 0) + 200, refCount2: (d2.refCount2 || 0) + 1 });
+            await lvl2Ref.update({
+              nexaCoin: (d2.nexaCoin || 0) + 1000,
+              gems: (d2.gems || 0) + 200,
+              refCount2: (d2.refCount2 || 0) + 1
+            });
           }
         }
       } catch (e) { console.error(e); }
@@ -534,8 +614,13 @@
       renderAll();
       if (!PLAYER_REF) return;
       try {
-        const cfgSnap = await db.ref("tycoon_game/config/botAppPath").once("value");
-        if (cfgSnap.exists() && cfgSnap.val()) BOT_APP_PATH = cfgSnap.val();
+        const cfgSnap = await db.ref("tycoon_game/config").once("value");
+        if (cfgSnap.exists()) {
+          const cfg = cfgSnap.val();
+          if (cfg.botAppPath) BOT_APP_PATH = cfg.botAppPath;
+          if (cfg.depositWallet) DEPOSIT_WALLET = cfg.depositWallet;
+        }
+        document.getElementById("depositWalletDisplay").innerText = DEPOSIT_WALLET;
 
         const snap = await PLAYER_REF.once("value");
         if (snap.exists()) {
@@ -733,6 +818,71 @@
       await saveState();
     }
 
+    /* =========================================
+       PARA YATIRMA (DEPOSIT) SİSTEMİ
+       ========================================= */
+    function copyDepositWallet() {
+      if (navigator.clipboard) navigator.clipboard.writeText(DEPOSIT_WALLET);
+      showToast("📋 Cüzdan adresi kopyalandı!");
+    }
+
+    async function submitDepositRequest() {
+      const amount = Number(document.getElementById("depositAmountInput").value || 0);
+      const txid = document.getElementById("depositTxidInput").value.trim();
+      if (amount <= 0 || !txid) {
+        showToast("Lütfen tutar ve işlem kodu (TXID) girin!");
+        return;
+      }
+      if (!db) { showToast("Veritabanı bağlantısı yok!"); return; }
+
+      try {
+        const depRef = db.ref("tycoon_game/deposits").push();
+        await depRef.set({
+          id: depRef.key,
+          userId: PLAYER_ID,
+          username: state.username,
+          tgHandle: state.tgHandle,
+          amount: amount,
+          txid: txid,
+          status: "pending",
+          createdAt: Date.now()
+        });
+        document.getElementById("depositAmountInput").value = "";
+        document.getElementById("depositTxidInput").value = "";
+        showToast("✅ Yatırım bildiriminiz yönetici onayına gönderildi!");
+        loadMyDeposits();
+      } catch (e) {
+        showToast("Bildirim gönderilirken hata oluştu.");
+      }
+    }
+
+    async function loadMyDeposits() {
+      const listEl = document.getElementById("myDepositsList");
+      listEl.innerHTML = '<div class="card-desc">Yükleniyor...</div>';
+      if (!db) return;
+      try {
+        const snap = await db.ref("tycoon_game/deposits").once("value");
+        listEl.innerHTML = "";
+        if (!snap.exists()) { listEl.innerHTML = '<div class="card-desc">Henüz yatırım talebiniz yok.</div>'; return; }
+        const all = snap.val();
+        let found = false;
+        Object.keys(all).reverse().forEach(function(k) {
+          const d = all[k];
+          if (d.userId !== PLAYER_ID) return;
+          found = true;
+          const badgeColor = d.status === "approved" ? "#22c55e" : "#fbbf24";
+          const badgeText = d.status === "approved" ? "Onaylandı ✅" : "Bekliyor ⏳";
+          const row = document.createElement("div");
+          row.className = "player-row";
+          row.innerHTML =
+            '<div><div style="font-size:18px;font-weight:800;">💵 ' + d.amount + ' USDT</div><div style="font-size:14px;color:#94a3b8;">TX: ' + d.txid + '</div></div>' +
+            '<div style="color:' + badgeColor + ';font-weight:800;font-size:16px;">' + badgeText + '</div>';
+          listEl.appendChild(row);
+        });
+        if (!found) listEl.innerHTML = '<div class="card-desc">Henüz yatırım talebiniz yok.</div>';
+      } catch (e) { listEl.innerHTML = '<div class="card-desc">Talepler alınamadı.</div>'; }
+    }
+
     async function loadRaidTargets() {
       const listEl = document.getElementById("raidTargetsList");
       listEl.innerHTML = '<div class="card-desc">Rakipler taranıyor...</div>';
@@ -807,106 +957,4 @@
 
     function copyRefLink() {
       if (navigator.clipboard) navigator.clipboard.writeText(getMyInviteUrl());
-      showToast("📋 Davet linki kopyalandı!");
-    }
-
-    function shareTelegramRef() {
-      const link = getMyInviteUrl();
-      const text = encodeURIComponent("🚀 NexaStar Galaktik Tycoon'a katıl, 1.000 Coin ve 100 Gem bonusuyla uzay üssünü kur!");
-      const shareUrl = "https://t.me" + encodeURIComponent(link) + "&text=" + text;
-      if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
-      else window.open(shareUrl, "_blank");
-    }
-
-    function openAdminTab() {
-      if (!IS_ADMIN) return;
-      document.querySelectorAll(".tab-content").forEach(function(el) { el.classList.remove("active"); });
-      document.querySelectorAll(".nav-item").forEach(function(el) { el.classList.remove("active"); });
-      document.getElementById("tab-admin").classList.add("active");
-      loadAdminDashboard();
-    }
-
-    async function loadAdminDashboard() {
-      if (!IS_ADMIN || !db) return;
-      document.getElementById("adminBotPathInput").value = BOT_APP_PATH;
-      const listEl = document.getElementById("adminPlayersList");
-      listEl.innerHTML = '<div class="card-desc">Yükleniyor...</div>';
-      try {
-        const snap = await db.ref("tycoon_game/players").once("value");
-        listEl.innerHTML = "";
-        if (!snap.exists()) return;
-        const players = snap.val();
-        const ids = Object.keys(players);
-        let onlineCount = 0, totalCoins = 0, totalGems = 0;
-        const now = Date.now();
-
-        ids.forEach(function(id) {
-          const p = players[id];
-          totalCoins += (p.nexaCoin || 0);
-          totalGems += (p.gems || 0);
-          const isOnline = (now - (p.lastSync || 0)) < 15 * 60 * 1000;
-          if (isOnline) onlineCount++;
-
-          const row = document.createElement("div");
-          row.className = "player-row";
-          row.style.cursor = "pointer";
-          row.onclick = function() {
-            document.getElementById("adminTargetIdInput").value = id;
-            showToast("👤 Seçildi: " + (p.username || id));
-          };
-          row.innerHTML =
-            '<div><div style="font-size:18px;font-weight:800;">' + (isOnline ? '🟢' : '⚪') + ' ' + (p.username || "İsimsiz") + ' ' + (p.tgHandle ? '(@' + p.tgHandle + ')' : '') + '</div><div style="font-size:14px;color:#94a3b8;">ID: ' + id + '</div></div>' +
-            '<div style="text-align:right;"><div style="color:#fbbf24;font-weight:800;">' + formatNum(p.nexaCoin || 0) + ' 🪙</div><div style="color:#c084fc;font-weight:800;">' + formatNum(p.gems || 0) + ' 💎</div></div>';
-          listEl.appendChild(row);
-        });
-
-        document.getElementById("adminTotalPlayers").innerText = ids.length;
-        document.getElementById("adminOnlinePlayers").innerText = onlineCount;
-        document.getElementById("adminTotalCoins").innerText = formatNum(totalCoins);
-        document.getElementById("adminTotalGems").innerText = formatNum(totalGems);
-      } catch (e) { listEl.innerHTML = '<div class="card-desc">Admin verileri alınamadı.</div>'; }
-    }
-
-    async function saveBotPath() {
-      if (!IS_ADMIN || !db) return;
-      const val = document.getElementById("adminBotPathInput").value.trim();
-      if (!val) return;
-      BOT_APP_PATH = val;
-      await db.ref("tycoon_game/config/botAppPath").set(val);
-      updateRefUI();
-      showToast("✅ Davet yolu kaydedildi!");
-    }
-
-    async function adminSendResources() {
-      if (!IS_ADMIN || !db) return;
-      const targetId = document.getElementById("adminTargetIdInput").value.trim();
-      const addCoin = Number(document.getElementById("adminAddCoinInput").value || 0);
-      const addGem = Number(document.getElementById("adminAddGemInput").value || 0);
-      if (!targetId) { showToast("Oyuncu ID seçin!"); return; }
-      try {
-        const tRef = db.ref("tycoon_game/players/" + targetId);
-        const snap = await tRef.once("value");
-        if (!snap.exists()) { showToast("Oyuncu bulunamadı!"); return; }
-        const d = snap.val();
-        await tRef.update({ nexaCoin: (d.nexaCoin || 0) + addCoin, gems: (d.gems || 0) + addGem });
-        if (targetId === PLAYER_ID) { state.nexaCoin += addCoin; state.gems += addGem; renderAll(); }
-        document.getElementById("adminAddCoinInput").value = "";
-        document.getElementById("adminAddGemInput").value = "";
-        showToast("✅ Kaynaklar gönderildi!");
-        loadAdminDashboard();
-      } catch (e) { showToast("Gönderim hatası."); }
-    }
-
-    function switchTab(tabName, btnEl) {
-      document.querySelectorAll(".tab-content").forEach(function(el) { el.classList.remove("active"); });
-      document.querySelectorAll(".nav-item").forEach(function(el) { el.classList.remove("active"); });
-      document.getElementById("tab-" + tabName).classList.add("active");
-      btnEl.classList.add("active");
-      if (tabName === "raid") loadRaidTargets();
-      if (tabName === "ref") { updateRefUI(); loadInvitedPlayers(); }
-    }
-
-    initGame();
-  </script>
-</body>
-</html>
+      showToast
