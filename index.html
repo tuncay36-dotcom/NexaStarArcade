@@ -7,12 +7,12 @@
   <script src="https://telegram.org"></script>
   <style>
     :root {
-      --bg: #080c17;
-      --card: #121a2f;
-      --card-border: #253459;
+      --bg: #050811;
+      --card: #0f172a;
+      --card-border: #1e293b;
       --primary: #38bdf8;
       --gold: #fbbf24;
-      --gem: #a855f7;
+      --gem: #c084fc;
       --green: #22c55e;
       --red: #ef4444;
       --text: #f8fafc;
@@ -36,38 +36,40 @@
       overflow-x: hidden;
     }
 
+    /* Üst Bilgi Paneli */
     .top-bar {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(8, 12, 23, 0.96);
-      backdrop-filter: blur(8px);
-      border-bottom: 2px solid var(--card-border);
-      padding: 14px 16px;
+      background: rgba(5, 8, 17, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid #1e293b;
+      padding: 12px 16px;
     }
 
     .header-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .sector-badge {
-      background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+      background: linear-gradient(135deg, #1d4ed8, #3b82f6);
       padding: 6px 14px;
       border-radius: 12px;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
+      box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
     }
 
     .mult-badge {
       background: #422006;
-      border: 1px solid var(--gold);
+      border: 1.5px solid var(--gold);
       color: var(--gold);
       padding: 6px 12px;
       border-radius: 12px;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
     }
 
@@ -78,14 +80,14 @@
     }
 
     .stat-box {
-      background: var(--card);
-      border: 1.5px solid var(--card-border);
+      background: linear-gradient(180deg, #0f172a, #090d16);
+      border: 1.5px solid #253459;
       border-radius: 14px;
-      padding: 10px 14px;
+      padding: 8px 14px;
     }
 
     .stat-label {
-      font-size: 14px;
+      font-size: 13px;
       color: var(--muted);
       font-weight: 700;
       text-transform: uppercase;
@@ -101,72 +103,105 @@
     .gem-text { color: var(--gem); }
     .green-text { color: var(--green); }
 
-    .production-banner {
-      margin: 14px 16px 0;
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      border: 2px solid var(--primary);
-      border-radius: 16px;
-      padding: 16px;
+    /* CANLI GRAFİK SAHNESİ (CANVAS) */
+    .space-stage-wrap {
+      position: relative;
+      margin: 12px 16px 0;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid #253459;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      background: #03050a;
     }
 
-    .prod-top {
+    #spaceCanvas {
+      display: block;
+      width: 100%;
+      height: 230px;
+      cursor: pointer;
+    }
+
+    .stage-overlay-top {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
+      pointer-events: none;
     }
 
-    .prod-rate {
-      font-size: 20px;
+    .hud-pill {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-size: 15px;
       font-weight: 800;
       color: var(--green);
+      backdrop-filter: blur(4px);
     }
 
-    .energy-status {
-      font-size: 16px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: rgba(34, 197, 94, 0.15);
-      color: var(--green);
-    }
-
-    .energy-low {
-      background: rgba(239, 68, 68, 0.2);
+    .hud-pill.energy-low {
+      border-color: var(--red);
       color: var(--red);
+    }
+
+    .stage-hint {
+      position: absolute;
+      bottom: 8px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.7);
+      pointer-events: none;
+      text-shadow: 0 1px 4px #000;
+    }
+
+    /* Kargo Barı */
+    .cargo-panel {
+      margin: 12px 16px 0;
+      background: linear-gradient(135deg, #0f172a, #172033);
+      border: 1.5px solid #334155;
+      border-radius: 16px;
+      padding: 14px;
     }
 
     .cargo-bar-bg {
       width: 100%;
-      height: 18px;
-      background: #090d16;
+      height: 16px;
+      background: #050811;
       border-radius: 10px;
       overflow: hidden;
-      border: 1px solid var(--card-border);
-      margin-bottom: 12px;
+      border: 1px solid #253459;
+      margin: 8px 0 12px;
     }
 
     .cargo-bar-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      background: linear-gradient(90deg, #f59e0b, #fbbf24, #fde047);
       transition: width 0.3s ease;
     }
 
     .collect-btn {
       width: 100%;
-      padding: 16px;
-      font-size: 20px;
+      padding: 15px;
+      font-size: 19px;
       font-weight: 900;
       border: none;
       border-radius: 14px;
       background: linear-gradient(135deg, #f59e0b, #d97706);
       color: #000;
       cursor: pointer;
+      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35);
     }
 
     .collect-btn:active { transform: scale(0.98); }
 
+    /* Sekme İçerikleri */
     .tab-content {
       display: none;
       padding: 16px;
@@ -183,24 +218,49 @@
       color: var(--text);
     }
 
+    /* Tesis Kartları ve Vektörel İkon Kutuları */
     .card {
-      background: var(--card);
-      border: 2px solid var(--card-border);
+      background: linear-gradient(145deg, #0f172a, #131c33);
+      border: 2px solid #253459;
       border-radius: 18px;
-      padding: 18px;
+      padding: 16px;
       margin-bottom: 14px;
     }
 
+    .card-top-flex {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .building-art {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      background: radial-gradient(circle, #1e293b, #090d16);
+      border: 2px solid #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+    }
+
     .card-header {
+      flex: 1;
+    }
+
+    .card-title-row {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 10px;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
     }
 
     .card-title {
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 800;
     }
 
@@ -208,24 +268,26 @@
       background: #1e293b;
       border: 1px solid var(--primary);
       color: var(--primary);
-      padding: 4px 12px;
+      padding: 3px 10px;
       border-radius: 10px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       white-space: nowrap;
     }
 
     .card-desc {
-      font-size: 16px;
+      font-size: 15px;
       color: var(--muted);
-      margin-bottom: 12px;
     }
 
     .card-effect {
       font-size: 17px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--green);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      background: rgba(34, 197, 94, 0.1);
+      padding: 8px 12px;
+      border-radius: 10px;
     }
 
     .action-btn {
@@ -246,26 +308,18 @@
       cursor: not-allowed;
     }
 
-    .action-btn.gem-btn {
-      background: linear-gradient(135deg, #7e22ce, #6b21a8);
-    }
+    .action-btn.gem-btn { background: linear-gradient(135deg, #7e22ce, #6b21a8); }
+    .action-btn.star-btn { background: linear-gradient(135deg, #eab308, #ca8a04); color: #000; }
+    .action-btn.prestige-btn { background: linear-gradient(135deg, #ec4899, #be185d); }
 
-    .action-btn.star-btn {
-      background: linear-gradient(135deg, #eab308, #ca8a04);
-      color: #000;
-    }
-
-    .action-btn.prestige-btn {
-      background: linear-gradient(135deg, #ec4899, #be185d);
-    }
-
+    /* Alt Navigasyon */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: #0b1120;
-      border-top: 2px solid var(--card-border);
+      background: #080c17;
+      border-top: 2px solid #1e293b;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       padding: 8px 4px;
@@ -287,13 +341,8 @@
       gap: 4px;
     }
 
-    .nav-item span.icon {
-      font-size: 24px;
-    }
-
-    .nav-item.active {
-      color: var(--primary);
-    }
+    .nav-item span.icon { font-size: 24px; }
+    .nav-item.active { color: var(--primary); }
 
     .toast {
       position: fixed;
@@ -320,7 +369,7 @@
       justify-content: space-between;
       align-items: center;
       background: #0f172a;
-      border: 1.5px solid var(--card-border);
+      border: 1.5px solid #253459;
       padding: 14px;
       border-radius: 14px;
       margin-bottom: 10px;
@@ -336,27 +385,13 @@
       border-radius: 10px;
       cursor: pointer;
     }
-
-    .tap-mine-area {
-      background: radial-gradient(circle, #1e3a8a 0%, #0f172a 80%);
-      border: 3px solid var(--gem);
-      border-radius: 22px;
-      padding: 28px 16px;
-      text-align: center;
-      margin-bottom: 18px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .tap-mine-area:active {
-      transform: scale(0.97);
-    }
   </style>
 </head>
 <body>
 
   <div id="toast" class="toast"></div>
 
+  <!-- ÜST PANEL -->
   <div class="top-bar">
     <div class="header-row">
       <div class="sector-badge" id="sectorDisplay">🪐 Sektör 1: Ay Üssü</div>
@@ -374,12 +409,19 @@
     </div>
   </div>
 
-  <div class="production-banner">
-    <div class="prod-top">
-      <div class="prod-rate" id="rateDisplay">+4.0 / sn</div>
-      <div class="energy-status" id="energyDisplay">⚡ Enerji: 3/10</div>
+  <!-- CANLI UZAY ÜSSÜ VE GEZEGEN GRAFİK SAHNESİ -->
+  <div class="space-stage-wrap">
+    <div class="stage-overlay-top">
+      <div class="hud-pill" id="rateDisplay">+4.0 / sn</div>
+      <div class="hud-pill" id="energyDisplay">⚡ Enerji: 3/10</div>
     </div>
-    <div style="display:flex; justify-content:space-between; font-size:15px; margin-bottom:6px; color:#cbd5e1; font-weight:700;">
+    <canvas id="spaceCanvas" onclick="tapPlanet(event)"></canvas>
+    <div class="stage-hint">👆 Gezegene dokunarak lazer kazımı yap & elmas topla!</div>
+  </div>
+
+  <!-- KARGO DEPOSU -->
+  <div class="cargo-panel">
+    <div style="display:flex; justify-content:space-between; font-size:16px; color:#e2e8f0; font-weight:800;">
       <span>🚀 Kargo Filosu Deposu</span>
       <span id="cargoText">0 / 500 🪙</span>
     </div>
@@ -391,31 +433,22 @@
     </button>
   </div>
 
-  <!-- 1. SEKME: ÜS -->
+  <!-- 1. SEKME: ÜS TESİSLERİ -->
   <div id="tab-base" class="tab-content active">
     <div class="section-title">🏭 Galaktik Üs Tesisleri</div>
     <div id="buildingsList"></div>
   </div>
 
-  <!-- 2. SEKME: KAZI & GÖÇ -->
+  <!-- 2. SEKME: GEZEGEN GÖÇÜ -->
   <div id="tab-mine" class="tab-content">
-    <div class="section-title">⛏ Manuel Kristal Kazımı</div>
-    <div class="tap-mine-area" onclick="manualMine()">
-      <div style="font-size: 54px; margin-bottom: 8px;">💎</div>
-      <div style="font-size: 22px; font-weight: 900; color: #fff;">ASTEROİD KAZ</div>
-      <div style="font-size: 16px; color: #cbd5e1; margin-top: 6px;">
-        Dokunarak anında <b class="gem-text">+<span id="tapPowerDisplay">2</span> Gem</b> ve <b class="gold-text">+<span id="tapCoinDisplay">15</span> Coin</b> çıkar!
-      </div>
-    </div>
-
     <div class="section-title">🌌 Gezegen Göçü (Prestij)</div>
     <div class="card">
-      <div class="card-header">
+      <div class="card-title-row" style="margin-bottom:10px;">
         <div class="card-title" id="nextSectorName">Hedef: Mars Kolonisi</div>
         <div class="lvl-pill">Kalıcı +x1.5 Çarpan</div>
       </div>
-      <div class="card-desc">
-        Tüm tesislerini geliştirip yeni gezegene göç ettiğinde üssün sıfırlanır ancak tüm gelirlerin kalıcı olarak katlanır.
+      <div class="card-desc" style="margin-bottom:12px;">
+        Yeni gezegene göç ettiğinde gezegen görünümü değişir, üssün sıfırlanır ancak tüm gelirlerin kalıcı olarak katlanır.
       </div>
       <div class="card-effect" id="prestigeReqText">Gereksinim: 25.000 Nexa Coin</div>
       <button class="action-btn prestige-btn" id="prestigeBtn" onclick="doPrestige()">
@@ -434,7 +467,7 @@
   <div id="tab-raid" class="tab-content">
     <div class="section-title">⚔ Rakip Üslere Baskın Yap</div>
     <div class="card">
-      <div class="card-desc">
+      <div class="card-desc" style="margin-bottom:12px;">
         Diğer oyuncuların kargo depolarına saldırarak birikmiş <b>Nexa Coin</b> stoklarının %15'ini yağmalayabilirsin.
       </div>
       <div class="card-effect" id="shieldStatus">🛡 Üs Kalkanı: Pasif</div>
@@ -447,11 +480,11 @@
   <div id="tab-shop" class="tab-content">
     <div class="section-title">⭐ Telegram Stars VIP Mağaza</div>
     <div class="card">
-      <div class="card-header">
+      <div class="card-title-row" style="margin-bottom:8px;">
         <div class="card-title">🤖 VIP Oto-Toplayıcı & Hız</div>
         <div class="lvl-pill">50 ⭐</div>
       </div>
-      <div class="card-desc">
+      <div class="card-desc" style="margin-bottom:12px;">
         Kargo kapasiteni artırır ve kalıcı olarak +x1.0 Galaktik Çarpan ekler.
       </div>
       <button class="action-btn star-btn" onclick="buyWithStars('vip_boost', 50, 'VIP Hız & Kapasite Paketi')">
@@ -460,11 +493,11 @@
     </div>
 
     <div class="card">
-      <div class="card-header">
+      <div class="card-title-row" style="margin-bottom:8px;">
         <div class="card-title">💎 Galaktik Elmas Sandığı</div>
         <div class="lvl-pill">25 ⭐</div>
       </div>
-      <div class="card-desc">
+      <div class="card-desc" style="margin-bottom:12px;">
         Ar-Ge ve komutan yükseltmeleri için anında <b>1.500 Game Gems</b> kazandırır.
       </div>
       <button class="action-btn star-btn" onclick="buyWithStars('gem_pack', 25, '1.500 Game Gems Sandığı')">
@@ -473,11 +506,11 @@
     </div>
 
     <div class="card">
-      <div class="card-header">
+      <div class="card-title-row" style="margin-bottom:8px;">
         <div class="card-title">🛡 24 Saat Plazma Kalkanı</div>
         <div class="lvl-pill">15 ⭐</div>
       </div>
-      <div class="card-desc">
+      <div class="card-desc" style="margin-bottom:12px;">
         Üssünü 24 saat boyunca tüm rakip baskınlarına (Raid) karşı tamamen dokunulmaz yapar.
       </div>
       <button class="action-btn star-btn" onclick="buyWithStars('shield_24h', 15, '24 Saat Plazma Kalkanı')">
@@ -492,8 +525,8 @@
       <span>Üs</span>
     </button>
     <button class="nav-item" onclick="switchTab('mine', this)">
-      <span class="icon">⛏</span>
-      <span>Kazı/Göç</span>
+      <span class="icon">🌌</span>
+      <span>Göç</span>
     </button>
     <button class="nav-item" onclick="switchTab('tech', this)">
       <span class="icon">🧬</span>
@@ -509,7 +542,7 @@
     </button>
   </nav>
 
-  <!-- Firebase Compat SDK (Tam ve Kesintisiz URL) -->
+  <!-- Firebase SDK -->
   <script src="https://gstatic.com"></script>
   <script src="https://gstatic.com"></script>
 
@@ -548,19 +581,31 @@
     }
 
     const SECTORS = [
-      { id: 1, name: "Ay Üssü", cost: 0 },
-      { id: 2, name: "Mars Kolonisi", cost: 25000 },
-      { id: 3, name: "Asteroit Kuşağı", cost: 150000 },
-      { id: 4, name: "Jüpiter İstasyonu", cost: 1000000 },
-      { id: 5, name: "Satürn Halkaları", cost: 10000000 },
-      { id: 6, name: "Kara Delik Reaktörü", cost: 100000000 }
+      { id: 1, name: "Ay Üssü", cost: 0, color1: "#94a3b8", color2: "#334155", ring: false },
+      { id: 2, name: "Mars Kolonisi", cost: 25000, color1: "#f97316", color2: "#7c2d12", ring: false },
+      { id: 3, name: "Asteroit Kuşağı", cost: 150000, color1: "#a855f7", color2: "#3b0764", ring: true },
+      { id: 4, name: "Jüpiter İstasyonu", cost: 1000000, color1: "#eab308", color2: "#713f12", ring: true },
+      { id: 5, name: "Satürn Halkaları", cost: 10000000, color1: "#38bdf8", color2: "#0c4a6e", ring: true },
+      { id: 6, name: "Kara Delik Reaktörü", cost: 100000000, color1: "#ec4899", color2: "#000000", ring: true }
     ];
+
+    // Her Tesis İçin Özel Neon Vektör SVG Çizimleri
+    const SVGS = {
+      extractor: '<svg width="42" height="42" viewBox="0 0 64 64" fill="none"><polygon points="32,6 52,26 12,26" fill="#38bdf8"/><rect x="24" y="26" width="16" height="20" fill="#0284c7"/><polygon points="26,46 38,46 32,60" fill="#fbbf24"/><line x1="32" y1="52" x2="32" y2="64" stroke="#ef4444" stroke-width="4"/></svg>',
+      refinery: '<svg width="42" height="42" viewBox="0 0 64 64" fill="none"><rect x="10" y="24" width="44" height="32" rx="4" fill="#1e293b" stroke="#fbbf24" stroke-width="3"/><rect x="16" y="10" width="10" height="14" fill="#f59e0b"/><rect x="38" y="10" width="10" height="14" fill="#f59e0b"/><circle cx="32" cy="40" r="8" fill="#fbbf24"/></svg>',
+      powerPlant: '<svg width="42" height="42" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="22" fill="#064e3b" stroke="#22c55e" stroke-width="3"/><polygon points="34,12 20,34 32,34 28,52 44,28 32,28" fill="#4ade80"/></svg>',
+      cargoFleet: '<svg width="42" height="42" viewBox="0 0 64 64" fill="none"><path d="M32 8 C42 20 44 38 44 48 L20 48 C20 38 22 20 32 8 Z" fill="#38bdf8"/><polygon points="20,38 10,52 20,48" fill="#ef4444"/><polygon points="44,38 54,52 44,48" fill="#ef4444"/><circle cx="32" cy="28" r="5" fill="#0f172a"/></svg>',
+      defenseTurret: '<svg width="42" height="42" viewBox="0 0 64 64" fill="none"><path d="M32 8 L52 18 V34 C52 46 32 56 32 56 C32 56 12 46 12 34 V18 L32 8 Z" fill="#312e81" stroke="#818cf8" stroke-width="3"/><circle cx="32" cy="32" r="8" fill="#c084fc"/></svg>',
+      drillTech: '<svg width="42" height="42" viewBox="0 0 64 64" fill="none"><polygon points="32,8 52,24 32,56 12,24" fill="#a855f7" stroke="#e9d5ff" stroke-width="2"/><polygon points="32,8 42,24 32,56 22,24" fill="#c084fc"/></svg>',
+      commanderNova: '<svg width="42" height="42" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="24" r="12" fill="#fbbf24"/><path d="M14 54 C14 40 50 40 50 54" fill="#38bdf8"/><circle cx="32" cy="24" r="16" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/></svg>',
+      warpLogistics: '<svg width="42" height="42" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="20" stroke="#38bdf8" stroke-width="3"/><circle cx="32" cy="32" r="11" stroke="#a855f7" stroke-width="3"/><circle cx="32" cy="32" r="4" fill="#fbbf24"/></svg>'
+    };
 
     const BUILDINGS_META = [
       {
         key: "extractor",
-        name: "⛏ Lazer Çıkarıcı",
-        desc: "Yüzeyden ham cevher çıkarır ve temel üretimi artırır.",
+        name: "Lazer Çıkarıcı",
+        desc: "Gezegen yüzeyine lazer göndererek ham cevher çıkarır.",
         baseCost: 50,
         growth: 1.45,
         energyUse: 2,
@@ -568,7 +613,7 @@
       },
       {
         key: "refinery",
-        name: "🏭 Plazma Rafinerisi",
+        name: "Plazma Rafinerisi",
         desc: "Ham cevheri işleyerek yüksek değerli Nexa Coin üretir.",
         baseCost: 150,
         growth: 1.5,
@@ -577,8 +622,8 @@
       },
       {
         key: "powerPlant",
-        name: "⚡ Füzyon Santrali",
-        desc: "Tesislerin tam hızda çalışması için enerji sağlar.",
+        name: "Füzyon Santrali",
+        desc: "Tesislerin tam hızda çalışması için enerji üretir.",
         baseCost: 100,
         growth: 1.4,
         energyUse: 0,
@@ -586,8 +631,8 @@
       },
       {
         key: "cargoFleet",
-        name: "🚀 Kargo Filosu",
-        desc: "Depolanabilecek maksimum birikmiş Coin kapasitesini artırır.",
+        name: "Kargo Filosu",
+        desc: "Yörüngede dolaşan kargo gemilerinin kapasitesini artırır.",
         baseCost: 120,
         growth: 1.48,
         energyUse: 1,
@@ -595,8 +640,8 @@
       },
       {
         key: "defenseTurret",
-        name: "🛡 Savunma Kulesi",
-        desc: "Rakip baskınlarında (Raid) yağmalanan miktarı azaltır.",
+        name: "Savunma Kulesi",
+        desc: "Rakip baskınlarında (Raid) üssü savunur.",
         baseCost: 300,
         growth: 1.55,
         energyUse: 2,
@@ -607,15 +652,15 @@
     const TECH_META = [
       {
         key: "drillTech",
-        name: "💎 Elmas Matkap Teknolojisi",
-        desc: "Manuel asteroid kazımından gelen elmas ve coin miktarını artırır.",
+        name: "Elmas Matkap Teknolojisi",
+        desc: "Gezegene dokunarak yapılan kazımlarda ekstra Gem kazandırır.",
         baseGemCost: 100,
         growth: 1.6,
         effectText: function(lvl) { return "Kazım Gücü: +" + (2 + lvl * 2) + " Gem / Dokunuş"; }
       },
       {
         key: "commanderNova",
-        name: "👩‍🚀 Komutan Nova (Yönetici)",
+        name: "Komutan Nova",
         desc: "Tüm otomatik tesislerin üretim hızını kalıcı olarak %25 artırır.",
         baseGemCost: 250,
         growth: 1.8,
@@ -623,8 +668,8 @@
       },
       {
         key: "warpLogistics",
-        name: "🌌 Hiper-Uzay Lojistiği",
-        desc: "Çevrimdışı kazanç süresini ve kargo verimliliğini artırır.",
+        name: "Hiper-Uzay Lojistiği",
+        desc: "Kargo kapasitesini ve çevrimdışı verimliliği artırır.",
         baseGemCost: 200,
         growth: 1.7,
         effectText: function(lvl) { return "Lojistik Bonusu: +%" + (lvl * 20); }
@@ -654,6 +699,216 @@
       }
     };
 
+    /* =========================================
+       CANLI UZAY ÜSSÜ VE GEZEGEN ANİMASYONU
+       ========================================= */
+    const canvas = document.getElementById("spaceCanvas");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+    let floatingTexts = [];
+    let particles = [];
+    let laserPulse = 0;
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+      stars = [];
+      for (let i = 0; i < 65; i++) {
+        stars.push({
+          x: Math.random() * rect.width,
+          y: Math.random() * rect.height,
+          r: Math.random() * 1.8 + 0.4,
+          speed: Math.random() * 0.3 + 0.1
+        });
+      }
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function drawSpaceScene(time) {
+      const w = canvas.width / window.devicePixelRatio;
+      const h = canvas.height / window.devicePixelRatio;
+      const cx = w / 2;
+      const cy = h / 2 + 8;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Uzay Arka Plan Degradesi
+      const bgGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, w * 0.7);
+      bgGrad.addColorStop(0, "#0f172a");
+      bgGrad.addColorStop(1, "#03050a");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Kayan Yıldızlar
+      ctx.fillStyle = "#ffffff";
+      stars.forEach(function(st) {
+        st.x -= st.speed;
+        if (st.x < 0) st.x = w;
+        ctx.globalAlpha = 0.4 + Math.sin(time * 0.003 + st.y) * 0.4;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      const sectorObj = SECTORS.find(function(s) { return s.id === state.sector; }) || SECTORS[0];
+      const planetR = 52;
+
+      // Gezegen Dış Atmosfer Parlaması
+      const glow = ctx.createRadialGradient(cx, cy, planetR * 0.7, cx, cy, planetR * 1.55);
+      glow.addColorStop(0, sectorObj.color1 + "66");
+      glow.addColorStop(1, "transparent");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, planetR * 1.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Gezegen Gövdesi
+      const pGrad = ctx.createRadialGradient(cx - 18, cy - 18, 8, cx, cy, planetR);
+      pGrad.addColorStop(0, sectorObj.color1);
+      pGrad.addColorStop(1, sectorObj.color2);
+      ctx.fillStyle = pGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, planetR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Gezegen Halkası (İleri Sektörlerde)
+      if (sectorObj.ring) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.25);
+        ctx.strokeStyle = sectorObj.color1 + "99";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, planetR * 1.75, planetR * 0.42, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Aktif Kalkan Efekti
+      if (state.shieldUntil > Date.now()) {
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.7)";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, planetR + 12, time * 0.001, time * 0.001 + Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Yörüngede Dönen Kargo Gemileri (Kargo Filosu Seviyesine Göre)
+      const shipCount = Math.min(6, Math.max(1, state.buildings.cargoFleet || 1));
+      for (let i = 0; i < shipCount; i++) {
+        const angle = (time * 0.0012) + (i * (Math.PI * 2 / shipCount));
+        const sx = cx + Math.cos(angle) * (planetR + 36);
+        const sy = cy + Math.sin(angle) * (planetR * 0.65 + 16);
+
+        // Gemiden Gezegene Lazer Kazım Işını (Çıkarıcı Aktifse)
+        if ((state.buildings.extractor || 0) > 0 && i % 2 === 0) {
+          ctx.strokeStyle = laserPulse > 0 ? "rgba(251, 191, 36, 0.9)" : "rgba(56, 189, 248, 0.35)";
+          ctx.lineWidth = laserPulse > 0 ? 3 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(cx + Math.cos(angle) * 20, cy + Math.sin(angle) * 20);
+          ctx.stroke();
+        }
+
+        // Gemi Gövdesi
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (laserPulse > 0) laserPulse--;
+
+      // Tıklama Parçacıkları
+      particles.forEach(function(p, idx) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.03;
+        if (p.life <= 0) {
+          particles.splice(idx, 1);
+          return;
+        }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Uçan Kazanç Yazıları (+Gem / +Coin)
+      floatingTexts.forEach(function(ft, idx) {
+        ft.y -= 1.2;
+        ft.life -= 0.025;
+        if (ft.life <= 0) {
+          floatingTexts.splice(idx, 1);
+          return;
+        }
+        ctx.globalAlpha = ft.life;
+        ctx.font = "900 18px sans-serif";
+        ctx.fillStyle = ft.color;
+        ctx.textAlign = "center";
+        ctx.fillText(ft.text, ft.x, ft.y);
+      });
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(drawSpaceScene);
+    }
+    requestAnimationFrame(drawSpaceScene);
+
+    function tapPlanet(e) {
+      const rect = canvas.getBoundingClientRect();
+      const x = (e && e.clientX) ? (e.clientX - rect.left) : rect.width / 2;
+      const y = (e && e.clientY) ? (e.clientY - rect.top) : rect.height / 2;
+
+      const drillLvl = state.tech.drillTech || 0;
+      const gemGain = 2 + drillLvl * 2;
+      const coinGain = Math.floor((15 + drillLvl * 10) * state.prestigeMult);
+
+      state.gems += gemGain;
+      state.nexaCoin += coinGain;
+      laserPulse = 10;
+
+      // Parçacık ve Uçan Yazı Ekle
+      for (let i = 0; i < 8; i++) {
+        particles.push({
+          x: x,
+          y: y,
+          vx: (Math.random() - 0.5) * 6,
+          vy: (Math.random() - 0.5) * 6,
+          life: 1,
+          color: i % 2 === 0 ? "#c084fc" : "#fbbf24"
+        });
+      }
+
+      floatingTexts.push({
+        x: x,
+        y: y - 10,
+        text: "+" + gemGain + " 💎  +" + formatNum(coinGain) + " 🪙",
+        color: "#fde047",
+        life: 1
+      });
+
+      updateTopUI();
+      renderBuildings();
+      renderTech();
+      renderMineAndPrestige();
+    }
+
+    /* =========================================
+       OYUN EKONOMİSİ VE VERİTABANI İŞLEMLERİ
+       ========================================= */
     function formatNum(num) {
       if (num >= 1e9) return (num / 1e9).toFixed(2) + "B";
       if (num >= 1e6) return (num / 1e6).toFixed(2) + "M";
@@ -714,7 +969,7 @@
             const earned = Math.min(maxC - state.cargoStored, rate * elapsedSec);
             if (earned > 0) {
               state.cargoStored += earned;
-              showToast("🚀 Hoş geldin! Yokluğunda +" + formatNum(earned) + " Coin üretildi.");
+              showToast("🚀 Yokluğunda +" + formatNum(earned) + " Coin üretildi!");
             }
           }
           renderAll();
@@ -787,11 +1042,16 @@
         const div = document.createElement("div");
         div.className = "card";
         div.innerHTML =
-          '<div class="card-header">' +
-            '<div class="card-title">' + b.name + '</div>' +
-            '<div class="lvl-pill">Seviye ' + lvl + '</div>' +
+          '<div class="card-top-flex">' +
+            '<div class="building-art">' + (SVGS[b.key] || '') + '</div>' +
+            '<div class="card-header">' +
+              '<div class="card-title-row">' +
+                '<div class="card-title">' + b.name + '</div>' +
+                '<div class="lvl-pill">Sv. ' + lvl + '</div>' +
+              '</div>' +
+              '<div class="card-desc">' + b.desc + (b.energyUse > 0 ? ' (⚡ -' + b.energyUse + ')' : '') + '</div>' +
+            '</div>' +
           '</div>' +
-          '<div class="card-desc">' + b.desc + (b.energyUse > 0 ? ' (⚡ -' + b.energyUse + ' Enerji)' : '') + '</div>' +
           '<div class="card-effect">' + b.effectText(lvl) + '</div>' +
           '<button class="action-btn" ' + (canAfford ? '' : 'disabled') + ' onclick="upgradeBuilding(\'' + b.key + '\', ' + cost + ')">' +
             '⬆ Yükselt (' + formatNum(cost) + ' 🪙)' +
@@ -812,11 +1072,16 @@
         const div = document.createElement("div");
         div.className = "card";
         div.innerHTML =
-          '<div class="card-header">' +
-            '<div class="card-title">' + t.name + '</div>' +
-            '<div class="lvl-pill">Seviye ' + lvl + '</div>' +
+          '<div class="card-top-flex">' +
+            '<div class="building-art" style="border-color:#c084fc;">' + (SVGS[t.key] || '') + '</div>' +
+            '<div class="card-header">' +
+              '<div class="card-title-row">' +
+                '<div class="card-title">' + t.name + '</div>' +
+                '<div class="lvl-pill" style="border-color:#c084fc; color:#c084fc;">Sv. ' + lvl + '</div>' +
+              '</div>' +
+              '<div class="card-desc">' + t.desc + '</div>' +
+            '</div>' +
           '</div>' +
-          '<div class="card-desc">' + t.desc + '</div>' +
           '<div class="card-effect">' + t.effectText(lvl) + '</div>' +
           '<button class="action-btn gem-btn" ' + (canAfford ? '' : 'disabled') + ' onclick="upgradeTech(\'' + t.key + '\', ' + cost + ')">' +
             '💎 Geliştir (' + formatNum(cost) + ' Gem)' +
@@ -826,12 +1091,6 @@
     }
 
     function renderMineAndPrestige() {
-      const drillLvl = state.tech.drillTech || 0;
-      const gemGain = 2 + drillLvl * 2;
-      const coinGain = Math.floor((15 + drillLvl * 10) * state.prestigeMult);
-      document.getElementById("tapPowerDisplay").innerText = gemGain;
-      document.getElementById("tapCoinDisplay").innerText = formatNum(coinGain);
-
       const nextSector = SECTORS.find(function(s) { return s.id === state.sector + 1; });
       const reqEl = document.getElementById("prestigeReqText");
       const nameEl = document.getElementById("nextSectorName");
@@ -891,18 +1150,6 @@
       await saveState();
     }
 
-    function manualMine() {
-      const drillLvl = state.tech.drillTech || 0;
-      const gemGain = 2 + drillLvl * 2;
-      const coinGain = Math.floor((15 + drillLvl * 10) * state.prestigeMult);
-      state.gems += gemGain;
-      state.nexaCoin += coinGain;
-      updateTopUI();
-      renderBuildings();
-      renderTech();
-      renderMineAndPrestige();
-    }
-
     async function doPrestige() {
       const nextSector = SECTORS.find(function(s) { return s.id === state.sector + 1; });
       if (!nextSector || state.nexaCoin < nextSector.cost) return;
@@ -926,10 +1173,7 @@
     async function loadRaidTargets() {
       const listEl = document.getElementById("raidTargetsList");
       listEl.innerHTML = '<div class="card-desc">Rakipler taranıyor...</div>';
-      if (!db) {
-        listEl.innerHTML = '<div class="card-desc">Veritabanı bağlantısı kurulamadı.</div>';
-        return;
-      }
+      if (!db) return;
       try {
         const snap = await db.ref("tycoon_game/players").once("value");
         listEl.innerHTML = "";
@@ -982,9 +1226,9 @@
         await saveState();
         renderAll();
         loadRaidTargets();
-        showToast("💥 " + targetName + " üssüne baskın başarılı! +" + formatNum(actualLoot) + " Coin yağmalandı!");
+        showToast("💥 " + targetName + " üssüne baskın başarılı! +" + formatNum(actualLoot) + " Coin!");
       } catch (e) {
-        showToast("Baskın sırasında bağlantı hatası oluştu.");
+        showToast("Baskın sırasında hata oluştu.");
       }
     }
 
@@ -1022,7 +1266,7 @@
       if (itemId === "vip_boost") {
         state.prestigeMult = Number((state.prestigeMult + 1.0).toFixed(1));
         state.buildings.cargoFleet += 3;
-        showToast("🎉 VIP Paket Aktif! +x1.0 Çarpan ve +3 Kargo Filosu!");
+        showToast("🎉 VIP Paket Aktif! +x1.0 Çarpan!");
       } else if (itemId === "gem_pack") {
         state.gems += 1500;
         showToast("💎 +1.500 Game Gems hesabına eklendi!");
