@@ -8,7 +8,6 @@
     (function() {
       var s = document.createElement('script');
       s.src = 'https://' + 'telegram.org/js/telegram-web-app.js';
-      s.async = false;
       document.head.appendChild(s);
     })();
   </script>
@@ -265,33 +264,115 @@
   </nav>
 
   <script>
-    function loadScriptSync(src, callback) {
-      var s = document.createElement('script');
-      s.src = src;
-      s.onload = callback;
-      s.onerror = function() {
-        document.getElementById("fbStatusText").innerText = "Script Hatası";
-      };
-      document.body.appendChild(s);
-    }
-
-    var fbBaseUrl = 'https://' + 'gstatic.com';
-    loadScriptSync(fbBaseUrl + 'firebase-app-compat.js', function() {
-      loadScriptSync(fbBaseUrl + 'firebase-database-compat.js', function() {
-        startApp();
-      });
-    });
-
+    const DB_BASE = "https://firebaseio.com";
     const ADMIN_ID = "5288849394";
     const ADMIN_USERNAME = "Tuncay3615";
     let BOT_APP_PATH = "NexaStarArcade_bot/game";
     let DEPOSIT_WALLET = "Yönetici cüzdan adresi henüz girilmedi";
 
-    let db = null;
-    let PLAYER_REF = null;
-    let PLAYER_ID = "";
-    let IS_ADMIN = false;
-    let tg = null;
+    async function fbGet(path) {
+      const r = await fetch(DB_BASE + "/" + path + ".json");
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return await r.json();
+    }
+
+    async function fbPut(path, data) {
+      const r = await fetch(DB_BASE + "/" + path + ".json", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return await r.json();
+    }
+
+    async function fbPatch(path, data) {
+      const r = await fetch(DB_BASE + "/" + path + ".json", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return await r.json();
+    }
+
+    async function fbPost(path, data) {
+      const r = await fetch(DB_BASE + "/" + path + ".json", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return await r.json();
+    }
+
+    function setFbStatus(isOnline) {
+      const dot = document.getElementById("fbDot");
+      const txt = document.getElementById("fbStatusText");
+      if (isOnline) {
+        dot.classList.add("online");
+        txt.innerText = "Bağlı";
+        txt.style.color = "#22c55e";
+      } else {
+        dot.classList.remove("online");
+        txt.innerText = "Bağlantı Yok";
+        txt.style.color = "#ef4444";
+      }
+    }
+
+    function resolveTelegramUser() {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+      }
+      let u = null;
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        u = tg.initDataUnsafe.user;
+      }
+      if (!u || !u.id) {
+        const hashStr = window.location.hash.replace(/^#/, "");
+        const hashParams = new URLSearchParams(hashStr);
+        const tgWebAppData = hashParams.get("tgWebAppData");
+        if (tgWebAppData) {
+          try {
+            const p2 = new URLSearchParams(tgWebAppData);
+            const u2 = p2.get("user");
+            if (u2) u = JSON.parse(u2);
+          } catch (e) {}
+        }
+      }
+      if (!u || !u.id) {
+        const searchParams = new URLSearchParams(window.location.search);
+        const tgWebAppData2 = searchParams.get("tgWebAppData");
+        if (tgWebAppData2) {
+          try {
+            const p3 = new URLSearchParams(tgWebAppData2);
+            const u3 = p3.get("user");
+            if (u3) u = JSON.parse(u3);
+          } catch (e) {}
+        }
+      }
+      if (!u || !u.id) {
+        u = {
+          id: "guest_" + (localStorage.getItem("nexa_guest_id") || (function() {
+            const id = Math.floor(100000 + Math.random() * 900000);
+            localStorage.setItem("nexa_guest_id", id);
+            return id;
+          })()),
+          first_name: "Kaptan",
+          username: ""
+        };
+      }
+      return u;
+    }
+
+    const tgUser = resolveTelegramUser();
+    const PLAYER_ID = String(tgUser.id);
+    const IS_ADMIN = (PLAYER_ID === ADMIN_ID) || (tgUser.username && tgUser.username.toLowerCase() === ADMIN_USERNAME.toLowerCase());
+    if (IS_ADMIN) {
+      document.getElementById("adminTopBtn").style.display = "inline-block";
+    }
 
     const SECTORS = [
       { id: 1, name: "Ay Üssü", cost: 0, color1: "#94a3b8", color2: "#334155", ring: false },
@@ -317,8 +398,8 @@
     ];
 
     let state = {
-      username: "Kaptan",
-      tgHandle: "",
+      username: tgUser.first_name || "Kaptan",
+      tgHandle: tgUser.username || "",
       nexaCoin: 100,
       gems: 250,
       cargoStored: 0,
@@ -511,89 +592,21 @@
       return Math.floor(fleetLvl * 500 * warpBonus * state.prestigeMult);
     }
 
-    function resolveTelegramUser() {
-      tg = window.Telegram && window.Telegram.WebApp;
-      if (tg) {
-        tg.ready();
-        tg.expand();
+    function extractReferrerId() {
+      let startParam = "";
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
+        startParam = String(tg.initDataUnsafe.start_param);
       }
-      let u = null;
-      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
-        u = tg.initDataUnsafe.user;
-      } else if (tg && tg.initData) {
-        try {
-          const params = new URLSearchParams(tg.initData);
-          const uStr = params.get("user");
-          if (uStr) u = JSON.parse(uStr);
-        } catch (e) {}
-      }
-      if (!u || !u.id) {
+      if (!startParam) {
         const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
         const tgWebAppData = hashParams.get("tgWebAppData");
         if (tgWebAppData) {
-          try {
-            const p2 = new URLSearchParams(tgWebAppData);
-            const u2 = p2.get("user");
-            if (u2) u = JSON.parse(u2);
-          } catch (e) {}
+          const p2 = new URLSearchParams(tgWebAppData);
+          startParam = p2.get("start_param") || "";
         }
       }
-      if (!u || !u.id) {
-        u = {
-          id: "guest_" + (localStorage.getItem("nexa_guest_id") || (function() {
-            const id = Math.floor(100000 + Math.random() * 900000);
-            localStorage.setItem("nexa_guest_id", id);
-            return id;
-          })()),
-          first_name: "Kaptan",
-          username: ""
-        };
-      }
-      return u;
-    }
-
-    function startApp() {
-      const tgUser = resolveTelegramUser();
-      PLAYER_ID = String(tgUser.id);
-      state.username = tgUser.first_name || "Kaptan";
-      state.tgHandle = tgUser.username || "";
-
-      IS_ADMIN = (PLAYER_ID === ADMIN_ID) || (state.tgHandle && state.tgHandle.toLowerCase() === ADMIN_USERNAME.toLowerCase());
-      if (IS_ADMIN) {
-        document.getElementById("adminTopBtn").style.display = "inline-block";
-      }
-
-      const dbUrl = 'https://' + 'gamelevel-5ce18-default-rtdb.firebaseio.com';
-      try {
-        firebase.initializeApp({ databaseURL: dbUrl });
-        db = firebase.database();
-        PLAYER_REF = db.ref("tycoon_game/players/" + PLAYER_ID);
-
-        db.ref(".info/connected").on("value", function(snap) {
-          const dot = document.getElementById("fbDot");
-          const txt = document.getElementById("fbStatusText");
-          if (snap.val() === true) {
-            dot.classList.add("online");
-            txt.innerText = "Bağlı";
-            txt.style.color = "#22c55e";
-          } else {
-            dot.classList.remove("online");
-            txt.innerText = "Bağlantı Yok";
-            txt.style.color = "#ef4444";
-          }
-        });
-      } catch (e) {
-        console.error("Firebase başlatma hatası:", e);
-      }
-
-      initGame();
-    }
-
-    function extractReferrerId() {
-      let startParam = "";
-      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
-        startParam = String(tg.initDataUnsafe.start_param);
-      } else {
+      if (!startParam) {
         const urlParams = new URLSearchParams(window.location.search);
         startParam = urlParams.get("tgWebAppStartParam") || urlParams.get("ref") || "";
       }
@@ -605,29 +618,25 @@
     }
 
     async function processNewReferral(referrerId) {
-      if (!db || !referrerId || referrerId === PLAYER_ID) return;
+      if (!referrerId || referrerId === PLAYER_ID) return;
       try {
-        const lvl1Ref = db.ref("tycoon_game/players/" + referrerId);
-        const snap1 = await lvl1Ref.once("value");
-        if (!snap1.exists()) return;
-        const d1 = snap1.val();
-        await lvl1Ref.update({
+        const d1 = await fbGet("players/" + referrerId);
+        if (!d1) return;
+        await fbPatch("players/" + referrerId, {
           nexaCoin: (d1.nexaCoin || 0) + 2500,
           gems: (d1.gems || 0) + 500,
           refCount1: (d1.refCount1 || 0) + 1
         });
-        await db.ref("tycoon_game/referrals/" + referrerId + "/" + PLAYER_ID).set({
+        await fbPut("referrals/" + referrerId + "/" + PLAYER_ID, {
           username: state.username,
           tgHandle: state.tgHandle,
           joinedAt: Date.now()
         });
 
         if (d1.referredBy && d1.referredBy !== PLAYER_ID) {
-          const lvl2Ref = db.ref("tycoon_game/players/" + d1.referredBy);
-          const snap2 = await lvl2Ref.once("value");
-          if (snap2.exists()) {
-            const d2 = snap2.val();
-            await lvl2Ref.update({
+          const d2 = await fbGet("players/" + d1.referredBy);
+          if (d2) {
+            await fbPatch("players/" + d1.referredBy, {
               nexaCoin: (d2.nexaCoin || 0) + 1000,
               gems: (d2.gems || 0) + 200,
               refCount2: (d2.refCount2 || 0) + 1
@@ -639,22 +648,20 @@
 
     async function initGame() {
       renderAll();
-      if (!PLAYER_REF) return;
       try {
-        const cfgSnap = await db.ref("tycoon_game/config").once("value");
-        if (cfgSnap.exists()) {
-          const cfg = cfgSnap.val();
+        const cfg = await fbGet("config");
+        setFbStatus(true);
+        if (cfg) {
           if (cfg.botAppPath) BOT_APP_PATH = cfg.botAppPath;
           if (cfg.depositWallet) DEPOSIT_WALLET = cfg.depositWallet;
         }
         document.getElementById("depositWalletDisplay").innerText = DEPOSIT_WALLET;
 
-        const snap = await PLAYER_REF.once("value");
-        if (snap.exists()) {
-          const saved = snap.val();
+        const saved = await fbGet("players/" + PLAYER_ID);
+        if (saved) {
           state = Object.assign({}, state, saved, {
-            username: state.username !== "Kaptan" ? state.username : (saved.username || "Kaptan"),
-            tgHandle: state.tgHandle || saved.tgHandle || "",
+            username: tgUser.first_name !== "Kaptan" ? tgUser.first_name : (saved.username || "Kaptan"),
+            tgHandle: tgUser.username || saved.tgHandle || "",
             buildings: Object.assign({}, state.buildings, saved.buildings || {}),
             tech: Object.assign({}, state.tech, saved.tech || {})
           });
@@ -680,14 +687,21 @@
             await saveState();
           }
         }
-      } catch (e) { console.error(e); }
+      } catch (e) {
+        console.error("Bağlantı hatası:", e);
+        setFbStatus(false);
+      }
       updateRefUI();
     }
 
     async function saveState() {
       state.lastSync = Date.now();
-      if (!PLAYER_REF) return;
-      try { await PLAYER_REF.set(state); } catch (e) { console.error(e); }
+      try {
+        await fbPut("players/" + PLAYER_ID, state);
+        setFbStatus(true);
+      } catch (e) {
+        setFbStatus(false);
+      }
     }
 
     setInterval(function() {
@@ -792,25 +806,21 @@
       renderAll();
       await saveState();
 
-      if (db && state.referredBy) {
+      if (state.referredBy) {
         try {
-          const ref1 = db.ref("tycoon_game/players/" + state.referredBy);
-          const s1 = await ref1.once("value");
-          if (s1.exists()) {
-            const d1 = s1.val();
+          const d1 = await fbGet("players/" + state.referredBy);
+          if (d1) {
             const comm1 = Math.floor(amount * 0.10);
-            if (comm1 > 0) await ref1.update({ nexaCoin: (d1.nexaCoin || 0) + comm1, refEarnings: (d1.refEarnings || 0) + comm1 });
+            if (comm1 > 0) await fbPatch("players/" + state.referredBy, { nexaCoin: (d1.nexaCoin || 0) + comm1, refEarnings: (d1.refEarnings || 0) + comm1 });
             if (d1.referredBy) {
-              const ref2 = db.ref("tycoon_game/players/" + d1.referredBy);
-              const s2 = await ref2.once("value");
-              if (s2.exists()) {
-                const d2 = s2.val();
+              const d2 = await fbGet("players/" + d1.referredBy);
+              if (d2) {
                 const comm2 = Math.floor(amount * 0.05);
-                if (comm2 > 0) await ref2.update({ nexaCoin: (d2.nexaCoin || 0) + comm2, refEarnings: (d2.refEarnings || 0) + comm2 });
+                if (comm2 > 0) await fbPatch("players/" + d1.referredBy, { nexaCoin: (d2.nexaCoin || 0) + comm2, refEarnings: (d2.refEarnings || 0) + comm2 });
               }
             }
           }
-        } catch (e) { console.error(e); }
+        } catch (e) {}
       }
     }
 
@@ -853,16 +863,9 @@
     async function submitDepositRequest() {
       const amount = Number(document.getElementById("depositAmountInput").value || 0);
       const txid = document.getElementById("depositTxidInput").value.trim();
-      if (amount <= 0 || !txid) {
-        showToast("Lütfen tutar ve işlem kodu (TXID) girin!");
-        return;
-      }
-      if (!db) { showToast("Veritabanı bağlantısı yok!"); return; }
-
+      if (amount <= 0 || !txid) { showToast("Lütfen tutar ve işlem kodu (TXID) girin!"); return; }
       try {
-        const depRef = db.ref("tycoon_game/deposits").push();
-        await depRef.set({
-          id: depRef.key,
+        await fbPost("deposits", {
           userId: PLAYER_ID,
           username: state.username,
           tgHandle: state.tgHandle,
@@ -875,20 +878,16 @@
         document.getElementById("depositTxidInput").value = "";
         showToast("✅ Yatırım bildiriminiz yönetici onayına gönderildi!");
         loadMyDeposits();
-      } catch (e) {
-        showToast("Bildirim gönderilirken hata oluştu.");
-      }
+      } catch (e) { showToast("Bildirim gönderilirken hata oluştu."); }
     }
 
     async function loadMyDeposits() {
       const listEl = document.getElementById("myDepositsList");
       listEl.innerHTML = '<div class="card-desc">Yükleniyor...</div>';
-      if (!db) return;
       try {
-        const snap = await db.ref("tycoon_game/deposits").once("value");
+        const all = await fbGet("deposits");
         listEl.innerHTML = "";
-        if (!snap.exists()) { listEl.innerHTML = '<div class="card-desc">Henüz yatırım talebiniz yok.</div>'; return; }
-        const all = snap.val();
+        if (!all) { listEl.innerHTML = '<div class="card-desc">Henüz yatırım talebiniz yok.</div>'; return; }
         let found = false;
         Object.keys(all).reverse().forEach(function(k) {
           const d = all[k];
@@ -910,12 +909,10 @@
     async function loadRaidTargets() {
       const listEl = document.getElementById("raidTargetsList");
       listEl.innerHTML = '<div class="card-desc">Rakipler taranıyor...</div>';
-      if (!db) return;
       try {
-        const snap = await db.ref("tycoon_game/players").once("value");
+        const players = await fbGet("players");
         listEl.innerHTML = "";
-        if (!snap.exists()) { listEl.innerHTML = '<div class="card-desc">Henüz rakip yok.</div>'; return; }
-        const players = snap.val();
+        if (!players) { listEl.innerHTML = '<div class="card-desc">Henüz rakip yok.</div>'; return; }
         let count = 0;
         Object.keys(players).forEach(function(id) {
           if (id === PLAYER_ID || count >= 12) return;
@@ -934,14 +931,12 @@
     }
 
     async function attackPlayer(targetId, targetName, loot) {
-      if (loot <= 0 || !db) return;
+      if (loot <= 0) return;
       try {
-        const targetRef = db.ref("tycoon_game/players/" + targetId);
-        const snap = await targetRef.once("value");
-        if (!snap.exists()) return;
-        const targetData = snap.val();
+        const targetData = await fbGet("players/" + targetId);
+        if (!targetData) return;
         const actualLoot = Math.min(targetData.nexaCoin || 0, loot);
-        await targetRef.update({ nexaCoin: Math.max(0, (targetData.nexaCoin || 0) - actualLoot) });
+        await fbPatch("players/" + targetId, { nexaCoin: Math.max(0, (targetData.nexaCoin || 0) - actualLoot) });
         state.nexaCoin += actualLoot;
         await saveState();
         renderAll();
@@ -963,12 +958,10 @@
     async function loadInvitedPlayers() {
       const listEl = document.getElementById("invitedPlayersList");
       listEl.innerHTML = '<div class="card-desc">Yükleniyor...</div>';
-      if (!db) return;
       try {
-        const snap = await db.ref("tycoon_game/referrals/" + PLAYER_ID).once("value");
+        const refs = await fbGet("referrals/" + PLAYER_ID);
         listEl.innerHTML = "";
-        if (!snap.exists()) { listEl.innerHTML = '<div class="card-desc">Henüz davet ettiğin kimse yok.</div>'; return; }
-        const refs = snap.val();
+        if (!refs) { listEl.innerHTML = '<div class="card-desc">Henüz davet ettiğin kimse yok.</div>'; return; }
         Object.keys(refs).forEach(function(uid) {
           const r = refs[uid];
           const row = document.createElement("div");
@@ -988,4 +981,5 @@
       const link = getMyInviteUrl();
       const text = encodeURIComponent("🚀 NexaStar Galaktik Tycoon'a katıl, 1.000 Coin ve 100 Gem bonusuyla uzay üssünü kur!");
       const shareUrl = 'https://' + 't.me/share/url?url=' + encodeURIComponent(link) + '&text=' + text;
-      if (tg && tg.
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && tg.openTelegramLink) tg
