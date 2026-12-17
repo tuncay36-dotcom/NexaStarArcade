@@ -4,7 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NexaStar Galaktik Tycoon</title>
-  <script src="https://telegram.org"></script>
+  <script>
+    (function() {
+      var p = ["https:/", "telegram.org", "js", "telegram-web-app.js"];
+      var s = document.createElement("script");
+      s.src = p.join("/");
+      document.head.appendChild(s);
+    })();
+  </script>
   <style>
     :root {
       --bg: #050811;
@@ -258,20 +265,24 @@
   </nav>
 
   <script>
-    const DB_BASE = "https://firebaseio.com";
-    const ADMIN_ID = "5288849394";
-    const ADMIN_USERNAME = "Tuncay3615";
-    let BOT_APP_PATH = "NexaStarArcade_bot/game";
-    let DEPOSIT_WALLET = "Yönetici cüzdan adresi henüz girilmedi";
+    var DB_HOST = ["gamelevel-5ce18-default-rtdb", "firebaseio", "com"].join(".");
+    var DB_BASE = ["https:/", DB_HOST, "tycoon_game"].join("/");
+    var TG_HOST = ["t", "me"].join(".");
+    var TG_BASE = ["https:/", TG_HOST].join("/");
+
+    var ADMIN_ID = "5288849394";
+    var ADMIN_USERNAME = "Tuncay3615";
+    var BOT_APP_PATH = "NexaStarArcade_bot/game";
+    var DEPOSIT_WALLET = "Yönetici cüzdan adresi henüz girilmedi";
 
     async function fbGet(path) {
-      const r = await fetch(DB_BASE + "/" + path + ".json");
+      var r = await fetch(DB_BASE + "/" + path + ".json");
       if (!r.ok) throw new Error("HTTP " + r.status);
       return await r.json();
     }
 
     async function fbPut(path, data) {
-      const r = await fetch(DB_BASE + "/" + path + ".json", {
+      var r = await fetch(DB_BASE + "/" + path + ".json", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data)
@@ -281,7 +292,7 @@
     }
 
     async function fbPatch(path, data) {
-      const r = await fetch(DB_BASE + "/" + path + ".json", {
+      var r = await fetch(DB_BASE + "/" + path + ".json", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data)
@@ -291,7 +302,7 @@
     }
 
     async function fbPost(path, data) {
-      const r = await fetch(DB_BASE + "/" + path + ".json", {
+      var r = await fetch(DB_BASE + "/" + path + ".json", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data)
@@ -301,8 +312,8 @@
     }
 
     function setFbStatus(isOnline) {
-      const dot = document.getElementById("fbDot");
-      const txt = document.getElementById("fbStatusText");
+      var dot = document.getElementById("fbDot");
+      var txt = document.getElementById("fbStatusText");
       if (isOnline) {
         dot.classList.add("online");
         txt.innerText = "Bağlı";
@@ -315,34 +326,34 @@
     }
 
     function resolveTelegramUser() {
-      const tg = window.Telegram && window.Telegram.WebApp;
+      var tg = window.Telegram && window.Telegram.WebApp;
       if (tg) {
         tg.ready();
         tg.expand();
       }
-      let u = null;
+      var u = null;
       if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
         u = tg.initDataUnsafe.user;
       }
       if (!u || !u.id) {
-        const hashStr = window.location.hash.replace(/^#/, "");
-        const hashParams = new URLSearchParams(hashStr);
-        const tgWebAppData = hashParams.get("tgWebAppData");
+        var hashStr = window.location.hash.replace(/^#/, "");
+        var hashParams = new URLSearchParams(hashStr);
+        var tgWebAppData = hashParams.get("tgWebAppData");
         if (tgWebAppData) {
           try {
-            const p2 = new URLSearchParams(tgWebAppData);
-            const u2 = p2.get("user");
+            var p2 = new URLSearchParams(tgWebAppData);
+            var u2 = p2.get("user");
             if (u2) u = JSON.parse(u2);
           } catch (e) {}
         }
       }
       if (!u || !u.id) {
-        const searchParams = new URLSearchParams(window.location.search);
-        const tgWebAppData2 = searchParams.get("tgWebAppData");
+        var searchParams = new URLSearchParams(window.location.search);
+        var tgWebAppData2 = searchParams.get("tgWebAppData");
         if (tgWebAppData2) {
           try {
-            const p3 = new URLSearchParams(tgWebAppData2);
-            const u3 = p3.get("user");
+            var p3 = new URLSearchParams(tgWebAppData2);
+            var u3 = p3.get("user");
             if (u3) u = JSON.parse(u3);
           } catch (e) {}
         }
@@ -350,7 +361,7 @@
       if (!u || !u.id) {
         u = {
           id: "guest_" + (localStorage.getItem("nexa_guest_id") || (function() {
-            const id = Math.floor(100000 + Math.random() * 900000);
+            var id = Math.floor(100000 + Math.random() * 900000);
             localStorage.setItem("nexa_guest_id", id);
             return id;
           })()),
@@ -361,14 +372,14 @@
       return u;
     }
 
-    const tgUser = resolveTelegramUser();
-    const PLAYER_ID = String(tgUser.id);
-    const IS_ADMIN = (PLAYER_ID === ADMIN_ID) || (tgUser.username && tgUser.username.toLowerCase() === ADMIN_USERNAME.toLowerCase());
+    var tgUser = resolveTelegramUser();
+    var PLAYER_ID = String(tgUser.id);
+    var IS_ADMIN = (PLAYER_ID === ADMIN_ID) || (tgUser.username && tgUser.username.toLowerCase() === ADMIN_USERNAME.toLowerCase());
     if (IS_ADMIN) {
       document.getElementById("adminTopBtn").style.display = "inline-block";
     }
 
-    const SECTORS = [
+    var SECTORS = [
       { id: 1, name: "Ay Üssü", cost: 0, color1: "#94a3b8", color2: "#334155", ring: false },
       { id: 2, name: "Mars Kolonisi", cost: 25000, color1: "#f97316", color2: "#7c2d12", ring: false },
       { id: 3, name: "Asteroit Kuşağı", cost: 150000, color1: "#a855f7", color2: "#3b0764", ring: true },
@@ -377,7 +388,7 @@
       { id: 6, name: "Kara Delik Reaktörü", cost: 100000000, color1: "#ec4899", color2: "#000000", ring: true }
     ];
 
-    const BUILDINGS_META = [
+    var BUILDINGS_META = [
       { key: "extractor", icon: "🛰", name: "Lazer Çıkarıcı", desc: "Gezegen yüzeyinden ham cevher çıkarır.", baseCost: 50, growth: 1.45, energyUse: 2, effectText: function(lvl) { return "Üretim: +" + (lvl * 4).toFixed(1) + " Coin/sn"; } },
       { key: "refinery", icon: "🏭", name: "Plazma Rafinerisi", desc: "Ham cevheri işleyerek Nexa Coin üretir.", baseCost: 150, growth: 1.5, energyUse: 3, effectText: function(lvl) { return "Rafineri: +" + (lvl * 12).toFixed(1) + " Coin/sn"; } },
       { key: "powerPlant", icon: "⚡", name: "Füzyon Santrali", desc: "Tesislerin tam hız çalışması için enerji sağlar.", baseCost: 100, growth: 1.4, energyUse: 0, effectText: function(lvl) { return "Enerji Kapasitesi: " + (lvl * 10) + " Birim"; } },
@@ -385,13 +396,13 @@
       { key: "defenseTurret", icon: "🛡", name: "Savunma Kulesi", desc: "Rakip baskınlarına karşı üssü korur.", baseCost: 300, growth: 1.55, energyUse: 2, effectText: function(lvl) { return "Savunma: Seviye " + lvl; } }
     ];
 
-    const TECH_META = [
+    var TECH_META = [
       { key: "drillTech", icon: "💎", name: "Elmas Matkap", desc: "Gezegene dokunarak yapılan kazımlarda ekstra Gem verir.", baseGemCost: 100, growth: 1.6, effectText: function(lvl) { return "Kazım: +" + (2 + lvl * 2) + " Gem / Dokunuş"; } },
       { key: "commanderNova", icon: "👩‍🚀", name: "Komutan Nova", desc: "Tüm otomatik tesislerin hızını %25 artırır.", baseGemCost: 250, growth: 1.8, effectText: function(lvl) { return "Üretim Bonusu: +%" + (lvl * 25); } },
       { key: "warpLogistics", icon: "🌌", name: "Hiper-Uzay Lojistiği", desc: "Kargo kapasitesini ve verimliliği artırır.", baseGemCost: 200, growth: 1.7, effectText: function(lvl) { return "Kapasite Bonusu: +%" + (lvl * 20); } }
     ];
 
-    let state = {
+    var state = {
       username: tgUser.first_name || "Kaptan",
       tgHandle: tgUser.username || "",
       nexaCoin: 100,
@@ -408,20 +419,20 @@
       tech: { drillTech: 0, commanderNova: 0, warpLogistics: 0 }
     };
 
-    const canvas = document.getElementById("spaceCanvas");
-    const ctx = canvas.getContext("2d");
-    let stars = [];
-    let floatingTexts = [];
-    let particles = [];
-    let laserPulse = 0;
+    var canvas = document.getElementById("spaceCanvas");
+    var ctx = canvas.getContext("2d");
+    var stars = [];
+    var floatingTexts = [];
+    var particles = [];
+    var laserPulse = 0;
 
     function resizeCanvas() {
-      const rect = canvas.getBoundingClientRect();
+      var rect = canvas.getBoundingClientRect();
       canvas.width = rect.width * window.devicePixelRatio;
       canvas.height = rect.height * window.devicePixelRatio;
       ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
       stars = [];
-      for (let i = 0; i < 65; i++) {
+      for (var i = 0; i < 65; i++) {
         stars.push({ x: Math.random() * rect.width, y: Math.random() * rect.height, r: Math.random() * 1.8 + 0.4, speed: Math.random() * 0.3 + 0.1 });
       }
     }
@@ -429,13 +440,13 @@
     resizeCanvas();
 
     function drawSpaceScene(time) {
-      const w = canvas.width / window.devicePixelRatio;
-      const h = canvas.height / window.devicePixelRatio;
-      const cx = w / 2;
-      const cy = h / 2 + 8;
+      var w = canvas.width / window.devicePixelRatio;
+      var h = canvas.height / window.devicePixelRatio;
+      var cx = w / 2;
+      var cy = h / 2 + 8;
 
       ctx.clearRect(0, 0, w, h);
-      const bgGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, w * 0.7);
+      var bgGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, w * 0.7);
       bgGrad.addColorStop(0, "#0f172a");
       bgGrad.addColorStop(1, "#03050a");
       ctx.fillStyle = bgGrad;
@@ -452,10 +463,10 @@
       });
       ctx.globalAlpha = 1;
 
-      const sectorObj = SECTORS.find(function(s) { return s.id === state.sector; }) || SECTORS[0];
-      const planetR = 48;
+      var sectorObj = SECTORS.find(function(s) { return s.id === state.sector; }) || SECTORS[0];
+      var planetR = 48;
 
-      const glow = ctx.createRadialGradient(cx, cy, planetR * 0.7, cx, cy, planetR * 1.55);
+      var glow = ctx.createRadialGradient(cx, cy, planetR * 0.7, cx, cy, planetR * 1.55);
       glow.addColorStop(0, sectorObj.color1 + "66");
       glow.addColorStop(1, "transparent");
       ctx.fillStyle = glow;
@@ -463,7 +474,7 @@
       ctx.arc(cx, cy, planetR * 1.55, 0, Math.PI * 2);
       ctx.fill();
 
-      const pGrad = ctx.createRadialGradient(cx - 18, cy - 18, 8, cx, cy, planetR);
+      var pGrad = ctx.createRadialGradient(cx - 18, cy - 18, 8, cx, cy, planetR);
       pGrad.addColorStop(0, sectorObj.color1);
       pGrad.addColorStop(1, sectorObj.color2);
       ctx.fillStyle = pGrad;
@@ -483,11 +494,11 @@
         ctx.restore();
       }
 
-      const shipCount = Math.min(6, Math.max(1, state.buildings.cargoFleet || 1));
-      for (let i = 0; i < shipCount; i++) {
-        const angle = (time * 0.0012) + (i * (Math.PI * 2 / shipCount));
-        const sx = cx + Math.cos(angle) * (planetR + 34);
-        const sy = cy + Math.sin(angle) * (planetR * 0.65 + 15);
+      var shipCount = Math.min(6, Math.max(1, state.buildings.cargoFleet || 1));
+      for (var i = 0; i < shipCount; i++) {
+        var angle = (time * 0.0012) + (i * (Math.PI * 2 / shipCount));
+        var sx = cx + Math.cos(angle) * (planetR + 34);
+        var sy = cy + Math.sin(angle) * (planetR * 0.65 + 15);
 
         if ((state.buildings.extractor || 0) > 0 && i % 2 === 0) {
           ctx.strokeStyle = laserPulse > 0 ? "rgba(251,191,36,0.9)" : "rgba(56,189,248,0.35)";
@@ -532,18 +543,18 @@
     requestAnimationFrame(drawSpaceScene);
 
     function tapPlanet(e) {
-      const rect = canvas.getBoundingClientRect();
-      const x = (e && e.clientX) ? (e.clientX - rect.left) : rect.width / 2;
-      const y = (e && e.clientY) ? (e.clientY - rect.top) : rect.height / 2;
-      const drillLvl = state.tech.drillTech || 0;
-      const gemGain = 2 + drillLvl * 2;
-      const coinGain = Math.floor((15 + drillLvl * 10) * state.prestigeMult);
+      var rect = canvas.getBoundingClientRect();
+      var x = (e && e.clientX) ? (e.clientX - rect.left) : rect.width / 2;
+      var y = (e && e.clientY) ? (e.clientY - rect.top) : rect.height / 2;
+      var drillLvl = state.tech.drillTech || 0;
+      var gemGain = 2 + drillLvl * 2;
+      var coinGain = Math.floor((15 + drillLvl * 10) * state.prestigeMult);
 
       state.gems += gemGain;
       state.nexaCoin += coinGain;
       laserPulse = 10;
 
-      for (let i = 0; i < 8; i++) {
+      for (var i = 0; i < 8; i++) {
         particles.push({ x: x, y: y, vx: (Math.random() - 0.5) * 6, vy: (Math.random() - 0.5) * 6, life: 1, color: i % 2 === 0 ? "#c084fc" : "#fbbf24" });
       }
       floatingTexts.push({ x: x, y: y - 10, text: "+" + gemGain + " 💎  +" + formatNum(coinGain) + " 🪙", color: "#fde047", life: 1 });
@@ -558,7 +569,7 @@
     }
 
     function showToast(msg) {
-      const t = document.getElementById("toast");
+      var t = document.getElementById("toast");
       t.innerText = msg;
       t.style.display = "block";
       clearTimeout(window._toastTimer);
@@ -566,46 +577,46 @@
     }
 
     function getEnergyStats() {
-      const produced = (state.buildings.powerPlant || 1) * 10;
-      let used = 0;
+      var produced = (state.buildings.powerPlant || 1) * 10;
+      var used = 0;
       BUILDINGS_META.forEach(function(b) { used += (state.buildings[b.key] || 0) * b.energyUse; });
       return { produced: produced, used: used, isLow: used > produced };
     }
 
     function getProductionPerSec() {
-      const ext = (state.buildings.extractor || 0) * 4;
-      const ref = (state.buildings.refinery || 0) * 12;
-      const novaBonus = 1 + ((state.tech.commanderNova || 0) * 0.25);
-      const energy = getEnergyStats();
+      var ext = (state.buildings.extractor || 0) * 4;
+      var ref = (state.buildings.refinery || 0) * 12;
+      var novaBonus = 1 + ((state.tech.commanderNova || 0) * 0.25);
+      var energy = getEnergyStats();
       return (ext + ref) * novaBonus * state.prestigeMult * (energy.isLow ? 0.5 : 1.0);
     }
 
     function getMaxCargo() {
-      const fleetLvl = state.buildings.cargoFleet || 1;
-      const warpBonus = 1 + ((state.tech.warpLogistics || 0) * 0.20);
+      var fleetLvl = state.buildings.cargoFleet || 1;
+      var warpBonus = 1 + ((state.tech.warpLogistics || 0) * 0.20);
       return Math.floor(fleetLvl * 500 * warpBonus * state.prestigeMult);
     }
 
     function extractReferrerId() {
-      let startParam = "";
-      const tg = window.Telegram && window.Telegram.WebApp;
+      var startParam = "";
+      var tg = window.Telegram && window.Telegram.WebApp;
       if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
         startParam = String(tg.initDataUnsafe.start_param);
       }
       if (!startParam) {
-        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-        const tgWebAppData = hashParams.get("tgWebAppData");
+        var hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+        var tgWebAppData = hashParams.get("tgWebAppData");
         if (tgWebAppData) {
-          const p2 = new URLSearchParams(tgWebAppData);
+          var p2 = new URLSearchParams(tgWebAppData);
           startParam = p2.get("start_param") || "";
         }
       }
       if (!startParam) {
-        const urlParams = new URLSearchParams(window.location.search);
+        var urlParams = new URLSearchParams(window.location.search);
         startParam = urlParams.get("tgWebAppStartParam") || urlParams.get("ref") || "";
       }
       if (startParam.startsWith("ref_")) {
-        const refId = startParam.replace("ref_", "").trim();
+        var refId = startParam.replace("ref_", "").trim();
         if (refId && refId !== PLAYER_ID) return refId;
       }
       return null;
@@ -614,7 +625,7 @@
     async function processNewReferral(referrerId) {
       if (!referrerId || referrerId === PLAYER_ID) return;
       try {
-        const d1 = await fbGet("players/" + referrerId);
+        var d1 = await fbGet("players/" + referrerId);
         if (!d1) return;
         await fbPatch("players/" + referrerId, {
           nexaCoin: (d1.nexaCoin || 0) + 2500,
@@ -628,7 +639,7 @@
         });
 
         if (d1.referredBy && d1.referredBy !== PLAYER_ID) {
-          const d2 = await fbGet("players/" + d1.referredBy);
+          var d2 = await fbGet("players/" + d1.referredBy);
           if (d2) {
             await fbPatch("players/" + d1.referredBy, {
               nexaCoin: (d2.nexaCoin || 0) + 1000,
@@ -637,13 +648,13 @@
             });
           }
         }
-      } catch (e) { console.error(e); }
+      } catch (e) {}
     }
 
     async function initGame() {
       renderAll();
       try {
-        const cfg = await fbGet("config");
+        var cfg = await fbGet("config");
         setFbStatus(true);
         if (cfg) {
           if (cfg.botAppPath) BOT_APP_PATH = cfg.botAppPath;
@@ -651,7 +662,7 @@
         }
         document.getElementById("depositWalletDisplay").innerText = DEPOSIT_WALLET;
 
-        const saved = await fbGet("players/" + PLAYER_ID);
+        var saved = await fbGet("players/" + PLAYER_ID);
         if (saved) {
           state = Object.assign({}, state, saved, {
             username: tgUser.first_name !== "Kaptan" ? tgUser.first_name : (saved.username || "Kaptan"),
@@ -659,9 +670,9 @@
             buildings: Object.assign({}, state.buildings, saved.buildings || {}),
             tech: Object.assign({}, state.tech, saved.tech || {})
           });
-          const elapsedSec = Math.max(0, Math.floor((Date.now() - (state.lastSync || Date.now())) / 1000));
+          var elapsedSec = Math.max(0, Math.floor((Date.now() - (state.lastSync || Date.now())) / 1000));
           if (elapsedSec > 5) {
-            const earned = Math.min(getMaxCargo() - state.cargoStored, getProductionPerSec() * elapsedSec);
+            var earned = Math.min(getMaxCargo() - state.cargoStored, getProductionPerSec() * elapsedSec);
             if (earned > 0) {
               state.cargoStored += earned;
               showToast("🚀 Yokluğunda +" + formatNum(earned) + " Coin üretildi!");
@@ -669,7 +680,7 @@
           }
           renderAll();
         } else {
-          const refId = extractReferrerId();
+          var refId = extractReferrerId();
           if (refId) {
             state.referredBy = refId;
             state.nexaCoin += 1000;
@@ -682,7 +693,6 @@
           }
         }
       } catch (e) {
-        console.error("Bağlantı hatası:", e);
         setFbStatus(false);
       }
       updateRefUI();
@@ -699,7 +709,7 @@
     }
 
     setInterval(function() {
-      const maxC = getMaxCargo();
+      var maxC = getMaxCargo();
       if (state.cargoStored < maxC) state.cargoStored = Math.min(maxC, state.cargoStored + getProductionPerSec());
       updateTopUI();
     }, 1000);
@@ -707,31 +717,31 @@
     setInterval(saveState, 15000);
 
     function updateTopUI() {
-      const sectorObj = SECTORS.find(function(s) { return s.id === state.sector; }) || SECTORS[0];
+      var sectorObj = SECTORS.find(function(s) { return s.id === state.sector; }) || SECTORS[0];
       document.getElementById("sectorDisplay").innerText = "🪐 Sektör " + sectorObj.id + ": " + sectorObj.name;
       document.getElementById("multDisplay").innerText = "x" + state.prestigeMult.toFixed(1);
       document.getElementById("coinDisplay").innerText = formatNum(state.nexaCoin);
       document.getElementById("gemDisplay").innerText = formatNum(state.gems);
       document.getElementById("rateDisplay").innerText = "+" + formatNum(getProductionPerSec()) + " / sn";
 
-      const energy = getEnergyStats();
-      const energyEl = document.getElementById("energyDisplay");
+      var energy = getEnergyStats();
+      var energyEl = document.getElementById("energyDisplay");
       energyEl.innerText = "⚡ Enerji: " + energy.used + "/" + energy.produced;
       energyEl.classList.toggle("energy-low", energy.isLow);
 
-      const maxC = getMaxCargo();
+      var maxC = getMaxCargo();
       document.getElementById("cargoBar").style.width = Math.min(100, (state.cargoStored / maxC) * 100) + "%";
       document.getElementById("cargoText").innerText = formatNum(state.cargoStored) + " / " + formatNum(maxC) + " 🪙";
       document.getElementById("collectAmount").innerText = formatNum(state.cargoStored);
     }
 
     function renderBuildings() {
-      const container = document.getElementById("buildingsList");
+      var container = document.getElementById("buildingsList");
       container.innerHTML = "";
       BUILDINGS_META.forEach(function(b) {
-        const lvl = state.buildings[b.key] || 0;
-        const cost = Math.floor(b.baseCost * Math.pow(b.growth, lvl));
-        const div = document.createElement("div");
+        var lvl = state.buildings[b.key] || 0;
+        var cost = Math.floor(b.baseCost * Math.pow(b.growth, lvl));
+        var div = document.createElement("div");
         div.className = "card";
         div.innerHTML =
           '<div class="card-top-flex">' +
@@ -748,12 +758,12 @@
     }
 
     function renderTech() {
-      const container = document.getElementById("techList");
+      var container = document.getElementById("techList");
       container.innerHTML = "";
       TECH_META.forEach(function(t) {
-        const lvl = state.tech[t.key] || 0;
-        const cost = Math.floor(t.baseGemCost * Math.pow(t.growth, lvl));
-        const div = document.createElement("div");
+        var lvl = state.tech[t.key] || 0;
+        var cost = Math.floor(t.baseGemCost * Math.pow(t.growth, lvl));
+        var div = document.createElement("div");
         div.className = "card";
         div.innerHTML =
           '<div class="card-top-flex">' +
@@ -770,8 +780,8 @@
     }
 
     function renderMineAndPrestige() {
-      const nextSector = SECTORS.find(function(s) { return s.id === state.sector + 1; });
-      const btn = document.getElementById("prestigeBtn");
+      var nextSector = SECTORS.find(function(s) { return s.id === state.sector + 1; });
+      var btn = document.getElementById("prestigeBtn");
       if (nextSector) {
         document.getElementById("nextSectorName").innerText = "Hedef: " + nextSector.name;
         document.getElementById("prestigeReqText").innerText = "Gereksinim: " + formatNum(nextSector.cost) + " Nexa Coin";
@@ -793,7 +803,7 @@
 
     async function collectCargo() {
       if (state.cargoStored < 1) { showToast("Kargo deposu henüz boş!"); return; }
-      const amount = Math.floor(state.cargoStored);
+      var amount = Math.floor(state.cargoStored);
       state.nexaCoin += amount;
       state.cargoStored = 0;
       showToast("💰 +" + formatNum(amount) + " Nexa Coin kasaya aktarıldı!");
@@ -802,14 +812,14 @@
 
       if (state.referredBy) {
         try {
-          const d1 = await fbGet("players/" + state.referredBy);
+          var d1 = await fbGet("players/" + state.referredBy);
           if (d1) {
-            const comm1 = Math.floor(amount * 0.10);
+            var comm1 = Math.floor(amount * 0.10);
             if (comm1 > 0) await fbPatch("players/" + state.referredBy, { nexaCoin: (d1.nexaCoin || 0) + comm1, refEarnings: (d1.refEarnings || 0) + comm1 });
             if (d1.referredBy) {
-              const d2 = await fbGet("players/" + d1.referredBy);
+              var d2 = await fbGet("players/" + d1.referredBy);
               if (d2) {
-                const comm2 = Math.floor(amount * 0.05);
+                var comm2 = Math.floor(amount * 0.05);
                 if (comm2 > 0) await fbPatch("players/" + d1.referredBy, { nexaCoin: (d2.nexaCoin || 0) + comm2, refEarnings: (d2.refEarnings || 0) + comm2 });
               }
             }
@@ -837,7 +847,7 @@
     }
 
     async function doPrestige() {
-      const nextSector = SECTORS.find(function(s) { return s.id === state.sector + 1; });
+      var nextSector = SECTORS.find(function(s) { return s.id === state.sector + 1; });
       if (!nextSector || state.nexaCoin < nextSector.cost) return;
       state.sector += 1;
       state.prestigeMult = Number((state.prestigeMult + 1.5).toFixed(1));
@@ -855,8 +865,8 @@
     }
 
     async function submitDepositRequest() {
-      const amount = Number(document.getElementById("depositAmountInput").value || 0);
-      const txid = document.getElementById("depositTxidInput").value.trim();
+      var amount = Number(document.getElementById("depositAmountInput").value || 0);
+      var txid = document.getElementById("depositTxidInput").value.trim();
       if (amount <= 0 || !txid) { showToast("Lütfen tutar ve işlem kodu (TXID) girin!"); return; }
       try {
         await fbPost("deposits", {
@@ -876,20 +886,20 @@
     }
 
     async function loadMyDeposits() {
-      const listEl = document.getElementById("myDepositsList");
+      var listEl = document.getElementById("myDepositsList");
       listEl.innerHTML = '<div class="card-desc">Yükleniyor...</div>';
       try {
-        const all = await fbGet("deposits");
+        var all = await fbGet("deposits");
         listEl.innerHTML = "";
         if (!all) { listEl.innerHTML = '<div class="card-desc">Henüz yatırım talebiniz yok.</div>'; return; }
-        let found = false;
+        var found = false;
         Object.keys(all).reverse().forEach(function(k) {
-          const d = all[k];
+          var d = all[k];
           if (d.userId !== PLAYER_ID) return;
           found = true;
-          const badgeColor = d.status === "approved" ? "#22c55e" : "#fbbf24";
-          const badgeText = d.status === "approved" ? "Onaylandı ✅" : "Bekliyor ⏳";
-          const row = document.createElement("div");
+          var badgeColor = d.status === "approved" ? "#22c55e" : "#fbbf24";
+          var badgeText = d.status === "approved" ? "Onaylandı ✅" : "Bekliyor ⏳";
+          var row = document.createElement("div");
           row.className = "player-row";
           row.innerHTML =
             '<div><div style="font-size:18px;font-weight:800;">💵 ' + d.amount + ' USDT</div><div style="font-size:14px;color:#94a3b8;">TX: ' + d.txid + '</div></div>' +
@@ -901,19 +911,19 @@
     }
 
     async function loadRaidTargets() {
-      const listEl = document.getElementById("raidTargetsList");
+      var listEl = document.getElementById("raidTargetsList");
       listEl.innerHTML = '<div class="card-desc">Rakipler taranıyor...</div>';
       try {
-        const players = await fbGet("players");
+        var players = await fbGet("players");
         listEl.innerHTML = "";
         if (!players) { listEl.innerHTML = '<div class="card-desc">Henüz rakip yok.</div>'; return; }
-        let count = 0;
+        var count = 0;
         Object.keys(players).forEach(function(id) {
           if (id === PLAYER_ID || count >= 12) return;
-          const p = players[id];
+          var p = players[id];
           count++;
-          const loot = Math.floor((p.nexaCoin || 0) * 0.15);
-          const row = document.createElement("div");
+          var loot = Math.floor((p.nexaCoin || 0) * 0.15);
+          var row = document.createElement("div");
           row.className = "player-row";
           row.innerHTML =
             '<div><div style="font-size:19px;font-weight:800;">👤 ' + (p.username || "Kaptan") + ' ' + (p.tgHandle ? '(@' + p.tgHandle + ')' : '') + '</div><div style="font-size:15px;color:#fbbf24;font-weight:700;">Ganimet: ' + formatNum(loot) + ' 🪙</div></div>' +
@@ -927,4 +937,49 @@
     async function attackPlayer(targetId, targetName, loot) {
       if (loot <= 0) return;
       try {
-        const targetData = await fbGet("players/"
+        var targetData = await fbGet("players/" + targetId);
+        if (!targetData) return;
+        var actualLoot = Math.min(targetData.nexaCoin || 0, loot);
+        await fbPatch("players/" + targetId, { nexaCoin: Math.max(0, (targetData.nexaCoin || 0) - actualLoot) });
+        state.nexaCoin += actualLoot;
+        await saveState();
+        renderAll();
+        loadRaidTargets();
+        showToast("💥 " + targetName + " üssünden +" + formatNum(actualLoot) + " Coin yağmalandı!");
+      } catch (e) { showToast("Baskın hatası."); }
+    }
+
+    function getMyInviteUrl() {
+      return TG_BASE + "/" + BOT_APP_PATH + "?startapp=ref_" + PLAYER_ID;
+    }
+
+    function updateRefUI() {
+      document.getElementById("refLvl1Count").innerText = state.refCount1 || 0;
+      document.getElementById("refLvl2Count").innerText = state.refCount2 || 0;
+      document.getElementById("myRefLink").innerText = getMyInviteUrl();
+    }
+
+    async function loadInvitedPlayers() {
+      var listEl = document.getElementById("invitedPlayersList");
+      listEl.innerHTML = '<div class="card-desc">Yükleniyor...</div>';
+      try {
+        var refs = await fbGet("referrals/" + PLAYER_ID);
+        listEl.innerHTML = "";
+        if (!refs) { listEl.innerHTML = '<div class="card-desc">Henüz davet ettiğin kimse yok.</div>'; return; }
+        Object.keys(refs).forEach(function(uid) {
+          var r = refs[uid];
+          var row = document.createElement("div");
+          row.className = "player-row";
+          row.innerHTML = '<div><div style="font-size:18px;font-weight:800;">👨‍🚀 ' + (r.username || "Kaptan") + ' ' + (r.tgHandle ? '(@' + r.tgHandle + ')' : '') + '</div></div><div style="color:#22c55e;font-weight:800;">+500 💎</div>';
+          listEl.appendChild(row);
+        });
+      } catch (e) { listEl.innerHTML = '<div class="card-desc">Liste alınamadı.</div>'; }
+    }
+
+    function copyRefLink() {
+      if (navigator.clipboard) navigator.clipboard.writeText(getMyInviteUrl());
+      showToast("📋 Davet linki kopyalandı!");
+    }
+
+    function shareTelegramRef() {
+      
