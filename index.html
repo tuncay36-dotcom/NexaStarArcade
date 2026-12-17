@@ -1,797 +1,1063 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NexaStar 3D</title>
-  <script>
-    var s = document.createElement("script");
-    s.src = "https://telegram.org" + "/js/telegram-web-app.js";
-    document.head.appendChild(s);
-  </script>
+  <title>NexaStar Galaktik Tycoon</title>
+  <script src="https://telegram.org"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-    body { background: #020617; color: #f8fafc; font-family: system-ui, sans-serif; overflow: hidden; height: 100vh; }
-    #canvas3d { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; touch-action: none; }
-    .top-hud { position: fixed; top: 10px; left: 10px; right: 10px; z-index: 10; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; pointer-events: none; }
-    .stat-box { background: rgba(15, 23, 42, 0.92); border: 1.5px solid rgba(56, 189, 248, 0.4); padding: 8px 12px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; }
-    .stat-label { font-size: 12px; font-weight: 800; color: #94a3b8; }
-    .stat-big-num { font-size: 30px; font-weight: 900; line-height: 1.1; margin-top: 2px; }
-    .gold-text { color: #fbbf24; } .green-text { color: #4ade80; } .cyan-text { color: #38bdf8; }
-    .sub-hud { position: fixed; top: 80px; left: 10px; right: 10px; z-index: 10; display: flex; gap: 8px; pointer-events: none; }
-    .sub-pill { flex: 1; background: rgba(15, 23, 42, 0.9); border: 1.5px solid rgba(251, 191, 36, 0.4); border-radius: 12px; padding: 5px 10px; text-align: center; font-size: 14px; font-weight: 800; }
-    .sub-pill strong { font-size: 22px; font-weight: 900; }
-    .run-hud { position: fixed; top: 132px; left: 50%; transform: translateX(-50%); z-index: 10; background: rgba(15, 23, 42, 0.92); border: 2px solid #38bdf8; padding: 7px 16px; border-radius: 999px; font-size: 15px; font-weight: 900; pointer-events: none; white-space: nowrap; }
-    .announce-bar { position: fixed; top: 130px; left: 10px; right: 10px; z-index: 10; background: rgba(251, 191, 36, 0.2); border: 1.5px solid #fbbf24; color: #fde68a; border-radius: 12px; padding: 6px 12px; font-size: 13px; font-weight: 700; text-align: center; pointer-events: none; }
-    .hidden { display: none !important; }
-    .center-overlay { position: fixed; inset: 0; top: 126px; bottom: 72px; z-index: 20; background: rgba(2, 6, 23, 0.85); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; text-align: center; overflow-y: auto; }
-    .brand-title { font-size: 36px; font-weight: 900; background: linear-gradient(135deg, #38bdf8, #a855f7, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 4px; }
-    .subtitle { color: #e2e8f0; font-size: 15px; font-weight: 700; max-width: 330px; margin-bottom: 14px; }
-    .btn-primary { width: 100%; max-width: 320px; padding: 15px; margin: 5px 0; border: none; border-radius: 16px; font-size: 17px; font-weight: 900; color: #020617; background: linear-gradient(135deg, #38bdf8, #fbbf24); cursor: pointer; }
-    .btn-primary:disabled { opacity: 0.45; }
-    .btn-glass { width: 100%; max-width: 320px; padding: 13px; margin: 5px 0; border: 1.5px solid rgba(148, 163, 184, 0.35); border-radius: 16px; background: rgba(30, 41, 59, 0.9); color: #f8fafc; font-size: 15px; font-weight: 800; cursor: pointer; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 25; background: rgba(9, 13, 26, 0.98); border-top: 2px solid rgba(56, 189, 248, 0.35); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 2px 12px; text-align: center; }
-    .nav-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; color: #94a3b8; cursor: pointer; }
-    .nav-btn span:first-child { font-size: 22px; }
-    .nav-btn.active { color: #38bdf8; }
-    .modal-panel { position: fixed; inset: 0; top: 126px; bottom: 72px; z-index: 22; background: rgba(2, 6, 23, 0.98); padding: 14px 14px 24px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; }
-    .modal-panel h2 { font-size: 21px; font-weight: 900; color: #fbbf24; margin: 6px 0 10px; }
-    .card { width: 100%; max-width: 400px; background: rgba(30, 41, 59, 0.88); border: 1.5px solid rgba(148, 163, 184, 0.25); border-radius: 16px; padding: 13px 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .card-col { width: 100%; max-width: 400px; background: rgba(30, 41, 59, 0.88); border: 1.5px solid rgba(148, 163, 184, 0.25); border-radius: 16px; padding: 15px; margin-bottom: 12px; }
-    .card-title { font-size: 15px; font-weight: 800; color: #fff; }
-    .card-sub { font-size: 13px; color: #cbd5e1; margin-top: 3px; word-break: break-all; }
-    .btn-small { background: linear-gradient(135deg, #0284c7, #2563eb); border: none; border-radius: 12px; padding: 10px 13px; color: #fff; font-size: 14px; font-weight: 900; cursor: pointer; white-space: nowrap; }
-    .btn-stars { background: linear-gradient(135deg, #f59e0b, #d97706); color: #030712; }
-    .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
-    .btn-red { background: linear-gradient(135deg, #ef4444, #b91c1c); }
-    input { width: 100%; padding: 12px; margin: 6px 0; border-radius: 12px; border: 1.5px solid #475569; background: #0f172a; color: #fff; font-size: 14px; font-weight: 700; user-select: text; -webkit-user-select: text; }
-    .admin-grid { width: 100%; max-width: 400px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .admin-kpi { background: rgba(15, 23, 42, 0.95); border: 1.5px solid rgba(251, 191, 36, 0.35); border-radius: 12px; padding: 10px 6px; text-align: center; }
-    .admin-kpi strong { display: block; font-size: 20px; color: #fbbf24; margin-top: 2px; }
-    .admin-tabs { width: 100%; max-width: 400px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 12px; }
-    .admin-tab-btn { padding: 9px 4px; border-radius: 10px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
-    .admin-tab-btn.active { background: #fbbf24; color: #020617; border-color: #fbbf24; }
-    .wheel-wrapper { position: relative; width: 250px; height: 250px; margin: 6px auto 12px; display: flex; align-items: center; justify-content: center; }
-    .wheel-outer-ring { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, #1e293b 60%, #fbbf24 65%, #b45309 100%); }
-    .wheel-svg { width: 228px; height: 228px; border-radius: 50%; z-index: 2; transition: transform 3.8s cubic-bezier(0.12, 0.85, 0.18, 1); }
-    .wheel-pointer { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 6; width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 28px solid #ef4444; }
-    .wheel-hub { position: absolute; z-index: 5; width: 58px; height: 58px; border-radius: 50%; background: #fbbf24; border: 4px solid #0f172a; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; color: #0f172a; }
+    :root {
+      --bg: #080c17;
+      --card: #121a2f;
+      --card-border: #253459;
+      --primary: #38bdf8;
+      --gold: #fbbf24;
+      --gem: #a855f7;
+      --green: #22c55e;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 18px;
+      line-height: 1.45;
+      padding-bottom: 105px;
+      overflow-x: hidden;
+    }
+
+    /* Üst Bilgi Paneli */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(8, 12, 23, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--card-border);
+      padding: 14px 16px;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .sector-badge {
+      background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .mult-badge {
+      background: #422006;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .gold-text { color: var(--gold); }
+    .gem-text { color: var(--gem); }
+    .blue-text { color: var(--primary); }
+    .green-text { color: var(--green); }
+
+    /* Üretim ve Kargo Durum Çubuğu */
+    .production-banner {
+      margin: 14px 16px 0;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .prod-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .prod-rate {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .energy-status {
+      font-size: 16px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--green);
+    }
+
+    .energy-low {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--red);
+    }
+
+    .cargo-bar-bg {
+      width: 100%;
+      height: 18px;
+      background: #090d16;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      margin-bottom: 12px;
+    }
+
+    .cargo-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      transition: width 0.3s ease;
+    }
+
+    .collect-btn {
+      width: 100%;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: 900;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #000;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+    }
+
+    .collect-btn:active { transform: scale(0.98); }
+
+    /* Sekme İçerikleri */
+    .tab-content {
+      display: none;
+      padding: 16px;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+
+    /* Tesis & Yükseltme Kartları */
+    .card {
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .lvl-pill {
+      background: #1e293b;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 4px 12px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .card-desc {
+      font-size: 16px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .card-effect {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--green);
+      margin-bottom: 14px;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 15px;
+      font-size: 19px;
+      font-weight: 800;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .action-btn:disabled {
+      background: #1e293b;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    .action-btn.gem-btn {
+      background: linear-gradient(135deg, #7e22ce, #6b21a8);
+    }
+
+    .action-btn.star-btn {
+      background: linear-gradient(135deg, #eab308, #ca8a04);
+      color: #000;
+    }
+
+    .action-btn.prestige-btn {
+      background: linear-gradient(135deg, #ec4899, #be185d);
+    }
+
+    /* Alt Navigasyon Menüsü */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0b1120;
+      border-top: 2px solid var(--card-border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px;
+      z-index: 100;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 2px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      gap: 4px;
+    }
+
+    .nav-item span.icon {
+      font-size: 24px;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    /* Bildirim Kutusu */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      border: 2px solid var(--primary);
+      color: #fff;
+      padding: 14px 22px;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 800;
+      z-index: 999;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+      text-align: center;
+      width: 90%;
+      max-width: 420px;
+    }
+
+    /* Liderlik & Raid Listesi */
+    .player-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      border: 1.5px solid var(--card-border);
+      padding: 14px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+
+    .raid-mini-btn {
+      padding: 10px 16px;
+      font-size: 17px;
+      font-weight: 800;
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .tap-mine-area {
+      background: radial-gradient(circle, #1e3a8a 0%, #0f172a 80%);
+      border: 3px solid var(--gem);
+      border-radius: 22px;
+      padding: 28px 16px;
+      text-align: center;
+      margin-bottom: 18px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tap-mine-area:active {
+      transform: scale(0.97);
+    }
   </style>
 </head>
 <body>
-  <canvas id="canvas3d"></canvas>
 
-  <div class="top-hud">
-    <div class="stat-box"><span class="stat-label">🪙 NEXA COIN</span><span class="stat-big-num green-text" id="hudBalance">0.00</span></div>
-    <div class="stat-box"><span class="stat-label">💎 GAME GEMS</span><span class="stat-big-num gold-text" id="hudVault">250</span></div>
+  <div id="toast" class="toast"></div>
+
+  <!-- ÜST PANEL -->
+  <div class="top-bar">
+    <div class="header-row">
+      <div class="sector-badge" id="sectorDisplay">🪐 Sektör 1: Ay Üssü</div>
+      <div class="mult-badge" id="multDisplay">Çarpan: x1.0</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">🪙 Nexa Coin</div>
+        <div class="stat-val gold-text" id="coinDisplay">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">💎 Game Gems</div>
+        <div class="stat-val gem-text" id="gemDisplay">250</div>
+      </div>
+    </div>
   </div>
 
-  <div class="sub-hud">
-    <div class="sub-pill">⚡ Energy: <strong class="cyan-text" id="hudEnergy">5/5</strong></div>
-    <div class="sub-pill">🎰 Spins: <strong class="gold-text" id="hudSpins">3</strong></div>
+  <!-- CANLI ÜRETİM VE KARGO DEPOSU -->
+  <div class="production-banner">
+    <div class="prod-top">
+      <div class="prod-rate" id="rateDisplay">+0.0 / sn</div>
+      <div class="energy-status" id="energyDisplay">⚡ Enerji: 10/10</div>
+    </div>
+    <div style="display:flex; justify-content:space-between; font-size:15px; margin-bottom:6px; color:#cbd5e1; font-weight:700;">
+      <span>🚀 Kargo Filosu Deposu</span>
+      <span id="cargoText">0 / 500 🪙</span>
+    </div>
+    <div class="cargo-bar-bg">
+      <div class="cargo-bar-fill" id="cargoBar"></div>
+    </div>
+    <button class="collect-btn" onclick="collectCargo()">
+      💰 Kargoyu Ana Kasaya Aktar (<span id="collectAmount">0</span> 🪙)
+    </button>
   </div>
 
-  <div id="liveRunHud" class="run-hud hidden">❤️❤️❤️ | 0m | +0 💎</div>
-  <div id="announceBar" class="announce-bar hidden"></div>
-
-  <div id="homeOverlay" class="center-overlay">
-    <div class="brand-title">NEXASTAR 3D</div>
-    <div class="subtitle" id="runScoreHud">Best: 0m | Mining: 1.50/hr</div>
-    <button class="btn-primary" id="playBtn" onclick="start3DRun()">🚀 START 3D RACE (-1 ⚡)</button>
-    <button class="btn-glass" onclick="openPanel('mining')">⛏️ Mining & VIP Wheel (<span id="spinCountBtn">3</span>)</button>
-    <button class="btn-glass" style="border-color:#f59e0b;color:#fde047;" onclick="openPanel('stars')">⭐ Telegram Stars Store</button>
-    <button class="btn-glass" onclick="openPanel('friends')">🎁 Invite Friends (<span id="refCountBtn">0</span> Refs)</button>
-    <button id="adminMenuBtn" class="btn-glass hidden" style="border-color:#ef4444;color:#fca5a5;" onclick="openPanel('admin')">⚙️ Admin Control Panel</button>
+  <!-- 1. SEKME: ÜS & TESİSLER -->
+  <div id="tab-base" class="tab-content active">
+    <div class="section-title">🏭 Galaktik Üs Tesisleri</div>
+    <div id="buildingsList"></div>
   </div>
 
-  <div id="resultOverlay" class="center-overlay hidden">
-    <div class="brand-title">RUN COMPLETE</div>
-    <div class="subtitle" id="resultSummary">Collected Gems: +0 💎</div>
-    <button class="btn-primary" onclick="start3DRun()">🔄 RACE AGAIN (-1 ⚡)</button>
-    <button class="btn-glass" style="border-color:#f59e0b;color:#fde047;" onclick="openPanel('stars')">⭐ Upgrade Ship (Stars)</button>
-    <button class="btn-glass" onclick="goHome()">🏠 Main Base</button>
+  <!-- 2. SEKME: DERİN KAZI & GÖREVLER -->
+  <div id="tab-mine" class="tab-content">
+    <div class="section-title">⛏ Manuel Kristal Kazımı</div>
+    <div class="tap-mine-area" onclick="manualMine()">
+      <div style="font-size: 54px; margin-bottom: 8px;">💎</div>
+      <div style="font-size: 22px; font-weight: 900; color: #fff;">ASTEROİD KAZ</div>
+      <div style="font-size: 16px; color: #cbd5e1; margin-top: 6px;">
+        Dokunarak anında <b class="gem-text">+<span id="tapPowerDisplay">2</span> Gem</b> ve <b class="gold-text">+<span id="tapCoinDisplay">15</span> Coin</b> çıkar!
+      </div>
+    </div>
+
+    <div class="section-title">🌌 Gezegen Göçü (Prestij)</div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title" id="nextSectorName">Hedef: Mars Kolonisi</div>
+        <div class="lvl-pill">Kalıcı +x1.5 Çarpan</div>
+      </div>
+      <div class="card-desc">
+        Tüm tesislerini geliştirip yeni gezegene göç ettiğinde üssün sıfırlanır ancak tüm gelirlerin kalıcı olarak katlanır.
+      </div>
+      <div class="card-effect" id="prestigeReqText">Gereksinim: 25.000 Nexa Coin</div>
+      <button class="action-btn prestige-btn" id="prestigeBtn" onclick="doPrestige()">
+        🚀 Yeni Gezegene Göç Et
+      </button>
+    </div>
   </div>
 
-  <div id="panelModal" class="modal-panel hidden"></div>
-
-  <div class="bottom-nav">
-    <div class="nav-btn active" id="nav-home" onclick="goHome()"><span>🚀</span><span>3D Race</span></div>
-    <div class="nav-btn" id="nav-mining" onclick="openPanel('mining')"><span>⛏️</span><span>Mine/Spin</span></div>
-    <div class="nav-btn" id="nav-stars" onclick="openPanel('stars')"><span>⭐</span><span>Stars Shop</span></div>
-    <div class="nav-btn" id="nav-shop" onclick="openPanel('shop')"><span>💸</span><span>Wallet/Shop</span></div>
-    <div class="nav-btn" id="nav-raid" onclick="openPanel('raid')"><span>⚔️</span><span>Raid</span></div>
+  <!-- 3. SEKME: KOMUTANLAR & AR-GE -->
+  <div id="tab-tech" class="tab-content">
+    <div class="section-title">🧬 Ar-Ge ve Komutan Kartları</div>
+    <div id="techList"></div>
   </div>
 
-<script>
-  const FIREBASE_DB_URL = "https://gamelevel-5ce18" + "firebaseio.com";
-  const WORKER_URL = "https://nexastar-worker" + ".tuncay36.workers.dev";
-  const BOT_USERNAME = "NexaStarArcade_bot";
-  const ADMIN_USERNAME = "Tuncay3615";
+  <!-- 4. SEKME: GALAKTİK BASKIN (RAID) -->
+  <div id="tab-raid" class="tab-content">
+    <div class="section-title">⚔ Rakip Üslere Baskın Yap</div>
+    <div class="card">
+      <div class="card-desc">
+        Diğer oyuncuların kargo depolarına saldırarak birikmiş <b>Nexa Coin</b> stoklarının %20'sini yağmalayabilirsin.
+      </div>
+      <div class="card-effect" id="shieldStatus">🛡 Üs Kalkanı: Pasif</div>
+      <button class="action-btn" onclick="loadRaidTargets()">🔄 Rakip Listesini Yenile</button>
+    </div>
+    <div id="raidTargetsList"></div>
+  </div>
 
-  function getTg() { return window.Telegram && window.Telegram.WebApp; }
+  <!-- 5. SEKME: TELEGRAM STARS MAĞAZASI -->
+  <div id="tab-shop" class="tab-content">
+    <div class="section-title">⭐ Telegram Stars VIP Mağaza</div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🤖 VIP Oto-Toplayıcı & Hız</div>
+        <div class="lvl-pill">50 ⭐</div>
+      </div>
+      <div class="card-desc">
+        Kargo kapasiteni 5 katına çıkarır ve kalıcı olarak +x1.0 Galaktik Çarpan ekler.
+      </div>
+      <button class="action-btn star-btn" onclick="buyWithStars('vip_boost', 50, 'VIP Hız & Kapasite Paketi')">
+        ⭐ 50 Stars ile Satın Al
+      </button>
+    </div>
 
-  let tgUser = { id: "guest_" + Math.floor(Math.random()*99999), first_name: "Pilot", username: "" };
-  let userId = String(tgUser.id), userName = tgUser.first_name, userHandle = "";
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">💎 Galaktik Elmas Sandığı</div>
+        <div class="lvl-pill">25 ⭐</div>
+      </div>
+      <div class="card-desc">
+        Ar-Ge ve komutan yükseltmeleri için anında <b>1.500 Game Gems</b> kazandırır.
+      </div>
+      <button class="action-btn star-btn" onclick="buyWithStars('gem_pack', 25, '1.500 Game Gems Sandığı')">
+        ⭐ 25 Stars ile Satın Al
+      </button>
+    </div>
 
-  function syncTelegramUser() {
-    const tg = getTg();
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🛡 24 Saat Plazma Kalkanı</div>
+        <div class="lvl-pill">15 ⭐</div>
+      </div>
+      <div class="card-desc">
+        Üssünü 24 saat boyunca tüm rakip baskınlarına (Raid) karşı tamamen dokunulmaz yapar.
+      </div>
+      <button class="action-btn star-btn" onclick="buyWithStars('shield_24h', 15, '24 Saat Plazma Kalkanı')">
+        ⭐ 15 Stars ile Satın Al
+      </button>
+    </div>
+  </div>
+
+  <!-- ALT MENÜ -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('base', this)">
+      <span class="icon">🏭</span>
+      <span>Üs</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('mine', this)">
+      <span class="icon">⛏</span>
+      <span>Kazı/Göç</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('tech', this)">
+      <span class="icon">🧬</span>
+      <span>Ar-Ge</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('raid', this)">
+      <span class="icon">⚔</span>
+      <span>Baskın</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('shop', this)">
+      <span class="icon">⭐</span>
+      <span>Mağaza</span>
+    </button>
+  </nav>
+
+  <!-- FIREBASE SDK -->
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getDatabase, ref, get, set, update } from "https://gstatic.com";
+
+    // Mevcut Firebase Veritabanınız - Veriler SADECE 'tycoon_game' klasörüne kaydedilir
+    const firebaseConfig = {
+      databaseURL: "https://firebaseio.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Worker Adresiniz
+    const WORKER_URL = "https://workers.dev";
+
+    // Telegram Kullanıcı Bilgisi
+    const tg = window.Telegram?.WebApp;
     if (tg) {
-      tg.ready(); tg.expand();
-      if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-        tgUser = tg.initDataUnsafe.user;
-        userId = String(tgUser.id);
-        userName = tgUser.first_name || "Pilot";
-        userHandle = tgUser.username || "";
-        if (userHandle.toLowerCase() === ADMIN_USERNAME.toLowerCase()) {
-          document.getElementById("adminMenuBtn").classList.remove("hidden");
+      tg.ready();
+      tg.expand();
+    }
+
+    const tgUser = tg?.initDataUnsafe?.user || {
+      id: "guest_" + (localStorage.getItem("nexa_guest_id") || (() => {
+        const id = Math.floor(100000 + Math.random() * 900000);
+        localStorage.setItem("nexa_guest_id", id);
+        return id;
+      })()),
+      first_name: "Kaptan"
+    };
+
+    const PLAYER_ID = String(tgUser.id);
+    const PLAYER_REF = ref(db, `tycoon_game/players/${PLAYER_ID}`);
+
+    const SECTORS = [
+      { id: 1, name: "Ay Üssü", cost: 0 },
+      { id: 2, name: "Mars Kolonisi", cost: 25000 },
+      { id: 3, name: "Asteroit Kuşağı", cost: 150000 },
+      { id: 4, name: "Jüpiter İstasyonu", cost: 1000000 },
+      { id: 5, name: "Satürn Halkaları", cost: 10000000 },
+      { id: 6, name: "Kara Delik Reaktörü", cost: 100000000 }
+    ];
+
+    const BUILDINGS_META = [
+      {
+        key: "extractor",
+        name: "⛏ Lazer Çıkarıcı",
+        desc: "Yüzeyden ham cevher çıkarır ve temel üretimi artırır.",
+        baseCost: 50,
+        growth: 1.45,
+        energyUse: 2,
+        effectText: (lvl) => `Üretim Gücü: +${(lvl * 4).toFixed(1)} Coin/sn`
+      },
+      {
+        key: "refinery",
+        name: "🏭 Plazma Rafinerisi",
+        desc: "Ham cevheri işleyerek yüksek değerli Nexa Coin üretir.",
+        baseCost: 150,
+        growth: 1.5,
+        energyUse: 3,
+        effectText: (lvl) => `Rafineri Bonusu: +${(lvl * 12).toFixed(1)} Coin/sn`
+      },
+      {
+        key: "powerPlant",
+        name: "⚡ Füzyon Santrali",
+        desc: "Tesislerin tam hızda çalışması için enerji sağlar.",
+        baseCost: 100,
+        growth: 1.4,
+        energyUse: 0,
+        effectText: (lvl) => `Sağlanan Enerji: ${lvl * 10} Birim`
+      },
+      {
+        key: "cargoFleet",
+        name: "🚀 Kargo Filosu",
+        desc: "Depolanabilecek maksimum birikmiş Coin kapasitesini artırır.",
+        baseCost: 120,
+        growth: 1.48,
+        energyUse: 1,
+        effectText: (lvl) => `Depo Kapasitesi: ${formatNum(lvl * 500)} Coin`
+      },
+      {
+        key: "defenseTurret",
+        name: "🛡 Savunma Kulesi",
+        desc: "Rakip baskınlarında (Raid) yağmalanan miktarı azaltır.",
+        baseCost: 300,
+        growth: 1.55,
+        energyUse: 2,
+        effectText: (lvl) => `Savunma Gücü: Seviye ${lvl}`
+      }
+    ];
+
+    const TECH_META = [
+      {
+        key: "drillTech",
+        name: "💎 Elmas Matkap Teknolojisi",
+        desc: "Manuel asteroid kazımından gelen elmas ve coin miktarını artırır.",
+        baseGemCost: 100,
+        growth: 1.6,
+        effectText: (lvl) => `Kazım Gücü: +${2 + lvl * 2} Gem / Dokunuş`
+      },
+      {
+        key: "commanderNova",
+        name: "👩‍🚀 Komutan Nova (Yönetici)",
+        desc: "Tüm otomatik tesislerin üretim hızını kalıcı olarak %25 artırır.",
+        baseGemCost: 250,
+        growth: 1.8,
+        effectText: (lvl) => `Üretim Bonusu: +%${lvl * 25}`
+      },
+      {
+        key: "warpLogistics",
+        name: "🌌 Hiper-Uzay Lojistiği",
+        desc: "Çevrimdışı kazanç süresini ve kargo verimliliğini artırır.",
+        baseGemCost: 200,
+        growth: 1.7,
+        effectText: (lvl) => `Lojistik Bonusu: +%${lvl * 20}`
+      }
+    ];
+
+    // Varsayılan Oyuncu Durumu
+    let state = {
+      username: tgUser.first_name || "Kaptan",
+      nexaCoin: 100,
+      gems: 250,
+      cargoStored: 0,
+      sector: 1,
+      prestigeMult: 1.0,
+      shieldUntil: 0,
+      lastSync: Date.now(),
+      buildings: {
+        extractor: 1,
+        refinery: 0,
+        powerPlant: 1,
+        cargoFleet: 1,
+        defenseTurret: 0
+      },
+      tech: {
+        drillTech: 0,
+        commanderNova: 0,
+        warpLogistics: 0
+      }
+    };
+
+    function formatNum(num) {
+      if (num >= 1e9) return (num / 1e9).toFixed(2) + "B";
+      if (num >= 1e6) return (num / 1e6).toFixed(2) + "M";
+      if (num >= 1e3) return (num / 1e3).toFixed(1) + "K";
+      return Math.floor(num).toLocaleString("tr-TR");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.innerText = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
+    }
+
+    function getEnergyStats() {
+      const produced = (state.buildings.powerPlant || 1) * 10;
+      let used = 0;
+      BUILDINGS_META.forEach(b => {
+        used += (state.buildings[b.key] || 0) * b.energyUse;
+      });
+      return { produced, used, isLow: used > produced };
+    }
+
+    function getProductionPerSec() {
+      const ext = (state.buildings.extractor || 0) * 4;
+      const ref = (state.buildings.refinery || 0) * 12;
+      const novaBonus = 1 + ((state.tech.commanderNova || 0) * 0.25);
+      const energy = getEnergyStats();
+      const energyPenalty = energy.isLow ? 0.5 : 1.0;
+      return (ext + ref) * novaBonus * state.prestigeMult * energyPenalty;
+    }
+
+    function getMaxCargo() {
+      const fleetLvl = state.buildings.cargoFleet || 1;
+      const warpBonus = 1 + ((state.tech.warpLogistics || 0) * 0.20);
+      return Math.floor(fleetLvl * 500 * warpBonus * state.prestigeMult);
+    }
+
+    // Veritabanından Oyuncuyu Yükle ve Çevrimdışı Kazancı Hesapla
+    async function initGame() {
+      try {
+        const snap = await get(PLAYER_REF);
+        if (snap.exists()) {
+          const saved = snap.val();
+          state = {
+            ...state,
+            ...saved,
+            buildings: { ...state.buildings, ...(saved.buildings || {}) },
+            tech: { ...state.tech, ...(saved.tech || {}) }
+          };
+
+          // Çevrimdışı geçen süreyi hesapla
+          const now = Date.now();
+          const elapsedSec = Math.max(0, Math.floor((now - (state.lastSync || now)) / 1000));
+          if (elapsedSec > 5) {
+            const rate = getProductionPerSec();
+            const maxC = getMaxCargo();
+            const earned = Math.min(maxC - state.cargoStored, rate * elapsedSec);
+            if (earned > 0) {
+              state.cargoStored += earned;
+              showToast(`🚀 Hoş geldin! Yokluğunda +${formatNum(earned)} Coin üretildi.`);
+            }
+          }
+        } else {
+          await saveState();
         }
+      } catch (e) {
+        console.error("Firebase yükleme hatası:", e);
+      }
+      renderAll();
+    }
+
+    async function saveState() {
+      state.lastSync = Date.now();
+      try {
+        await set(PLAYER_REF, state);
+      } catch (e) {
+        console.error("Kayıt hatası:", e);
       }
     }
-  }
 
-  let userState = {
-    name: userName, username: userHandle, balance: 0, vault: 250,
-    energy: 5, maxEnergy: 5, spins: 3, bestDist: 0, multiplier: 1,
-    minerLevel: 1, minedPending: 0, isVip: false,
-    lastMineTime: Date.now(), lastEnergyTime: Date.now(), referrals: 0, referredBy: ""
-  };
-  let appConfig = { announce: "", minWithdraw: 100 };
-
-  function getHourlyMineRate() { return (userState.minerLevel || 1) * 1.5; }
-
-  function calculateOfflineMining() {
-    const now = Date.now();
-    const h = Math.min(24, (now - (userState.lastMineTime || now)) / 3600000);
-    if (h > 0) { userState.minedPending = (userState.minedPending || 0) + (h * getHourlyMineRate()); userState.lastMineTime = now; }
-  }
-
-  function getStartParam() {
-    const tg = getTg();
-    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) return String(tg.initDataUnsafe.start_param);
-    const urlParams = new URLSearchParams(window.location.search);
-    return urlParams.get("tgWebAppStartParam") || urlParams.get("startapp") || "";
-  }
-
-  async function initBackend() {
-    syncTelegramUser();
-    userState.name = userName; userState.username = userHandle;
-    const sp = getStartParam();
-    const refId = sp.startsWith("ref_") ? sp.replace("ref_", "").trim() : "";
-
-    try {
-      const res = await fetch(FIREBASE_DB_URL + "/nexa3d/users/" + userId + ".json");
-      const data = await res.json();
-      if (data) {
-        userState = { ...userState, ...data };
-        const mins = Math.floor((Date.now() - (userState.lastEnergyTime || Date.now())) / 600000);
-        if (mins > 0 && userState.energy < userState.maxEnergy) {
-          userState.energy = Math.min(userState.maxEnergy, userState.energy + mins);
-          userState.lastEnergyTime = Date.now();
-        }
-        calculateOfflineMining();
+    // Saniyelik Üretim Döngüsü
+    setInterval(() => {
+      const rate = getProductionPerSec();
+      const maxC = getMaxCargo();
+      if (state.cargoStored < maxC) {
+        state.cargoStored = Math.min(maxC, state.cargoStored + rate);
       }
-      if (refId && refId !== userId && !userState.referredBy) {
-        userState.referredBy = refId;
-        userState.vault = (userState.vault || 0) + 250;
-        await rewardReferrer(refId);
+      updateTopUI();
+    }, 1000);
+
+    // Her 15 saniyede bir otomatik bulut kaydı
+    setInterval(() => {
+      saveState();
+    }, 15000);
+
+    function updateTopUI() {
+      const sectorObj = SECTORS.find(s => s.id === state.sector) || SECTORS[0];
+      document.getElementById("sectorDisplay").innerText = `🪐 Sektör ${sectorObj.id}: ${sectorObj.name}`;
+      document.getElementById("multDisplay").innerText = `Çarpan: x${state.prestigeMult.toFixed(1)}`;
+      document.getElementById("coinDisplay").innerText = formatNum(state.nexaCoin);
+      document.getElementById("gemDisplay").innerText = formatNum(state.gems);
+
+      const rate = getProductionPerSec();
+      document.getElementById("rateDisplay").innerText = `+${formatNum(rate)} / sn`;
+
+      const energy = getEnergyStats();
+      const energyEl = document.getElementById("energyDisplay");
+      energyEl.innerText = `⚡ Enerji: ${energy.used}/${energy.produced}`;
+      if (energy.isLow) {
+        energyEl.classList.add("energy-low");
+      } else {
+        energyEl.classList.remove("energy-low");
       }
+
+      const maxC = getMaxCargo();
+      const pct = Math.min(100, (state.cargoStored / maxC) * 100);
+      document.getElementById("cargoBar").style.width = pct + "%";
+      document.getElementById("cargoText").innerText = `${formatNum(state.cargoStored)} / ${formatNum(maxC)} 🪙`;
+      document.getElementById("collectAmount").innerText = formatNum(state.cargoStored);
+    }
+
+    function renderBuildings() {
+      const container = document.getElementById("buildingsList");
+      container.innerHTML = "";
+
+      BUILDINGS_META.forEach(b => {
+        const lvl = state.buildings[b.key] || 0;
+        const cost = Math.floor(b.baseCost * Math.pow(b.growth, lvl));
+        const canAfford = state.nexaCoin >= cost;
+
+        const div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML = `
+          <div class="card-header">
+            <div class="card-title">${b.name}</div>
+            <div class="lvl-pill">Seviye ${lvl}</div>
+          </div>
+          <div class="card-desc">${b.desc} ${b.energyUse > 0 ? `(⚡ -${b.energyUse} Enerji)` : ''}</div>
+          <div class="card-effect">${b.effectText(lvl)}</div>
+          <button class="action-btn" ${canAfford ? "" : "disabled"} onclick="upgradeBuilding('${b.key}', ${cost})">
+            ⬆ Yükselt (${formatNum(cost)} 🪙)
+          </button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function renderTech() {
+      const container = document.getElementById("techList");
+      container.innerHTML = "";
+
+      TECH_META.forEach(t => {
+        const lvl = state.tech[t.key] || 0;
+        const cost = Math.floor(t.baseGemCost * Math.pow(t.growth, lvl));
+        const canAfford = state.gems >= cost;
+
+        const div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML = `
+          <div class="card-header">
+            <div class="card-title">${t.name}</div>
+            <div class="lvl-pill">Seviye ${lvl}</div>
+          </div>
+          <div class="card-desc">${t.desc}</div>
+          <div class="card-effect">${t.effectText(lvl)}</div>
+          <button class="action-btn gem-btn" ${canAfford ? "" : "disabled"} onclick="upgradeTech('${t.key}', ${cost})">
+            💎 Geliştir (${formatNum(cost)} Gem)
+          </button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function renderMineAndPrestige() {
+      const drillLvl = state.tech.drillTech || 0;
+      const gemGain = 2 + drillLvl * 2;
+      const coinGain = Math.floor((15 + drillLvl * 10) * state.prestigeMult);
+      document.getElementById("tapPowerDisplay").innerText = gemGain;
+      document.getElementById("tapCoinDisplay").innerText = formatNum(coinGain);
+
+      const nextSector = SECTORS.find(s => s.id === state.sector + 1);
+      const reqEl = document.getElementById("prestigeReqText");
+      const nameEl = document.getElementById("nextSectorName");
+      const btn = document.getElementById("prestigeBtn");
+
+      if (nextSector) {
+        nameEl.innerText = `Hedef: ${nextSector.name}`;
+        reqEl.innerText = `Gereksinim: ${formatNum(nextSector.cost)} Nexa Coin`;
+        btn.disabled = state.nexaCoin < nextSector.cost;
+      } else {
+        nameEl.innerText = "Maksimum Galaktik Sektör!";
+        reqEl.innerText = "Evrenin hakimi oldun.";
+        btn.disabled = true;
+      }
+
+      const shieldActive = state.shieldUntil > Date.now();
+      document.getElementById("shieldStatus").innerText = shieldActive
+        ? "🛡 Üs Kalkanı: AKTİF (Koruma Altında)"
+        : "🛡 Üs Kalkanı: Pasif";
+    }
+
+    function renderAll() {
+      updateTopUI();
+      renderBuildings();
+      renderTech();
+      renderMineAndPrestige();
+    }
+
+    // Global Etkileşim Fonksiyonları
+    window.collectCargo = async function () {
+      if (state.cargoStored < 1) {
+        showToast("Kargo deposu henüz boş!");
+        return;
+      }
+      const amount = Math.floor(state.cargoStored);
+      state.nexaCoin += amount;
+      state.cargoStored = 0;
+      showToast(`💰 +${formatNum(amount)} Nexa Coin kasaya aktarıldı!`);
+      renderAll();
       await saveState();
-      loadConfig();
-    } catch (e) {}
-    updateHUD();
-  }
+    };
 
-  async function rewardReferrer(refId) {
-    try {
-      const r = await fetch(FIREBASE_DB_URL + "/nexa3d/users/" + refId + ".json");
-      const d = await r.json();
-      if (d) {
-        await fetch(FIREBASE_DB_URL + "/nexa3d/users/" + refId + ".json", {
-          method: "PATCH",
+    window.upgradeBuilding = async function (key, cost) {
+      if (state.nexaCoin < cost) return;
+      state.nexaCoin -= cost;
+      state.buildings[key] = (state.buildings[key] || 0) + 1;
+      showToast("✅ Tesis yükseltildi!");
+      renderAll();
+      await saveState();
+    };
+
+    window.upgradeTech = async function (key, cost) {
+      if (state.gems < cost) return;
+      state.gems -= cost;
+      state.tech[key] = (state.tech[key] || 0) + 1;
+      showToast("🧬 Ar-Ge tamamlandı!");
+      renderAll();
+      await saveState();
+    };
+
+    window.manualMine = function () {
+      const drillLvl = state.tech.drillTech || 0;
+      const gemGain = 2 + drillLvl * 2;
+      const coinGain = Math.floor((15 + drillLvl * 10) * state.prestigeMult);
+      state.gems += gemGain;
+      state.nexaCoin += coinGain;
+      updateTopUI();
+      renderBuildings();
+      renderTech();
+    };
+
+    window.doPrestige = async function () {
+      const nextSector = SECTORS.find(s => s.id === state.sector + 1);
+      if (!nextSector || state.nexaCoin < nextSector.cost) return;
+
+      state.sector += 1;
+      state.prestigeMult = Number((state.prestigeMult + 1.5).toFixed(1));
+      state.nexaCoin = 250;
+      state.cargoStored = 0;
+      state.buildings = {
+        extractor: 1,
+        refinery: 0,
+        powerPlant: 1,
+        cargoFleet: 1,
+        defenseTurret: 0
+      };
+      showToast(`🚀 ${nextSector.name} gezegenine göç edildi! Yeni Çarpan: x${state.prestigeMult}`);
+      renderAll();
+      await saveState();
+    };
+
+    // Baskın (Raid) Hedeflerini Yükle
+    window.loadRaidTargets = async function () {
+      const listEl = document.getElementById("raidTargetsList");
+      listEl.innerHTML = `<div class="card-desc">Rakipler taranıyor...</div>`;
+      try {
+        const snap = await get(ref(db, "tycoon_game/players"));
+        listEl.innerHTML = "";
+        if (!snap.exists()) {
+          listEl.innerHTML = `<div class="card-desc">Henüz rakip bulunamadı.</div>`;
+          return;
+        }
+        const players = snap.val();
+        let count = 0;
+        Object.entries(players).forEach(([id, p]) => {
+          if (id === PLAYER_ID) return;
+          if (count >= 10) return;
+          count++;
+          const loot = Math.floor((p.nexaCoin || 0) * 0.15);
+          const hasShield = (p.shieldUntil || 0) > Date.now();
+          const row = document.createElement("div");
+          row.className = "player-row";
+          row.innerHTML = `
+            <div>
+              <div style="font-size:19px; font-weight:800;">👤 ${p.username || "Kaptan"} (Sektör ${p.sector || 1})</div>
+              <div style="font-size:15px; color:#fbbf24; font-weight:700;">Tahmini Ganimet: ${formatNum(loot)} 🪙</div>
+            </div>
+            <button class="raid-mini-btn" ${hasShield || loot <= 0 ? "disabled" : ""} onclick="attackPlayer('${id}', '${p.username || "Rakip"}', ${loot})">
+              ${hasShield ? "🛡 Kalkanlı" : "⚔ Saldır"}
+            </button>
+          `;
+          listEl.appendChild(row);
+        });
+        if (count === 0) {
+          listEl.innerHTML = `<div class="card-desc">Şu an saldırılacak aktif rakip yok.</div>`;
+        }
+      } catch (e) {
+        listEl.innerHTML = `<div class="card-desc">Rakip listesi alınamadı.</div>`;
+      }
+    };
+
+    window.attackPlayer = async function (targetId, targetName, loot) {
+      if (loot <= 0) return;
+      try {
+        const targetRef = ref(db, `tycoon_game/players/${targetId}`);
+        const snap = await get(targetRef);
+        if (!snap.exists()) return;
+        const targetData = snap.val();
+        if ((targetData.shieldUntil || 0) > Date.now()) {
+          showToast("🛡 Bu oyuncu kalkan açmış!");
+          return;
+        }
+        const actualLoot = Math.min(targetData.nexaCoin || 0, loot);
+        await update(targetRef, { nexaCoin: Math.max(0, (targetData.nexaCoin || 0) - actualLoot) });
+        state.nexaCoin += actualLoot;
+        await saveState();
+        renderAll();
+        loadRaidTargets();
+        showToast(`💥 ${targetName} üssüne baskın başarılı! +${formatNum(actualLoot)} Coin yağmalandı!`);
+      } catch (e) {
+        showToast("Baskın sırasında bağlantı hatası oluştu.");
+      }
+    };
+
+    // Telegram Stars Ödeme Tetikleyici (Cloudflare Worker Üzerinden)
+    window.buyWithStars = async function (itemId, starsAmount, title) {
+      showToast("⭐ Telegram Stars faturası hazırlanıyor...");
+      try {
+        const res = await fetch(`${WORKER_URL}/create-invoice`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            energy: (d.energy || 0) + 2,
-            spins: (d.spins || 0) + 1,
-            vault: (d.vault || 0) + 500,
-            referrals: (d.referrals || 0) + 1
+            userId: PLAYER_ID,
+            itemId,
+            stars: starsAmount,
+            title
           })
         });
-      }
-    } catch (e) {}
-  }
-
-  async function saveState() {
-    try { await fetch(FIREBASE_DB_URL + "/nexa3d/users/" + userId + ".json", { method: "PATCH", body: JSON.stringify(userState) }); } catch (e) {}
-  }
-
-  async function loadConfig() {
-    try {
-      const res = await fetch(FIREBASE_DB_URL + "/nexa3d/config.json");
-      const cfg = await res.json();
-      if (cfg) {
-        appConfig = { ...appConfig, ...cfg };
-        const bar = document.getElementById("announceBar");
-        if (appConfig.announce) { bar.innerText = "📢 " + appConfig.announce; bar.classList.remove("hidden"); }
-        else bar.classList.add("hidden");
-      }
-    } catch (e) {}
-  }
-
-  setInterval(() => {
-    userState.minedPending = (userState.minedPending || 0) + (getHourlyMineRate() / 3600);
-    userState.lastMineTime = Date.now();
-    const el = document.getElementById("liveMineVal");
-    if (el) el.innerText = userState.minedPending.toFixed(4);
-  }, 1000);
-
-  function updateHUD() {
-    document.getElementById("hudBalance").innerText = (userState.balance || 0).toFixed(2);
-    document.getElementById("hudVault").innerText = Math.floor(userState.vault || 0).toLocaleString("en-US");
-    document.getElementById("hudEnergy").innerText = userState.energy + "/" + userState.maxEnergy;
-    document.getElementById("hudSpins").innerText = userState.spins;
-    document.getElementById("spinCountBtn").innerText = userState.spins;
-    document.getElementById("refCountBtn").innerText = userState.referrals || 0;
-    document.getElementById("runScoreHud").innerText = "Best: " + userState.bestDist + "m | Mining: " + getHourlyMineRate().toFixed(2) + "/hr";
-    document.getElementById("playBtn").disabled = userState.energy <= 0;
-  }
-
-  function getInviteUrl() {
-    return "https://t.me" + "/" + BOT_USERNAME + "/game?startapp=ref_" + userId;
-  }
-
-  function copyInviteLink() {
-    const link = getInviteUrl();
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(link);
-      alert("✅ Davet bağlantısı kopyalandı!");
-    } else {
-      const inp = document.getElementById("refLinkInput");
-      if (inp) { inp.select(); document.execCommand("copy"); alert("✅ Davet bağlantısı kopyalandı!"); }
-    }
-  }
-
-  function shareInvite() {
-    const link = getInviteUrl();
-    const text = encodeURIComponent("🚀 Join NexaStar 3D! Race in 3D cyberspace, mine Nexa Coins, spin the VIP wheel, and earn rewards!");
-    const tg = getTg();
-    if (tg) tg.openTelegramLink("https://t.me" + "/share/url?url=" + encodeURIComponent(link) + "&text=" + text);
-  }
-
-  function setNavActive(id) {
-    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-    const el = document.getElementById("nav-" + id);
-    if (el) el.classList.add("active");
-  }
-
-  function goHome() {
-    isRunning = false;
-    document.getElementById("liveRunHud").classList.add("hidden");
-    document.getElementById("panelModal").classList.add("hidden");
-    document.getElementById("resultOverlay").classList.add("hidden");
-    document.getElementById("homeOverlay").classList.remove("hidden");
-    setNavActive("home");
-    updateHUD();
-  }
-
-  const STAR_PACKS = [
-    { id: "energy5", name: "⚡ Starter Energy", desc: "+5 Race Energy (Instant 5 runs)", stars: 15 },
-    { id: "spin5",   name: "🎰 Lucky Wheel Pack", desc: "+5 VIP Wheel Spins", stars: 35 },
-    { id: "turbo",   name: "🚀 Super Turbo Kit", desc: "+10 Energy + 5 Spins + 1,000 💎", stars: 60 },
-    { id: "miner2",  name: "⛏️ Quantum Miner", desc: "+2 Mining Rig Levels (Permanent)", stars: 100 },
-    { id: "mult1",   name: "💎 Gold Multiplier Pack", desc: "+1 Permanent Score Multiplier + 2,500 💎", stars: 150 },
-    { id: "vip",     name: "👑 EMPEROR VIP PACK", desc: "+25 Energy + 15 Spins + 5,000 💎 +2 Rig + Gold Ship", stars: 250 }
-  ];
-
-  async function buyWithStars(packId) {
-    const tg = getTg();
-    if (!tg || !tg.openInvoice) { alert("Please open this game inside Telegram."); return; }
-    try {
-      const res = await fetch(WORKER_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: userId, packId: packId })
-      });
-      const data = await res.json();
-      if (data.ok && data.result) {
-        tg.openInvoice(data.result, function(status) { if (status === "paid") applyStarPackage(packId); });
-      } else {
-        alert("Invoice error: " + (data.description || data.error || "Unknown error"));
-      }
-    } catch (e) {
-      alert("Connection error: " + e.message);
-    }
-  }
-
-  async function applyStarPackage(packId) {
-    const pack = STAR_PACKS.find(p => p.id === packId) || { name: packId, stars: 0 };
-    if (packId === "energy5") userState.energy += 5;
-    if (packId === "spin5") userState.spins += 5;
-    if (packId === "turbo") { userState.energy += 10; userState.spins += 5; userState.vault += 1000; }
-    if (packId === "miner2") userState.minerLevel = (userState.minerLevel || 1) + 2;
-    if (packId === "mult1") { userState.multiplier = (userState.multiplier || 1) + 1; userState.vault += 2500; }
-    if (packId === "vip") {
-      userState.energy += 25; userState.spins += 15; userState.vault += 5000;
-      userState.minerLevel = (userState.minerLevel || 1) + 2; userState.isVip = true;
-    }
-    updateHUD(); saveState();
-    try {
-      await fetch(FIREBASE_DB_URL + "/nexa3d/deposits.json", {
-        method: "POST",
-        body: JSON.stringify({
-          userId: userId, name: userName, username: userHandle,
-          packName: pack.name, stars: pack.stars, date: new Date().toLocaleString("tr-TR")
-        })
-      });
-    } catch (e) {}
-    alert("🎉 Payment successful! Package activated.");
-  }
-
-  async function submitWithdraw() {
-    const minW = Number(appConfig.minWithdraw || 100);
-    const amount = parseFloat(document.getElementById("withdrawAmount").value);
-    const wallet = document.getElementById("withdrawWallet").value.trim();
-    if (!amount || amount < minW) { alert("Minimum withdrawal is " + minW + " 🪙 Nexa Coin!"); return; }
-    if (amount > (userState.balance || 0)) { alert("Insufficient Nexa Coin balance!"); return; }
-    if (wallet.length < 4) { alert("Please enter a valid TON wallet address or @username!"); return; }
-
-    userState.balance -= amount;
-    updateHUD();
-    await saveState();
-    await fetch(FIREBASE_DB_URL + "/nexa3d/withdrawals.json", {
-      method: "POST",
-      body: JSON.stringify({
-        userId: userId, name: userName, username: userHandle,
-        amount: amount, wallet: wallet, status: "pending",
-        date: new Date().toLocaleString("tr-TR")
-      })
-    });
-    alert("✅ Withdrawal request submitted!");
-    openPanel("shop");
-  }
-
-  async function processWithdrawal(reqId, targetUserId, amount, action) {
-    if (action === "approved") {
-      await fetch(FIREBASE_DB_URL + "/nexa3d/withdrawals/" + reqId + ".json", {
-        method: "PATCH", body: JSON.stringify({ status: "approved" })
-      });
-      alert("✅ Ödeme Onaylandı!");
-    } else {
-      await fetch(FIREBASE_DB_URL + "/nexa3d/withdrawals/" + reqId + ".json", {
-        method: "PATCH", body: JSON.stringify({ status: "rejected" })
-      });
-      const r = await fetch(FIREBASE_DB_URL + "/nexa3d/users/" + targetUserId + ".json");
-      const u = await r.json();
-      if (u) {
-        await fetch(FIREBASE_DB_URL + "/nexa3d/users/" + targetUserId + ".json", {
-          method: "PATCH", body: JSON.stringify({ balance: (u.balance || 0) + Number(amount) })
-        });
-      }
-      alert("❌ Reddedildi ve " + amount + " 🪙 iade edildi!");
-    }
-    openPanel("admin");
-  }
-
-  async function adminGiftUser(targetId, type) {
-    const r = await fetch(FIREBASE_DB_URL + "/nexa3d/users/" + targetId + ".json");
-    const u = await r.json();
-    if (!u) return;
-    let patch = {};
-    if (type === "coin") patch.balance = (u.balance || 0) + 100;
-    if (type === "vip") { patch.isVip = true; patch.energy = (u.energy || 0) + 25; patch.spins = (u.spins || 0) + 15; }
-    await fetch(FIREBASE_DB_URL + "/nexa3d/users/" + targetId + ".json", { method: "PATCH", body: JSON.stringify(patch) });
-    if (targetId === userId) { userState = { ...userState, ...patch }; updateHUD(); }
-    alert("✅ Oyuncu güncellendi!");
-    openPanel("admin");
-  }
-
-  const WHEEL_SLICES = [
-    { text: "+500 💎", color: "#0284c7", full: "+500 💎 Gem Bonus!", apply: () => { userState.vault += 500; } },
-    { text: "+2 ⚡", color: "#7c3aed", full: "+2 ⚡ Extra Energy!", apply: () => { userState.energy += 2; } },
-    { text: "+5.00 🪙", color: "#16a34a", full: "+5.00 🪙 Nexa Coin!", apply: () => { userState.balance = (userState.balance || 0) + 5; } },
-    { text: "+250 💎", color: "#d97706", full: "+250 💎 Quick Gems!", apply: () => { userState.vault += 250; } },
-    { text: "+2 🎰", color: "#db2777", full: "+2 🎰 Extra Spins!", apply: () => { userState.spins += 2; } },
-    { text: "+1000 💎", color: "#2563eb", full: "+1,000 💎 MEGA GEMS!", apply: () => { userState.vault += 1000; } }
-  ];
-
-  function buildWheelSVG() {
-    const cx = 120, cy = 120, r = 114;
-    let paths = "";
-    WHEEL_SLICES.forEach((s, i) => {
-      const startDeg = i * 60 - 90, endDeg = startDeg + 60;
-      const x1 = cx + r * Math.cos((startDeg * Math.PI) / 180), y1 = cy + r * Math.sin((startDeg * Math.PI) / 180);
-      const x2 = cx + r * Math.cos((endDeg * Math.PI) / 180), y2 = cy + r * Math.sin((endDeg * Math.PI) / 180);
-      const midDeg = startDeg + 30;
-      const tx = cx + (r * 0.64) * Math.cos((midDeg * Math.PI) / 180), ty = cy + (r * 0.64) * Math.sin((midDeg * Math.PI) / 180);
-      paths += `<path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z" fill="${s.color}" stroke="#fbbf24" stroke-width="2.5"/>
-        <text x="${tx}" y="${ty}" fill="#fff" font-size="14" font-weight="900" text-anchor="middle" dominant-baseline="middle" transform="rotate(${midDeg + 90}, ${tx}, ${ty})">${s.text}</text>`;
-    });
-    return `<svg id="wheelEl" class="wheel-svg" viewBox="0 0 240 240">${paths}</svg>`;
-  }
-
-  let wheelAngle = 0, isSpinning = false;
-  function spinWheel() {
-    if (isSpinning || userState.spins <= 0) return;
-    isSpinning = true; userState.spins -= 1; updateHUD();
-    const winIdx = Math.floor(Math.random() * WHEEL_SLICES.length);
-    const stopAngle = 360 - (winIdx * 60 + 30);
-    wheelAngle = wheelAngle - (wheelAngle % 360) + (360 * 6) + stopAngle;
-    const el = document.getElementById("wheelEl");
-    if (el) el.style.transform = `rotate(${wheelAngle}deg)`;
-    const btn = document.getElementById("spinBtn");
-    if (btn) btn.disabled = true;
-
-    setTimeout(() => {
-      const slice = WHEEL_SLICES[winIdx]; slice.apply();
-      const resEl = document.getElementById("spinResult");
-      if (resEl) resEl.innerText = "🎉 Won: " + slice.full;
-      updateHUD(); saveState(); isSpinning = false;
-      if (btn) { btn.disabled = userState.spins <= 0; btn.innerText = `🎯 SPIN WHEEL (${userState.spins} Left)`; }
-    }, 3900);
-  }
-
-  function claimMining() {
-    const amt = userState.minedPending || 0;
-    if (amt < 0.0001) return;
-    userState.balance = (userState.balance || 0) + amt;
-    userState.minedPending = 0; userState.lastMineTime = Date.now();
-    updateHUD(); saveState(); openPanel("mining");
-  }
-
-  function upgradeMiner(cost) {
-    if ((userState.balance || 0) < cost) { alert("Not enough Nexa Coin!"); return; }
-    userState.balance -= cost; userState.minerLevel = (userState.minerLevel || 1) + 1;
-    updateHUD(); saveState(); openPanel("mining");
-  }
-
-  function convertGems() {
-    if ((userState.vault || 0) < 1000) { alert("Need 1,000 💎 Gems!"); return; }
-    userState.vault -= 1000; userState.balance = (userState.balance || 0) + 10;
-    updateHUD(); saveState(); openPanel("shop");
-  }
-
-  function buyCoinPack(type, cost) {
-    if ((userState.balance || 0) < cost) { alert("Not enough Nexa Coin!"); return; }
-    userState.balance -= cost;
-    if (type === "energy5") userState.energy += 5;
-    if (type === "spin5") userState.spins += 5;
-    updateHUD(); saveState(); openPanel("shop");
-  }
-
-  function buyGemUpgrade(cost) {
-    if ((userState.vault || 0) < cost) { alert("Not enough Gems!"); return; }
-    userState.vault -= cost; userState.multiplier = (userState.multiplier || 1) + 1;
-    updateHUD(); saveState(); openPanel("shop");
-  }
-
-  async function raidUser(targetId, targetName, targetVault) {
-    if (userState.energy <= 0) { alert("Need 1 ⚡ Energy!"); return; }
-    userState.energy -= 1;
-    const stolen = Math.max(10, Math.floor(targetVault * 0.15));
-    userState.vault += stolen;
-    try { await fetch(FIREBASE_DB_URL + "/nexa3d/users/" + targetId + ".json", { method: "PATCH", body: JSON.stringify({ vault: Math.max(0, targetVault - stolen) }) }); } catch (e) {}
-    alert("⚔️ Stole +" + stolen + " 💎 from " + targetName + "!");
-    updateHUD(); saveState(); openPanel("raid");
-  }
-
-  async function saveAdminConfig() {
-    const txt = document.getElementById("adminAnnounceInput").value.trim();
-    const minW = Number(document.getElementById("adminMinWithdrawInput").value) || 100;
-    await fetch(FIREBASE_DB_URL + "/nexa3d/config.json", {
-      method: "PATCH", body: JSON.stringify({ announce: txt, minWithdraw: minW })
-    });
-    alert("✅ Ayarlar Kaydedildi!"); loadConfig();
-  }
-
-  let adminSubTab = "withdraws";
-  function setAdminSubTab(t) { adminSubTab = t; openPanel("admin"); }
-
-  async function openPanel(tab) {
-    isRunning = false;
-    document.getElementById("liveRunHud").classList.add("hidden");
-    document.getElementById("homeOverlay").classList.add("hidden");
-    document.getElementById("resultOverlay").classList.add("hidden");
-    const panel = document.getElementById("panelModal");
-    panel.classList.remove("hidden");
-    setNavActive(tab);
-
-    if (tab === "friends") {
-      const inviteLink = getInviteUrl();
-      panel.innerHTML = `
-        <h2>🎁 INVITE & EARN</h2>
-        <div class="card-col" style="border-color:#38bdf8;text-align:center;">
-          <div class="card-title">Total Invited Pilots: <span style="color:#fbbf24;font-size:20px;">${userState.referrals || 0}</span></div>
-          <div class="card-sub" style="margin-top:8px;">Per Friend: <strong style="color:#4ade80;">+2 ⚡ Energy, +1 🎰 Spin, +500 💎 Gems</strong></div>
-          <input id="refLinkInput" type="text" readonly value="${inviteLink}" style="margin-top:12px;text-align:center;color:#38bdf8;" />
-          <div style="display:flex;gap:8px;margin-top:8px;">
-            <button class="btn-small" style="flex:1;" onclick="copyInviteLink()">📋 Copy Link</button>
-            <button class="btn-small btn-green" style="flex:1;" onclick="shareInvite()">📤 Invite</button>
-          </div>
-        </div>`;
-    }
-
-    if (tab === "mining") {
-      calculateOfflineMining();
-      const cost = (userState.minerLevel || 1) * 50;
-      panel.innerHTML = `<h2>⛏️ CYBER MINING</h2>
-        <div class="card-col" style="border-color:#4ade80;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div><div class="card-title">⚡ Rig Level ${userState.minerLevel}</div><div class="card-sub"><strong style="color:#4ade80;font-size:20px;">${getHourlyMineRate().toFixed(2)} 🪙/hr</strong></div></div>
-            <button class="btn-small btn-green" onclick="claimMining()">Claim<br><span style="font-size:20px;" id="liveMineVal">${(userState.minedPending || 0).toFixed(4)}</span></button>
-          </div>
-          <button class="btn-glass" style="max-width:100%;margin-top:12px;" onclick="upgradeMiner(${cost})">⬆️ Upgrade (${cost} 🪙)</button>
-          <button class="btn-primary" style="max-width:100%;margin-top:6px;" onclick="buyWithStars('miner2')">⭐ +2 Levels (100 ⭐)</button>
-        </div>
-        <h2>🎰 VIP LUCKY WHEEL</h2>
-        <div class="wheel-wrapper"><div class="wheel-pointer"></div><div class="wheel-outer-ring"></div>${buildWheelSVG()}<div class="wheel-hub">NEXA</div></div>
-        <div id="spinResult" style="font-size:17px;font-weight:900;color:#4ade80;min-height:26px;margin-bottom:8px;"></div>
-        <button class="btn-primary" id="spinBtn" ${userState.spins <= 0 ? 'disabled' : ''} onclick="spinWheel()">🎯 SPIN WHEEL (${userState.spins} Left)</button>`;
-    }
-
-    if (tab === "stars") {
-      panel.innerHTML = `<h2>⭐ TELEGRAM STARS STORE</h2>` + STAR_PACKS.map(p => `
-        <div class="card" style="${p.id === 'vip' ? 'border-color:#fbbf24;' : ''}">
-          <div><div class="card-title">${p.name}</div><div class="card-sub">${p.desc}</div></div>
-          <button class="btn-small btn-stars" onclick="buyWithStars('${p.id}')"><span style="font-size:20px;">${p.stars}</span> ⭐</button>
-        </div>`).join("");
-    }
-
-    if (tab === "shop") {
-      const minW = appConfig.minWithdraw || 100;
-      panel.innerHTML = `<h2>💸 WITHDRAW & SHOP</h2><div class="card"><div class="card-sub">Yükleniyor...</div></div>`;
-      let myWHtml = "";
-      try {
-        const wRes = await fetch(FIREBASE_DB_URL + "/nexa3d/withdrawals.json");
-        const wAll = await wRes.json() || {};
-        const myW = Object.values(wAll).filter(w => String(w.userId) === userId).reverse().slice(0, 5);
-        myWHtml = myW.map(w => `
-          <div class="card">
-            <div><div class="card-title">${w.amount} 🪙 → ${w.wallet}</div><div class="card-sub">${w.date || ''}</div></div>
-            <span style="font-weight:900;color:${w.status === 'approved' ? '#4ade80' : (w.status === 'rejected' ? '#ef4444' : '#fbbf24')};">${w.status.toUpperCase()}</span>
-          </div>`).join("");
-      } catch (e) {}
-
-      panel.innerHTML = `
-        <h2>💸 WITHDRAW NEXA COIN</h2>
-        <div class="card-col" style="border-color:#4ade80;">
-          <div class="card-title">Available: <span style="color:#4ade80;">${(userState.balance || 0).toFixed(2)} 🪙</span> (Min: ${minW} 🪙)</div>
-          <input id="withdrawAmount" type="number" placeholder="Amount (Min ${minW} Nexa Coin)" />
-          <input id="withdrawWallet" type="text" placeholder="TON Wallet Address or @username" />
-          <button class="btn-primary" style="max-width:100%;" onclick="submitWithdraw()">💸 Request Withdrawal</button>
-        </div>
-        ${myWHtml}
-        <h2>🛒 COIN & GEM SHOP</h2>
-        <div class="card-col" style="text-align:center;">
-          <div style="font-size:14px;">1,000 💎 = <strong style="color:#4ade80;">10.00 🪙</strong></div>
-          <button class="btn-small" style="margin-top:8px;width:100%;" onclick="convertGems()">🔄 Convert 1,000 💎 → 10.00 🪙</button>
-        </div>
-        <div class="card"><div><div class="card-title">⚡ +5 Energy</div></div><button class="btn-small btn-green" onclick="buyCoinPack('energy5', 25)">25 🪙</button></div>
-        <div class="card"><div><div class="card-title">🎰 +5 Spins</div></div><button class="btn-small btn-green" onclick="buyCoinPack('spin5', 40)">40 🪙</button></div>
-        <div class="card"><div><div class="card-title">💎 Multiplier (${userState.multiplier}x → ${userState.multiplier + 1}x)</div></div><button class="btn-small" onclick="buyGemUpgrade(${userState.multiplier * 400})">${userState.multiplier * 400} 💎</button></div>`;
-    }
-
-    if (tab === "raid") {
-      panel.innerHTML = `<h2>⚔️ VAULT RAID</h2><div class="card"><div class="card-sub">Yükleniyor...</div></div>`;
-      try {
-        const res = await fetch(FIREBASE_DB_URL + "/nexa3d/users.json");
-        const all = await res.json() || {};
-        const entries = Object.entries(all).sort((a, b) => (b[1].vault || 0) - (a[1].vault || 0)).slice(0, 12);
-        panel.innerHTML = `<h2>⚔️ VAULT RAID</h2>` + entries.map(([id, u], idx) => {
-          const isMe = id === userId;
-          return `<div class="card">
-            <div><div class="card-title" style="color:${u.isVip ? '#fbbf24' : '#fff'};">#${idx + 1} ${u.isVip ? '👑 ' : ''}${u.name || 'Pilot'} ${isMe ? '(You)' : ''}</div>
-            <div class="card-sub">💎 ${Math.floor(u.vault || 0)} | ${u.bestDist || 0}m</div></div>
-            ${!isMe && (u.vault || 0) > 50 ? `<button class="btn-small btn-red" onclick="raidUser('${id}', '${u.name || 'Pilot'}', ${u.vault})">⚔️ Raid</button>` : ''}
-          </div>`;
-        }).join("");
-      } catch (e) {}
-    }
-
-    if (tab === "admin") {
-      panel.innerHTML = `<h2>⚙️ ADMIN KONTROL MERKEZİ</h2><div class="card"><div class="card-sub">Veriler yükleniyor...</div></div>`;
-      let users = {}, withdraws = {}, deposits = {};
-      try {
-        const [uRes, wRes, dRes] = await Promise.all([
-          fetch(FIREBASE_DB_URL + "/nexa3d/users.json"),
-          fetch(FIREBASE_DB_URL + "/nexa3d/withdrawals.json"),
-          fetch(FIREBASE_DB_URL + "/nexa3d/deposits.json")
-        ]);
-        users = await uRes.json() || {};
-        withdraws = await wRes.json() || {};
-        deposits = await dRes.json() || {};
-      } catch (e) {}
-
-      const totalUsers = Object.keys(users).length;
-      const totalStars = Object.values(deposits).reduce((acc, d) => acc + Number(d.stars || 0), 0);
-      const pendingW = Object.entries(withdraws).filter(([_, w]) => w.status === "pending");
-
-      let subContent = "";
-      if (adminSubTab === "withdraws") {
-        const allW = Object.entries(withdraws).reverse();
-        subContent = allW.length ? allW.map(([id, w]) => `
-          <div class="card-col" style="border-color:${w.status === 'pending' ? '#fbbf24' : '#475569'};">
-            <div style="display:flex;justify-content:space-between;">
-              <div class="card-title">${w.name} (@${w.username || 'yok'})</div>
-              <strong style="color:#4ade80;">${w.amount} 🪙</strong>
-            </div>
-            <div class="card-sub">Cüzdan: <strong>${w.wallet}</strong></div>
-            <div class="card-sub">Tarih: ${w.date || '-'} | Durum: <strong>${w.status.toUpperCase()}</strong></div>
-            ${w.status === "pending" ? `
-              <div style="display:flex;gap:8px;margin-top:10px;">
-                <button class="btn-small btn-green" style="flex:1;" onclick="processWithdrawal('${id}', '${w.userId}', ${w.amount}, 'approved')">✅ Ödendi</button>
-                <button class="btn-small btn-red" style="flex:1;" onclick="processWithdrawal('${id}', '${w.userId}', ${w.amount}, 'rejected')">❌ Reddet</button>
-              </div>` : ''}
-          </div>`).join("") : `<div class="card"><div class="card-sub">Henüz para çekme talebi yok.</div></div>`;
-      }
-
-      if (adminSubTab === "deposits") {
-        const allD = Object.values(deposits).reverse();
-        subContent = allD.length ? allD.map(d => `
-          <div class="card">
-            <div>
-              <div class="card-title">${d.name} (@${d.username || 'yok'})</div>
-              <div class="card-sub">${d.packName} • ${d.date || ''}</div>
-            </div>
-            <strong style="color:#fbbf24;font-size:18px;">+${d.stars} ⭐</strong>
-          </div>`).join("") : `<div class="card"><div class="card-sub">Henüz Stars ödemesi yok.</div></div>`;
-      }
-
-      if (adminSubTab === "users") {
-        const uList = Object.entries(users).slice(0, 25);
-        subContent = uList.map(([uid, u]) => `
-          <div class="card-col">
-            <div style="display:flex;justify-content:space-between;">
-              <div class="card-title">${u.isVip ? '👑 ' : ''}${u.name || 'Pilot'} (@${u.username || 'yok'})</div>
-              <span style="color:#4ade80;font-weight:800;">${(u.balance || 0).toFixed(2)} 🪙</span>
-            </div>
-            <div class="card-sub">💎 ${Math.floor(u.vault || 0)} | Refs: ${u.referrals || 0} | ID: ${uid}</div>
-            <div style="display:flex;gap:8px;margin-top:8px;">
-              <button class="btn-small btn-green" style="flex:1;" onclick="adminGiftUser('${uid}', 'coin')">+100 🪙 Ver</button>
-              <button class="btn-small btn-stars" style="flex:1;" onclick="adminGiftUser('${uid}', 'vip')">👑 VIP Yap</button>
-            </div>
-          </div>`).join("");
-      }
-
-      if (adminSubTab === "settings") {
-        subContent = `
-          <div class="card-col">
-            <div class="card-title">📢 Küresel Duyuru Bandı</div>
-            <input id="adminAnnounceInput" value="${appConfig.announce || ''}" placeholder="Duyuru metni..." />
-            <div class="card-title" style="margin-top:8px;">💸 Minimum Çekim Limiti (Nexa Coin)</div>
-            <input id="adminMinWithdrawInput" type="number" value="${appConfig.minWithdraw || 100}" />
-            <button class="btn-primary" style="max-width:100%;margin-top:8px;" onclick="saveAdminConfig()">Ayarları Kaydet</button>
-          </div>`;
-      }
-
-      panel.innerHTML = `
-        <h2>⚙️ ADMIN KONTROL MERKEZİ</h2>
-        <div class="admin-grid">
-          <div class="admin-kpi"><span>👥 Oyuncu</span><strong>${totalUsers}</strong></div>
-          <div class="admin-kpi"><span>⭐ Yatırım</span><strong>${totalStars} ⭐</strong></div>
-          <div class="admin-kpi"><span>⏳ Çekim</span><strong>${pendingW.length}</strong></div>
-        </div>
-        <div class="admin-tabs">
-          <button class="admin-tab-btn ${adminSubTab === 'withdraws' ? 'active' : ''}" onclick="setAdminSubTab('withdraws')">💸 Çekimler</button>
-          <button class="admin-tab-btn ${adminSubTab === 'deposits' ? 'active' : ''}" onclick="setAdminSubTab('deposits')">⭐ Yatırım</button>
-          <button class="admin-tab-btn ${adminSubTab === 'users' ? 'active' : ''}" onclick="setAdminSubTab('users')">👥 Üyeler</button>
-          <button class="admin-tab-btn ${adminSubTab === 'settings' ? 'active' : ''}" onclick="setAdminSubTab('settings')">🛠️ Ayar</button>
-        </div>
-        ${subContent}`;
-    }
-  }
-
-  const canvas = document.getElementById("canvas3d");
-  const ctx = canvas.getContext("2d");
-  let W, H;
-  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
-  window.addEventListener("resize", resize);
-  resize();
-
-  let isRunning = false, playerLane = 0, targetLane = 0, lives = 3, runDist = 0, runGems = 0, combo = 1, speed = 0.5;
-  let objects = [], gridOffset = 0, shakeTimer = 0, shieldTimer = 0, magnetTimer = 0;
-
-  let touchStartX = 0;
-  canvas.addEventListener("touchstart", e => { touchStartX = e.touches[0].clientX; });
-  canvas.addEventListener("touchend", e => {
-    if (!isRunning) return;
-    const dx = e.changedTouches[0].clientX - touchStartX;
-    if (dx < -22 && targetLane > -1) targetLane--;
-    if (dx > 22 && targetLane < 1) targetLane++;
-  });
-
-  function start3DRun() {
-    if (userState.energy <= 0) return;
-    userState.energy -= 1; userState.lastEnergyTime = Date.now();
-    updateHUD(); saveState();
-    document.getElementById("homeOverlay").classList.add("hidden");
-    document.getElementById("resultOverlay").classList.add("hidden");
-    document.getElementById("panelModal").classList.add("hidden");
-    document.getElementById("liveRunHud").classList.remove("hidden");
-    isRunning = true; playerLane = 0; targetLane = 0; lives = 3; runDist = 0; runGems = 0;
-    combo = 1; speed = 0.5; objects = []; shieldTimer = 0; magnetTimer = 0;
-  }
-
-  function end3DRun() {
-    isRunning = false;
-    document.getElementById("liveRunHud").classList.add("hidden");
-    const totalGems = Math.floor(runGems * (userState.multiplier || 1));
-    userState.vault = (userState.vault || 0) + totalGems;
-    if (Math.floor(runDist) > (userState.bestDist || 0)) userState.bestDist = Math.floor(runDist);
-    updateHUD(); saveState();
-    document.getElementById("resultSummary").innerText = "Distance: " + Math.floor(runDist) + "m | Gems: +" + totalGems + " 💎";
-    document.getElementById("resultOverlay").classList.remove("hidden");
-  }
-
-  function project(lane, z) {
-    const horizon = H * 0.34, fov = 250, scale = fov / (fov + z * 450);
-    return { x: W / 2 + lane * (W * 0.25) * scale, y: horizon + (H - horizon) * scale, scale };
-  }
-
-  function drawStarfighter(x, y, tilt, isVip) {
-    ctx.save(); ctx.translate(x, y); ctx.rotate(tilt * 0.35);
-    ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.moveTo(-12, 4); ctx.lineTo(-8, 24); ctx.lineTo(-4, 4); ctx.moveTo(4, 4); ctx.lineTo(8, 24); ctx.lineTo(12, 4); ctx.fill();
-    ctx.fillStyle = isVip ? "#d97706" : "#0284c7"; ctx.beginPath(); ctx.moveTo(0, -48); ctx.lineTo(-34, 8); ctx.lineTo(0, -14); ctx.lineTo(34, 8); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = isVip ? "#fde047" : "#e0f2fe"; ctx.beginPath(); ctx.moveTo(0, -56); ctx.lineTo(-10, 6); ctx.lineTo(10, 6); ctx.closePath(); ctx.fill();
-    if (shieldTimer > 0) { ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, -22, 44, 0, Math.PI * 2); ctx.stroke(); }
-    ctx.restore();
-  }
-
-  function gameLoop() {
-    ctx.save();
-    if (shakeTimer > 0) { shakeTimer--; ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10); }
-    ctx.fillStyle = "#020617"; ctx.fillRect(0, 0, W, H);
-    const horizon = H * 0.34;
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.45)"; ctx.lineWidth = 2;
-    [-1.5, -0.5, 0.5, 1.5].forEach(l => {
-      const p1 = project(l, 1), p2 = project(l, 0);
-      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
-    });
-    gridOffset = (gridOffset + (isRunning ? speed * 0.032 : 0.006)) % 0.1;
-    for (let z = gridOffset; z < 1; z += 0.1) {
-      const pL = project(-1.5, z), pR = project(1.5, z);
-      ctx.beginPath(); ctx.moveTo(pL.x, pL.y); ctx.lineTo(pR.x, pR.y); ctx.stroke();
-    }
-    if (isRunning) {
-      runDist += speed * 1.6; speed = Math.min(1.25, 0.5 + runDist / 3800);
-      const prevLane = playerLane; playerLane += (targetLane - playerLane) * 0.22;
-      if (shieldTimer > 0) shieldTimer--;
-      if (magnetTimer > 0) magnetTimer--;
-      if (Math.random() < 0.05) {
-        const lane = [-1, 0, 1][Math.floor(Math.random() * 3)], r = Math.random();
-        objects.push({ lane, z: 1.0, type: r < 0.44 ? "gem" : (r < 0.48 ? "shield" : (r < 0.52 ? "magnet" : "barrier")), hit: false });
-      }
-      for (let i = objects.length - 1; i >= 0; i--) {
-        const o = objects[i]; o.z -= speed * 0.026;
-        if (magnetTimer > 0 && o.type === "gem" && o.z < 0.45) o.lane += (playerLane - o.lane) * 0.18;
-        const p = project(o.lane, o.z), size = 46 * p.scale;
-        if (o.type === "gem") { ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(p.x, p.y - size * 0.5, size * 0.4, 0, Math.PI * 2); ctx.fill(); }
-        else if (o.type === "shield") { ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(p.x, p.y - size * 0.5, size * 0.42, 0, Math.PI * 2); ctx.fill(); }
-        else if (o.type === "magnet") { ctx.fillStyle = "#a855f7"; ctx.beginPath(); ctx.arc(p.x, p.y - size * 0.5, size * 0.42, 0, Math.PI * 2); ctx.fill(); }
-        else { ctx.fillStyle = "#ef4444"; ctx.fillRect(p.x - size * 0.65, p.y - size * 0.9, size * 1.3, size * 0.9); }
-
-        if (!o.hit && o.z < 0.08 && o.z > -0.04 && Math.abs(o.lane - playerLane) < 0.46) {
-          o.hit = true;
-          if (o.type === "gem") { runGems += 15 * combo; combo = Math.min(5, combo + 0.25); }
-          else if (o.type === "shield") { shieldTimer = 360; }
-          else if (o.type === "magnet") { magnetTimer = 420; }
-          else {
-            if (shieldTimer > 0) shieldTimer = 0;
-            else { lives--; combo = 1; shakeTimer = 14; if (lives <= 0) { end3DRun(); break; } }
-          }
+        const data = await res.json();
+        if (data.invoiceLink && tg?.openInvoice) {
+          tg.openInvoice(data.invoiceLink, async (status) => {
+            if (status === "paid") {
+              applyStarReward(itemId);
+            } else {
+              showToast("Ödeme tamamlanmadı.");
+            }
+          });
+        } else {
+          showToast("Worker fatura bağlantısı döndürmedi.");
         }
-        if (o.z < -0.1 || o.hit) objects.splice(i, 1);
+      } catch (e) {
+        showToast("Ödeme sunucusuna bağlanılamadı.");
       }
-      document.getElementById("liveRunHud").innerText = "❤️".repeat(Math.max(0, lives)) + " | " + Math.floor(runDist) + "m | +" + Math.floor(runGems * (userState.multiplier || 1)) + " 💎";
-      const pp = project(playerLane, 0.03);
-      drawStarfighter(pp.x, pp.y, playerLane - prevLane, userState.isVip);
-    } else {
-      const pp = project(0, 0.03);
-      drawStarfighter(pp.x, pp.y, 0, userState.isVip);
-    }
-    ctx.restore();
-    requestAnimationFrame(gameLoop);
-  }
+    };
 
-  window.addEventListener("load", initBackend);
-  gameLoop();
-</script>
+    async function applyStarReward(itemId) {
+      if (itemId === "vip_boost") {
+        state.prestigeMult = Number((state.prestigeMult + 1.0).toFixed(1));
+        state.buildings.cargoFleet += 3;
+        showToast("🎉 VIP Paket Aktif! +x1.0 Çarpan ve +3 Kargo Filosu!");
+      } else if (itemId === "gem_pack") {
+        state.gems += 1500;
+        showToast("💎 +1.500 Game Gems hesabına eklendi!");
+      } else if (itemId === "shield_24h") {
+        state.shieldUntil = Date.now() + 24 * 60 * 60 * 1000;
+        showToast("🛡 24 Saatlik Plazma Kalkanı aktifleştirildi!");
+      }
+      renderAll();
+      await saveState();
+    }
+
+    // Sekme Geçişi
+    window.switchTab = function (tabName, btnEl) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + tabName).classList.add("active");
+      btnEl.classList.add("active");
+
+      if (tabName === "raid") loadRaidTargets();
+    };
+
+    initGame();
+  </script>
 </body>
 </html>
