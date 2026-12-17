@@ -4,13 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NexaStar Galaktik Tycoon</title>
-  <script>
-    (function() {
-      var s = document.createElement('script');
-      s.src = 'https://' + 'telegram.org/js/telegram-web-app.js';
-      document.head.appendChild(s);
-    })();
-  </script>
+  <script src="telegram.org"></script>
   <style>
     :root {
       --bg: #050811;
@@ -264,7 +258,7 @@
   </nav>
 
   <script>
-    const DB_BASE = "https://firebaseio.com";
+    const DB_BASE = "firebaseio.com";
     const ADMIN_ID = "5288849394";
     const ADMIN_USERNAME = "Tuncay3615";
     let BOT_APP_PATH = "NexaStarArcade_bot/game";
@@ -946,7 +940,7 @@
     }
 
     function getMyInviteUrl() {
-      return 'https://' + 't.me/' + BOT_APP_PATH + '?startapp=ref_' + PLAYER_ID;
+      return "https://t.me" + BOT_APP_PATH + "?startapp=ref_" + PLAYER_ID;
     }
 
     function updateRefUI() {
@@ -980,6 +974,12 @@
     function shareTelegramRef() {
       const link = getMyInviteUrl();
       const text = encodeURIComponent("🚀 NexaStar Galaktik Tycoon'a katıl, 1.000 Coin ve 100 Gem bonusuyla uzay üssünü kur!");
-      const shareUrl = 'https://' + 't.me/share/url?url=' + encodeURIComponent(link) + '&text=' + text;
+      const shareUrl = "https://t.me" + encodeURIComponent(link) + "&text=" + text;
       const tg = window.Telegram && window.Telegram.WebApp;
-      if (tg && tg.openTelegramLink) tg
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
+      else window.open(shareUrl, "_blank");
+    }
+
+    function openAdminTab() {
+      if (!IS_ADMIN) return;
+      document.querySelector
