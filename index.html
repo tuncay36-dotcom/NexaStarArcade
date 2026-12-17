@@ -76,7 +76,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- ÜST PANEL + YEŞİL FIREBASE IŞIĞI -->
   <div class="top-bar">
     <div class="header-row">
       <div class="sector-badge" id="sectorDisplay">🪐 Sektör 1: Ay Üssü</div>
@@ -101,7 +100,6 @@
     </div>
   </div>
 
-  <!-- CANLI UZAY ÜSSÜ SAHNESİ -->
   <div class="space-stage-wrap">
     <div class="stage-overlay-top">
       <div class="hud-pill" id="rateDisplay">+4.0 / sn</div>
@@ -111,7 +109,6 @@
     <div class="stage-hint">👆 Gezegene dokunarak lazer kazımı yap & elmas topla!</div>
   </div>
 
-  <!-- KARGO DEPOSU -->
   <div class="cargo-panel">
     <div style="display:flex; justify-content:space-between; font-size:16px; color:#e2e8f0; font-weight:800;">
       <span>🚀 Kargo Filosu Deposu</span>
@@ -125,13 +122,11 @@
     </button>
   </div>
 
-  <!-- 1. SEKME: ÜS TESİSLERİ -->
   <div id="tab-base" class="tab-content active">
     <div class="section-title">🏭 Galaktik Üs Tesisleri</div>
     <div id="buildingsList"></div>
   </div>
 
-  <!-- 2. SEKME: GEZEGEN GÖÇÜ -->
   <div id="tab-mine" class="tab-content">
     <div class="section-title">🌌 Gezegen Göçü (Prestij)</div>
     <div class="card">
@@ -147,13 +142,11 @@
     </div>
   </div>
 
-  <!-- 3. SEKME: AR-GE -->
   <div id="tab-tech" class="tab-content">
     <div class="section-title">🧬 Ar-Ge ve Komutan Kartları</div>
     <div id="techList"></div>
   </div>
 
-  <!-- 4. SEKME: BASKIN -->
   <div id="tab-raid" class="tab-content">
     <div class="section-title">⚔ Rakip Üslere Baskın Yap</div>
     <div class="card">
@@ -165,7 +158,6 @@
     <div id="raidTargetsList"></div>
   </div>
 
-  <!-- 5. SEKME: PARA YATIRMA (KASA) -->
   <div id="tab-deposit" class="tab-content">
     <div class="section-title">💳 Bakiye & Elmas Yükleme</div>
     <div class="card">
@@ -185,7 +177,6 @@
     <div id="myDepositsList"></div>
   </div>
 
-  <!-- 6. SEKME: GERÇEK TELEGRAM REFERANS SİSTEMİ -->
   <div id="tab-ref" class="tab-content">
     <div class="section-title">🎁 Galaktik Filo Daveti</div>
     <div class="stats-grid" style="margin-bottom:14px;">
@@ -214,7 +205,6 @@
     <div id="invitedPlayersList"></div>
   </div>
 
-  <!-- 7. SEKME: ADMİN KONTROL PANELİ -->
   <div id="tab-admin" class="tab-content">
     <div class="section-title">⚙ Yönetici Kontrol Paneli</div>
     <div class="stats-grid" style="margin-bottom:14px;">
@@ -258,7 +248,6 @@
     <div id="adminPlayersList"></div>
   </div>
 
-  <!-- ALT MENÜ (6 SEKME) -->
   <nav class="bottom-nav">
     <button class="nav-item active" onclick="switchTab('base', this)"><span class="icon">🏭</span><span>Üs</span></button>
     <button class="nav-item" onclick="switchTab('mine', this)"><span class="icon">🌌</span><span>Göç</span></button>
@@ -268,7 +257,6 @@
     <button class="nav-item" onclick="switchTab('ref', this)"><span class="icon">🎁</span><span>Davet</span></button>
   </nav>
 
-  <!-- FIREBASE TAM YOLU -->
   <script src="https://gstatic.com"></script>
   <script src="https://gstatic.com"></script>
 
@@ -288,7 +276,6 @@
       tg.expand();
     }
 
-    // Gerçek Telegram Kullanıcı Bilgisini Çözümleme
     let tgUser = null;
     if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
       tgUser = tg.initDataUnsafe.user;
@@ -326,7 +313,6 @@
       db = firebase.database();
       PLAYER_REF = db.ref("tycoon_game/players/" + PLAYER_ID);
 
-      // Canlı Firebase Bağlantı Durumu (Yeşil / Kırmızı Işık)
       db.ref(".info/connected").on("value", function(snap) {
         const dot = document.getElementById("fbDot");
         const txt = document.getElementById("fbStatusText");
@@ -818,9 +804,6 @@
       await saveState();
     }
 
-    /* =========================================
-       PARA YATIRMA (DEPOSIT) SİSTEMİ
-       ========================================= */
     function copyDepositWallet() {
       if (navigator.clipboard) navigator.clipboard.writeText(DEPOSIT_WALLET);
       showToast("📋 Cüzdan adresi kopyalandı!");
@@ -927,7 +910,7 @@
     }
 
     function getMyInviteUrl() {
-      return "https://t.me" + BOT_APP_PATH + "?startapp=ref_" + PLAYER_ID;
+      return "https://t.me/" + BOT_APP_PATH + "?startapp=ref_" + PLAYER_ID;
     }
 
     function updateRefUI() {
@@ -957,4 +940,28 @@
 
     function copyRefLink() {
       if (navigator.clipboard) navigator.clipboard.writeText(getMyInviteUrl());
-      showToast
+      showToast("📋 Davet linki kopyalandı!");
+    }
+
+    function shareTelegramRef() {
+      const link = getMyInviteUrl();
+      const text = encodeURIComponent("🚀 NexaStar Galaktik Tycoon'a katıl, 1.000 Coin ve 100 Gem bonusuyla uzay üssünü kur!");
+      const shareUrl = "https://t.me" + encodeURIComponent(link) + "&text=" + text;
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
+      else window.open(shareUrl, "_blank");
+    }
+
+    function openAdminTab() {
+      if (!IS_ADMIN) return;
+      document.querySelectorAll(".tab-content").forEach(function(el) { el.classList.remove("active"); });
+      document.querySelectorAll(".nav-item").forEach(function(el) { el.classList.remove("active"); });
+      document.getElementById("tab-admin").classList.add("active");
+      loadAdminDashboard();
+    }
+
+    async function loadAdminDashboard() {
+      if (!IS_ADMIN || !db) return;
+      document.getElementById("adminBotPathInput").value = BOT_APP_PATH;
+      document.getElementById("adminWalletInput").value = DEPOSIT_WALLET;
+
+      const depListEl = document.getElementById("adminDeposits
