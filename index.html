@@ -48,6 +48,7 @@
     .btn.purple { background: #7e22ce; }
     .btn.pink { background: #db2777; }
     .btn.orange { background: #ea580c; }
+    .btn.gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-weight: 900; }
     .link-box { background: #050811; border: 1px dashed var(--primary); border-radius: 10px; padding: 10px; font-size: 14px; word-break: break-all; margin: 10px 0; }
     .inp { width: 100%; padding: 12px; font-size: 16px; background: #050811; border: 1.5px solid #334155; border-radius: 10px; color: #fff; margin-bottom: 10px; }
     .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #080c17; border-top: 2px solid #1e293b; display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 2px; z-index: 100; }
@@ -159,9 +160,23 @@
     <div id="myDepList"></div>
   </div>
 
-  <!-- 6. INVITE TAB -->
+  <!-- 6. INVITE TAB + 3-FRIEND MILESTONE -->
   <div id="tab-ref" class="tab">
     <div class="title">🎁 Galactic Referral Program</div>
+
+    <!-- 3-Friend Fleet Milestone Card -->
+    <div class="card" style="border-color: var(--gold);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <b style="color:var(--gold);font-size:17px;">🎯 3-Friend Fleet Milestone</b>
+        <span id="mileCountTxt" style="font-weight:900;color:var(--primary);">0 / 3</span>
+      </div>
+      <div style="font-size:14px;color:var(--muted);">
+        Invite 3 friends to join your fleet and claim an in-game bonus of <b>+1,500 Gems 💎</b> & <b>+10,000 Coins 🪙</b>!
+      </div>
+      <div class="bar-bg"><div class="bar-fill" id="mileBar"></div></div>
+      <button class="btn gold" id="mileBtn" onclick="claimRefMilestone()" disabled>🏆 Claim 3-Friend Bonus (0/3)</button>
+    </div>
+
     <div class="stats-grid" style="margin-bottom:12px;">
       <div class="stat-box"><div class="stat-label">👥 Level 1</div><div class="stat-val" style="color:var(--primary)" id="r1Txt">0</div></div>
       <div class="stat-box"><div class="stat-label">🌐 Level 2</div><div class="stat-val" style="color:var(--gem)" id="r2Txt">0</div></div>
@@ -252,6 +267,7 @@
       username: "Commander", tgHandle: "", nexaCoin: 100, gems: 250, cargoStored: 0,
       totalDeposited: 0, totalWithdrawn: 0, lastDaily: 0, dailyStreak: 0,
       sector: 1, prestigeMult: 1.0, referredBy: null, refCount1: 0, refCount2: 0,
+      refMilestoneClaimed: false,
       lastSync: Date.now(),
       buildings: { extractor: 1, refinery: 0, powerPlant: 1, cargoFleet: 1, defenseTurret: 0 },
       tech: { drillTech: 0, commanderNova: 0, warpLogistics: 0 }
@@ -416,6 +432,18 @@
       await save();
     }
 
+    async function claimRefMilestone() {
+      var count = Number(state.refCount1 || 0);
+      if (state.refMilestoneClaimed) return toast("Milestone bonus already claimed!");
+      if (count < 3) return toast("Invite " + (3 - count) + " more friends to unlock!");
+      state.refMilestoneClaimed = true;
+      state.gems += 1500;
+      state.nexaCoin += 10000;
+      toast("🏆 3-Friend Bonus Claimed: +1,500 💎 & +10,000 🪙!");
+      render();
+      await save();
+    }
+
     function render() {
       var sec = SECTORS.find(function(s){ return s.id === state.sector; }) || SECTORS[0];
       document.getElementById("secTxt").innerText = "🪐 Sector " + sec.id + ": " + sec.name;
@@ -466,7 +494,23 @@
       document.getElementById("capInfoTxt").innerText =
         "Deposited: " + totDep.toFixed(2) + " USDT • Max Cap (70%): " + maxCap.toFixed(2) + " USDT • Remaining: " + remCap.toFixed(2) + " USDT";
 
-      document.getElementById("r1Txt").innerText = state.refCount1 || 0;
+      var r1 = Number(state.refCount1 || 0);
+      var cappedR1 = Math.min(3, r1);
+      document.getElementById("mileCountTxt").innerText = cappedR1 + " / 3";
+      document.getElementById("mileBar").style.width = ((cappedR1 / 3) * 100) + "%";
+      var mBtn = document.getElementById("mileBtn");
+      if (state.refMilestoneClaimed) {
+        mBtn.disabled = true;
+        mBtn.innerText = "✅ 3-Friend Bonus Claimed";
+      } else if (r1 >= 3) {
+        mBtn.disabled = false;
+        mBtn.innerText = "🏆 Claim +1,500 Gems & +10K Coins!";
+      } else {
+        mBtn.disabled = true;
+        mBtn.innerText = "🏆 Claim 3-Friend Bonus (" + cappedR1 + "/3)";
+      }
+
+      document.getElementById("r1Txt").innerText = r1;
       document.getElementById("r2Txt").innerText = state.refCount2 || 0;
       document.getElementById("refLinkTxt").innerText = getRefUrl();
     }
