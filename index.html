@@ -897,3 +897,17 @@
           var rid = getStartRef();
           if (rid) {
             state.referredBy = rid;
+            state.nexaCoin += 1000;
+            state.gems += 100;
+            await save();
+            await processReferral(rid);
+            toast("🎁 Referral bonus: +1,000 Coins & +100 Gems!");
+          } else {
+            await save();
+          }
+        }
+      } catch (e) { setOnline(false); }
+    })();
+  </script>
+</body>
+</html>
