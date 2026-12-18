@@ -1,404 +1,32 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NexaStar Galactic Tycoon</title>
-  <script src="https://telegram.org"></script>
-  <style>
-    @import url('https://googleapis.com');
-
-    :root {
-      --bg-top: #1a0b3b;
-      --bg-bot: #090318;
-      --border: #000000;
-      --gold: #ffd000;
-      --gold-dark: #d98a00;
-      --gem: #c056ff;
-      --gem-dark: #7a18b8;
-      --green: #2ce65b;
-      --green-dark: #159436;
-      --blue: #29b6f6;
-      --blue-dark: #0277bd;
-      --red: #ff3b5c;
-      --red-dark: #b80f2c;
-      --card: #241352;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Fredoka', sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
-
-    body {
-      background: radial-gradient(circle at 50% 30%, var(--bg-top), var(--bg-bot));
-      color: #fff;
-      height: 100vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .stars {
-      position: fixed; inset: 0; pointer-events: none;
-      background-image:
-        radial-gradient(2px 2px at 20px 30px, #fff, transparent),
-        radial-gradient(2px 2px at 80px 120px, #ffe600, transparent),
-        radial-gradient(3px 3px at 160px 60px, #7df9ff, transparent),
-        radial-gradient(2px 2px at 250px 200px, #fff, transparent);
-      background-size: 320px 320px;
-      animation: starMove 25s linear infinite;
-      opacity: 0.75; z-index: 0;
-    }
-    @keyframes starMove { from { transform: translateY(0); } to { transform: translateY(320px); } }
-
-    .b-btn {
-      border: 3px solid var(--border); border-radius: 14px; font-weight: 700; color: #fff;
-      text-shadow: 0 2px 0 #000; cursor: pointer; transition: transform 0.08s;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    .b-btn:active { transform: translateY(4px); }
-    .btn-gold { background: linear-gradient(180deg, #ffe548, var(--gold)); color: #2b1600; text-shadow: none; box-shadow: 0 4px 0 var(--gold-dark), 0 5px 0 #000; }
-    .btn-green { background: linear-gradient(180deg, #5cff85, var(--green)); box-shadow: 0 4px 0 var(--green-dark), 0 5px 0 #000; }
-    .btn-blue { background: linear-gradient(180deg, #64d2ff, var(--blue)); box-shadow: 0 4px 0 var(--blue-dark), 0 5px 0 #000; }
-    .btn-purple { background: linear-gradient(180deg, #d98aff, var(--gem)); box-shadow: 0 4px 0 var(--gem-dark), 0 5px 0 #000; }
-    .btn-red { background: linear-gradient(180deg, #ff7088, var(--red)); box-shadow: 0 4px 0 var(--red-dark), 0 5px 0 #000; }
-
-    .top-hud { position: relative; z-index: 10; padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 7px; }
-    .hud-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .pill { background: var(--card); border: 3px solid #000; border-radius: 99px; padding: 4px 10px; font-size: 12px; box-shadow: 0 3px 0 #000; display: flex; align-items: center; gap: 6px; }
-    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); border: 2px solid #000; }
-    .status-dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
-
-    .currency-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .curr-box { background: #170a38; border: 3px solid #000; border-radius: 16px; padding: 6px 10px; box-shadow: 0 4px 0 #000; display: flex; justify-content: space-between; align-items: center; }
-    .curr-val { font-size: 16px; color: var(--gold); text-shadow: 0 2px 0 #000; }
-    .curr-gem { color: #e299ff; }
-    .curr-sub { font-size: 11px; color: #5cff85; }
-
-    .quest-bar { background: linear-gradient(90deg, #3b1778, #5b1fa6); border: 3px solid #000; border-radius: 14px; padding: 5px 10px; box-shadow: 0 4px 0 #000; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
-
-    .arena-stage { position: relative; z-index: 5; flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; }
-    .mining-dock { width: 74px; display: flex; flex-direction: column; gap: 8px; z-index: 8; }
-    .dock-slot { background: #2b1663; border: 3px solid #000; border-radius: 14px; padding: 5px 4px; text-align: center; box-shadow: 0 4px 0 #000; cursor: pointer; }
-    .dock-icon { font-size: 24px; display: block; }
-    .dock-lvl { background: var(--gold); color: #000; font-size: 10px; border: 2px solid #000; border-radius: 8px; padding: 1px 5px; display: inline-block; }
-
-    #laserCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
-
-    .planet-wrap { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 6; }
-    .planet-core {
-      width: 155px; height: 155px; border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #ff77e9, #8a2be2 55%, #2b095e 90%);
-      border: 5px solid #000; box-shadow: 0 9px 0 #000, 0 0 30px rgba(192, 86, 255, 0.65);
-      position: relative; cursor: pointer; transition: transform 0.06s;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .planet-core:active { transform: scale(0.91); }
-    .planet-face { font-size: 46px; pointer-events: none; }
-
-    .side-events { width: 66px; display: flex; flex-direction: column; gap: 10px; z-index: 8; }
-    .event-badge { background: linear-gradient(180deg, #ff9d00, #ff5500); border: 3px solid #000; border-radius: 14px; padding: 6px 4px; text-align: center; box-shadow: 0 4px 0 #000; cursor: pointer; }
-    .event-badge.wheel { background: linear-gradient(180deg, #00e5ff, #0077ff); }
-    .event-badge span { font-size: 22px; display: block; }
-    .event-badge small { font-size: 10px; text-shadow: 0 1px 0 #000; display: block; }
-
-    .meteor { position: absolute; font-size: 36px; z-index: 15; cursor: pointer; display: none; }
-    .float-num { position: absolute; font-size: 19px; font-weight: 700; color: var(--gold); text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000; pointer-events: none; z-index: 20; animation: floatUp 0.8s ease-out forwards; }
-    @keyframes floatUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-70px); } }
-
-    .bottom-area { position: relative; z-index: 10; padding: 6px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
-    .cargo-row { display: flex; align-items: center; gap: 8px; }
-    .cargo-bar-wrap { flex: 1; height: 26px; background: #12062e; border: 3px solid #000; border-radius: 13px; overflow: hidden; position: relative; box-shadow: 0 3px 0 #000; }
-    .cargo-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffae00, #ffe600); transition: width 0.2s; }
-    .cargo-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; text-shadow: 0 1px 0 #000; }
-
-    .nav-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
-    .nav-btn { background: #2b1663; border: 3px solid #000; border-radius: 12px; padding: 6px 2px; text-align: center; color: #fff; font-size: 10px; box-shadow: 0 4px 0 #000; cursor: pointer; }
-    .nav-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #000; }
-    .nav-btn span { display: block; font-size: 18px; margin-bottom: 2px; }
-
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 2, 18, 0.88); z-index: 50; display: none; align-items: flex-end; justify-content: center; }
-    .modal-backdrop.open { display: flex; }
-    .modal-box { width: 100%; max-width: 480px; max-height: 85vh; background: #1f0f47; border-top: 4px solid #000; border-left: 4px solid #000; border-right: 4px solid #000; border-radius: 24px 24px 0 0; padding: 16px; overflow-y: auto; }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 3px solid #000; }
-    .item-card { background: #2c1763; border: 3px solid #000; border-radius: 16px; padding: 10px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 0 #000; }
-    .stat-mini { background: #160936; border: 2px solid #000; border-radius: 12px; padding: 8px; text-align: center; }
-    input.b-input { width: 100%; background: #120730; border: 3px solid #000; border-radius: 12px; padding: 9px; color: #fff; font-size: 13px; margin: 5px 0 8px; }
-    .toast { position: fixed; top: 75px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #000; border: 3px solid #000; border-radius: 14px; padding: 8px 16px; font-size: 13px; box-shadow: 0 4px 0 #000; z-index: 100; display: none; }
-  </style>
-</head>
-<body>
-
-<div class="stars"></div>
-<div id="toast" class="toast"></div>
-
-<div class="top-hud">
-  <div class="hud-row">
-    <div class="pill">
-      <span id="fbDot" class="status-dot"></span>
-      <span id="sectorName">🪐 Sector 1: Moon Base</span>
-    </div>
-    <div style="display:flex; gap:5px;">
-      <div class="pill" style="background:#4a2c00; color:var(--gold);">⚡ x<span id="multVal">1.00</span></div>
-      <button id="adminOpenBtn" class="b-btn btn-red" style="padding:4px 9px; font-size:11px; display:none;" onclick="openModal('adminModal')">⚙ Admin</button>
-    </div>
-  </div>
-
-  <div class="currency-bar">
-    <div class="curr-box">
-      <div>
-        <div style="font-size:10px; color:#bba8ff;">🪙 NEXA COIN</div>
-        <div id="coinVal" class="curr-val">100</div>
-      </div>
-      <div class="curr-sub">+<span id="cpsVal">0.0</span>/s</div>
-    </div>
-    <div class="curr-box">
-      <div>
-        <div style="font-size:10px; color:#e299ff;">💎 GAME GEMS</div>
-        <div id="gemVal" class="curr-val curr-gem">250</div>
-      </div>
-      <button class="b-btn btn-gold" style="padding:4px 8px; font-size:11px;" onclick="claimDaily()">🎁 Daily</button>
-    </div>
-  </div>
-
-  <div class="quest-bar">
-    <span id="questText">🎯 Tap 25 times (0/25)</span>
-    <button class="b-btn btn-green" style="padding:3px 10px; font-size:11px;" onclick="claimQuest()">+150 💎</button>
-  </div>
-</div>
-
-<div class="arena-stage">
-  <canvas id="laserCanvas"></canvas>
-  <div class="mining-dock" id="miningDock"></div>
-  <div class="planet-wrap">
-    <div id="planetCore" class="planet-core" onclick="tapPlanet(event)">
-      <div class="planet-face">🪐</div>
-    </div>
-    <div style="margin-top:8px; font-size:11px; color:#d8c7ff;">👆 TAP TO BLAST & MINE!</div>
-  </div>
-  <div class="side-events">
-    <div class="event-badge wheel" onclick="openModal('wheelModal')"><span>🎡</span><small>SPIN!</small></div>
-    <div class="event-badge" onclick="openMysteryBox()"><span>📦</span><small>MYSTERY</small></div>
-  </div>
-  <div id="goldMeteor" class="meteor" onclick="catchMeteor()">☄️</div>
-</div>
-
-<div class="bottom-area">
-  <div class="cargo-row">
-    <div class="cargo-bar-wrap">
-      <div id="cargoFill" class="cargo-fill"></div>
-      <div id="cargoText" class="cargo-text">🚀 Cargo: 0 / 500 🪙</div>
-    </div>
-    <button class="b-btn btn-green" style="padding:8px 14px; font-size:13px;" onclick="collectCargo()">💰 Collect</button>
-  </div>
-  <div class="nav-grid">
-    <div class="nav-btn" onclick="openModal('baseModal')"><span>🏭</span>Base</div>
-    <div class="nav-btn" onclick="openModal('migrateModal')"><span>🌌</span>Migrate</div>
-    <div class="nav-btn" onclick="openModal('rdModal')"><span>🧬</span>R&D</div>
-    <div class="nav-btn" onclick="openModal('arenaModal')"><span>🏆</span>Arena</div>
-    <div class="nav-btn" onclick="openModal('walletModal')"><span>💳</span>Wallet</div>
-    <div class="nav-btn" onclick="openModal('inviteModal')"><span>🎁</span>Invite</div>
-  </div>
-</div>
-<!-- MODALLAR -->
-<div id="baseModal" class="modal-backdrop" onclick="closeOnBg(event, 'baseModal')">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3>🏭 Base Mining Dock</h3>
-      <button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('baseModal')">✖</button>
-    </div>
-    <div id="baseList"></div>
-  </div>
-</div>
-
-<div id="wheelModal" class="modal-backdrop" onclick="closeOnBg(event, 'wheelModal')">
-  <div class="modal-box" style="text-align:center;">
-    <div class="modal-head">
-      <h3>🎡 Galactic Lucky Wheel</h3>
-      <button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('wheelModal')">✖</button>
-    </div>
-    <div style="font-size:60px; margin:12px 0;">🎡</div>
-    <p style="font-size:13px; color:#d8c7ff; margin-bottom:14px;">Spin for Coins, Gems, or x5 Mega Jackpot!</p>
-    <button class="b-btn btn-gold" style="width:100%; padding:13px; font-size:15px;" onclick="spinWheel()">🎰 SPIN NOW (100 💎)</button>
-  </div>
-</div>
-
-<div id="migrateModal" class="modal-backdrop" onclick="closeOnBg(event, 'migrateModal')">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3>🌌 Planet Migration</h3>
-      <button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('migrateModal')">✖</button>
-    </div>
-    <div class="item-card" style="flex-direction:column; align-items:flex-start; gap:8px;">
-      <div>Target: <strong style="color:var(--gold);">Next Deep Sector</strong></div>
-      <div style="font-size:13px; color:#d8c7ff;">Resets base units for a permanent <strong>+x1.5 Multiplier</strong>!</div>
-      <div>Requirement: <strong style="color:var(--gold);" id="migrateReq">25,000 Coins</strong></div>
-      <button class="b-btn btn-purple" style="width:100%; padding:12px;" onclick="migratePlanet()">🚀 Migrate Now</button>
-    </div>
-  </div>
-</div>
-
-<div id="rdModal" class="modal-backdrop" onclick="closeOnBg(event, 'rdModal')">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3>🧬 R&D Lab Upgrades</h3>
-      <button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('rdModal')">✖</button>
-    </div>
-    <div id="rdList"></div>
-  </div>
-</div>
-
-<div id="arenaModal" class="modal-backdrop" onclick="closeOnBg(event, 'arenaModal')">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3>🏆 Galactic Arena & Raids</h3>
-      <button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('arenaModal')">✖</button>
-    </div>
-    <p style="font-size:12px; color:#d8c7ff; margin-bottom:10px;">Raid rival commanders to steal up to 15% of their Coins!</p>
-    <div id="arenaList"></div>
-  </div>
-</div>
-
-<div id="walletModal" class="modal-backdrop" onclick="closeOnBg(event, 'walletModal')">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3>💳 TRON (TRC20) Wallet</h3>
-      <button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('walletModal')">✖</button>
-    </div>
-    <div class="item-card" style="flex-direction:column; align-items:stretch; gap:6px;">
-      <div style="font-size:13px; color:var(--gold);">📥 Deposit USDT (TRC20 Only)</div>
-      <div style="font-size:11px;">1 USDT = 1,000 💎 + 50,000 🪙 (Min: 10 USDT)</div>
-      <input id="adminTrcAddress" class="b-input" readonly value="Loading TRON TRC20 wallet..." />
-      <button class="b-btn btn-blue" style="padding:10px;" onclick="copyTrc()">📋 Copy TRC20 Address</button>
-      <input id="depTxInput" class="b-input" placeholder="Paste TXID & Amount (e.g. 10 USDT)" />
-      <button class="b-btn btn-green" style="padding:10px;" onclick="submitDeposit()">✅ Submit TRC20 Deposit</button>
-    </div>
-    <div class="item-card" style="flex-direction:column; align-items:stretch; gap:6px;">
-      <div style="font-size:13px; color:#ff7088;">📤 Withdraw USDT (TRC20)</div>
-      <div style="font-size:11px;">1,000 💎 = 1 USDT</div>
-      <input id="wdWalletInput" class="b-input" placeholder="Your TRON TRC20 Address (T...)" />
-      <input id="wdAmountInput" class="b-input" type="number" placeholder="Gems amount (Min 1000)" />
-      <button class="b-btn btn-red" style="padding:10px;" onclick="requestWithdraw()">📤 Request Withdrawal</button>
-    </div>
-  </div>
-</div>
-
-<!-- DETAYLI REFERANS SİSTEMİ MODALI -->
-<div id="inviteModal" class="modal-backdrop" onclick="closeOnBg(event, 'inviteModal')">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3>🎁 Detaylı Referans & Filo Sistemi</h3>
-      <button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('inviteModal')">✖</button>
-    </div>
-
-    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:10px;">
-      <div class="stat-mini">
-        <div style="font-size:10px; color:#bba8ff;">1. Seviye Üye</div>
-        <div style="font-size:16px; color:var(--gold);" id="refL1Count">0</div>
-      </div>
-      <div class="stat-mini">
-        <div style="font-size:10px; color:#bba8ff;">2. Seviye Üye</div>
-        <div style="font-size:16px; color:#64d2ff;" id="refL2Count">0</div>
-      </div>
-      <div class="stat-mini">
-        <div style="font-size:10px; color:#bba8ff;">Toplam Kazanç</div>
-        <div style="font-size:15px; color:#5cff85;" id="refTotalEarned">0 💎</div>
-      </div>
-    </div>
-
-    <div class="item-card" style="flex-direction:column; align-items:stretch; gap:6px;">
-      <div style="font-size:12px; color:var(--gold);">🚀 Kazanç Kuralları (Otomatik Aktarım):</div>
-      <div style="font-size:11px; color:#e2d6ff;">• <strong>1. Seviye Davet:</strong> Her arkadaş için anında <strong>+300 💎 & +5,000 🪙</strong></div>
-      <div style="font-size:11px; color:#e2d6ff;">• <strong>2. Seviye (Alt Davet):</strong> Arkadaşının davetinden <strong>+100 💎 & +1,500 🪙</strong></div>
-      <div style="font-size:11px; color:#5cff85;">• <strong>Davet Edilen Kişi Bonusu:</strong> Linkle girene anında <strong>+500 💎</strong></div>
-      <input id="refLinkBox" class="b-input" readonly />
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-        <button class="b-btn btn-gold" style="padding:10px; font-size:12px;" onclick="copyRef()">📋 Linki Kopyala</button>
-        <button class="b-btn btn-blue" style="padding:10px; font-size:12px;" onclick="shareRefTg()">✈️ Telegram'da Paylaş</button>
-      </div>
-    </div>
-
-    <div class="item-card" style="flex-direction:column; align-items:stretch; gap:6px;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:12px;">🏆 3 Arkadaş Özel Sandığı (<span id="milestoneProgress">0</span>/3)</span>
-        <button id="claimMilestoneBtn" class="b-btn btn-green" style="padding:6px 10px; font-size:11px;" onclick="claimRefMilestone()">+1,500 💎 Al</button>
-      </div>
-    </div>
-
-    <div style="font-size:12px; color:var(--gold); margin:8px 0 6px;">👥 Davet Ettiğin Oyuncular Listesi:</div>
-    <div id="refFriendsList" style="font-size:12px; color:#d8c7ff;">Henüz davet edilen oyuncu yok.</div>
-  </div>
-</div>
-
-<!-- TAM YETKİLİ ADMIN PANELİ MODALI -->
-<div id="adminModal" class="modal-backdrop" onclick="closeOnBg(event, 'adminModal')">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3>⚙ Yönetim & Admin Paneli</h3>
-      <button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('adminModal')">✖</button>
-    </div>
-
-    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:10px;">
-      <div class="stat-mini"><div style="font-size:10px;">Toplam Üye</div><div style="font-size:15px; color:var(--gold);" id="admTotalUsers">0</div></div>
-      <div class="stat-mini"><div style="font-size:10px;">Bekleyen Yatırım</div><div style="font-size:15px; color:#5cff85;" id="admPendDep">0</div></div>
-      <div class="stat-mini"><div style="font-size:10px;">Bekleyen Çekim</div><div style="font-size:15px; color:#ff7088;" id="admPendWd">0</div></div>
-    </div>
-
-    <div class="item-card" style="flex-direction:column; align-items:stretch;">
-      <div style="font-size:12px; color:var(--gold); margin-bottom:4px;">🔧 Sistem & Cüzdan Ayarları</div>
-      <input id="cfgTrcInput" class="b-input" placeholder="TRON (TRC20) Yatırım Adresi (T...)" />
-      <input id="cfgBotInput" class="b-input" placeholder="Bot Kullanıcı Adı (@ olmadan, örn: NexaStarBot)" />
-      <button class="b-btn btn-green" style="padding:9px; font-size:12px;" onclick="saveAdminSettings()">💾 Ayarları Kaydet</button>
-    </div>
-
-    <div class="item-card" style="flex-direction:column; align-items:stretch;">
-      <div style="font-size:12px; color:var(--gold); margin-bottom:4px;">💎 Üyeye Bakiye / Gem Gönder</div>
-      <input id="admTargetUid" class="b-input" placeholder="Kullanıcı Telegram ID" />
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-        <input id="admAddGem" class="b-input" type="number" placeholder="+ Gem Miktarı" />
-        <input id="admAddCoin" class="b-input" type="number" placeholder="+ Coin Miktarı" />
-      </div>
-      <button class="b-btn btn-purple" style="padding:9px; font-size:12px;" onclick="adminSendBonus()">🚀 Bakiyeyi Tanımla</button>
-    </div>
-
-    <div style="font-size:12px; color:#5cff85; margin:8px 0 4px;">📥 Bekleyen Yatırım Talepleri:</div>
-    <div id="adminDepositsList"></div>
-
-    <div style="font-size:12px; color:#ff7088; margin:8px 0 4px;">📤 Bekleyen Çekim Talepleri:</div>
-    <div id="adminWithdrawsList"></div>
-
-    <div style="font-size:12px; color:var(--gold); margin:8px 0 4px;">👥 Kayıtlı Üyeler:</div>
-    <div id="adminUsersList"></div>
-  </div>
-</div>
-
 <script>
-  // ==========================================
-  // 1. BURAYA KENDİ FIREBASE URL ADRESİNİ YAZ:
-  const FIREBASE_URL ="https://firebaseio.com";
-  // 2. İSTERSEN KENDİ TELEGRAM ID'Nİ EKLE:
-  const ADMIN_IDS = ["Tuncay3615"];
-  // ==========================================
+  const FIREBASE_URL = "https://firebaseio.com";
+  const ADMIN_IDS = ["5288849394", "Tuncay3615"];
 
   const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
   if (tg) { tg.expand(); }
 
   const urlParams = new URLSearchParams(window.location.search);
-  const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : { id: 'demo_' + Math.floor(Math.random()*9999), first_name: 'Commander' };
-  const uid = String(tgUser.id);
+  const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user
+    ? tg.initDataUnsafe.user
+    : { id: 'demo_' + Math.floor(Math.random() * 9999), first_name: 'Commander', username: '' };
 
-  // Admin Yetki Kontrolü (?admin=Tuncay3615 veya ADMIN_IDS listesi)
-  const isAdmin = urlParams.get('admin') === 'Tuncay3615' || ADMIN_IDS.includes(uid);
+  const uid = String(tgUser.id);
+  const uname = String(tgUser.username || '');
+
+  // Admin Yetkisi (Senin ID'n 5288849394 veya ?admin=Tuncay3615 ile otomatik açılır)
+  const isAdmin = ADMIN_IDS.includes(uid) || ADMIN_IDS.includes(uname) || urlParams.get('admin') === 'Tuncay3615';
   if (isAdmin) {
     document.getElementById('adminOpenBtn').style.display = 'inline-flex';
   }
 
-  // Referans Yakalama (Hem Telegram start_param hem URL ?ref=)
-  const incomingRef = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || urlParams.get('ref') || urlParams.get('start') || '';
+  // Referans Yakalama (startapp=ref_5288849394 formatını çözer)
+  let rawStart = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || urlParams.get('tgWebAppStartParam') || urlParams.get('ref') || '';
+  const incomingRef = rawStart.replace(/^ref_/i, '').trim();
 
   let state = {
     uid: uid,
     name: tgUser.first_name || 'Commander',
-    username: tgUser.username || '',
+    username: uname,
     nexaCoin: 100,
     gems: 250,
     cargo: 0,
@@ -425,7 +53,10 @@
     ]
   };
 
-  let appConfig = { trcAddress: 'TYourTronAddressHere123456', botUser: 'NexaStarBot' };
+  let appConfig = {
+    trcAddress: 'TYourTronAddressHere123456',
+    botUser: 'NexaAIpulse_bot'
+  };
 
   function toast(msg) {
     const t = document.getElementById('toast');
@@ -468,9 +99,11 @@
     document.getElementById('cargoFill').style.width = Math.min(100, (state.cargo / state.cargoCap) * 100) + '%';
     document.getElementById('questText').textContent = `🎯 Tap ${state.questTarget} times (${Math.min(state.taps, state.questTarget)}/${state.questTarget})`;
 
-    // Referans Linki ve İstatistikleri
-    const refUrl = `https://t.me{appConfig.botUser}?start=${uid}`;
+    // Senin gerçek Mini App referans linkin (/app?startapp=ref_ID)
+    const botClean = (appConfig.botUser || 'NexaAIpulse_bot').replace(/^@/, '');
+    const refUrl = `https://t.me{botClean}/app?startapp=ref_${uid}`;
     document.getElementById('refLinkBox').value = refUrl;
+
     document.getElementById('refL1Count').textContent = state.refL1 || 0;
     document.getElementById('refL2Count').textContent = state.refL2 || 0;
     document.getElementById('refTotalEarned').textContent = (state.refEarnedGems || 0) + ' 💎';
@@ -481,7 +114,7 @@
 
     const fList = document.getElementById('refFriendsList');
     if (state.refList && state.refList.length > 0) {
-      fList.innerHTML = state.refList.map(f => `<div class="item-card" style="padding:7px 10px; margin-bottom:6px;"><span>👤 ${f.name} (ID: ${f.uid})</span><span style="color:#5cff85;">+300 💎</span></div>`).join('');
+      fList.innerHTML = state.refList.map(f => `<div class="item-card" style="padding:7px 10px; margin-bottom:6px;"><span>👤 ${f.name} (${f.uid})</span><span style="color:#5cff85;">+300 💎</span></div>`).join('');
     }
 
     document.getElementById('adminTrcAddress').value = appConfig.trcAddress;
@@ -697,23 +330,28 @@
     saveDB();
   }
 
-  // 2 Seviyeli Referans Ödül Dağıtıcı
+  // 2 Seviyeli Referans Sistemi (tycoon_game/players & tycoon_game/referrals)
   async function processReferral(inviterId) {
-    if (!inviterId || inviterId === uid || !FIREBASE_URL.startsWith('http')) return;
+    if (!inviterId || inviterId === uid) return;
     try {
-      const res = await fetch(`${FIREBASE_URL}/users/${inviterId}.json`);
+      const res = await fetch(`${FIREBASE_URL}/tycoon_game/players/${inviterId}.json`);
       const inviter = await res.json();
       if (!inviter) return;
 
-      // Davet edilen kullanıcıya (bize) hoş geldin bonusu
       state.referredBy = inviterId;
       state.gems += 500;
       toast('🎁 Davet Bonusu: +500 💎 Hesabına Eklendi!');
 
-      // 1. Seviye Davetçiye Ödül
+      // Referans kaydını tycoon_game/referrals altına da yaz
+      await fetch(`${FIREBASE_URL}/tycoon_game/referrals.json`, {
+        method: 'POST',
+        body: JSON.stringify({ inviter: inviterId, invited: uid, name: state.name, time: Date.now() })
+      });
+
+      // 1. Seviye Davetçi Ödülü
       const updatedList = Array.isArray(inviter.refList) ? inviter.refList : [];
       updatedList.unshift({ uid: uid, name: state.name, time: Date.now() });
-      await fetch(`${FIREBASE_URL}/users/${inviterId}.json`, {
+      await fetch(`${FIREBASE_URL}/tycoon_game/players/${inviterId}.json`, {
         method: 'PATCH',
         body: JSON.stringify({
           gems: (inviter.gems || 0) + 300,
@@ -724,12 +362,12 @@
         })
       });
 
-      // 2. Seviye Üst Davetçiye Ödül (Referansın Referansı)
+      // 2. Seviye Üst Davetçi Ödülü
       if (inviter.referredBy && inviter.referredBy !== uid) {
-        const res2 = await fetch(`${FIREBASE_URL}/users/${inviter.referredBy}.json`);
+        const res2 = await fetch(`${FIREBASE_URL}/tycoon_game/players/${inviter.referredBy}.json`);
         const inviter2 = await res2.json();
         if (inviter2) {
-          await fetch(`${FIREBASE_URL}/users/${inviter.referredBy}.json`, {
+          await fetch(`${FIREBASE_URL}/tycoon_game/players/${inviter.referredBy}.json`, {
             method: 'PATCH',
             body: JSON.stringify({
               gems: (inviter2.gems || 0) + 100,
@@ -746,12 +384,10 @@
   async function submitDeposit() {
     const tx = document.getElementById('depTxInput').value.trim();
     if (!tx) return toast('TXID veya tutar girin!');
-    if (FIREBASE_URL.startsWith('http')) {
-      await fetch(`${FIREBASE_URL}/deposits.json`, {
-        method: 'POST',
-        body: JSON.stringify({ uid, name: state.name, tx, status: 'pending', time: Date.now() })
-      });
-    }
+    await fetch(`${FIREBASE_URL}/deposits.json`, {
+      method: 'POST',
+      body: JSON.stringify({ uid, name: state.name, tx, status: 'pending', time: Date.now() })
+    });
     toast('✅ Yatırım bildirimi gönderildi!');
     document.getElementById('depTxInput').value = '';
   }
@@ -761,24 +397,23 @@
     const amt = Number(document.getElementById('wdAmountInput').value);
     if (!addr || amt < 1000 || state.gems < amt) return toast('Cüzdanı veya Gem miktarını kontrol edin (Min 1000)!');
     state.gems -= amt;
-    if (FIREBASE_URL.startsWith('http')) {
-      await fetch(`${FIREBASE_URL}/withdrawals.json`, {
-        method: 'POST',
-        body: JSON.stringify({ uid, name: state.name, addr, gems: amt, status: 'pending', time: Date.now() })
-      });
-    }
+    await fetch(`${FIREBASE_URL}/reqs.json`, {
+      method: 'POST',
+      body: JSON.stringify({ uid, name: state.name, addr, gems: amt, status: 'pending', time: Date.now() })
+    });
     toast('📤 Çekim talebi oluşturuldu!');
     renderUI();
     saveDB();
   }
 
-  // ADMIN FONKSİYONLARI
+  // ADMIN PANELİ FONKSİYONLARI
   async function saveAdminSettings() {
     appConfig.trcAddress = document.getElementById('cfgTrcInput').value.trim() || appConfig.trcAddress;
     appConfig.botUser = document.getElementById('cfgBotInput').value.trim() || appConfig.botUser;
-    if (FIREBASE_URL.startsWith('http')) {
-      await fetch(`${FIREBASE_URL}/config.json`, { method: 'PATCH', body: JSON.stringify(appConfig) });
-    }
+    await fetch(`${FIREBASE_URL}/tycoon_game/config.json`, {
+      method: 'PATCH',
+      body: JSON.stringify(appConfig)
+    });
     toast('💾 Admin Ayarları Kaydedildi!');
     renderUI();
   }
@@ -787,11 +422,11 @@
     const target = document.getElementById('admTargetUid').value.trim();
     const addG = Number(document.getElementById('admAddGem').value) || 0;
     const addC = Number(document.getElementById('admAddCoin').value) || 0;
-    if (!target || !FIREBASE_URL.startsWith('http')) return toast('Kullanıcı ID ve Firebase gerekli!');
-    const res = await fetch(`${FIREBASE_URL}/users/${target}.json`);
+    if (!target) return toast('Kullanıcı ID girin!');
+    const res = await fetch(`${FIREBASE_URL}/tycoon_game/players/${target}.json`);
     const uData = await res.json();
     if (!uData) return toast('Kullanıcı bulunamadı!');
-    await fetch(`${FIREBASE_URL}/users/${target}.json`, {
+    await fetch(`${FIREBASE_URL}/tycoon_game/players/${target}.json`, {
       method: 'PATCH',
       body: JSON.stringify({ gems: (uData.gems || 0) + addG, nexaCoin: (uData.nexaCoin || 0) + addC })
     });
@@ -800,14 +435,13 @@
   }
 
   async function loadAdminData() {
-    if (!FIREBASE_URL.startsWith('http')) return;
     document.getElementById('cfgTrcInput').value = appConfig.trcAddress;
     document.getElementById('cfgBotInput').value = appConfig.botUser;
 
     const [uRes, dRes, wRes] = await Promise.all([
-      fetch(`${FIREBASE_URL}/users.json`),
+      fetch(`${FIREBASE_URL}/tycoon_game/players.json`),
       fetch(`${FIREBASE_URL}/deposits.json`),
-      fetch(`${FIREBASE_URL}/withdrawals.json`)
+      fetch(`${FIREBASE_URL}/reqs.json`)
     ]);
     const users = (await uRes.json()) || {};
     const deps = (await dRes.json()) || {};
@@ -820,10 +454,10 @@
     depBox.innerHTML = '';
     let pendDepCount = 0;
     Object.entries(deps).forEach(([k, d]) => {
-      if (d.status === 'pending') {
+      if (d && d.status === 'pending') {
         pendDepCount++;
         depBox.innerHTML += `<div class="item-card" style="font-size:11px;">
-          <div><strong>${d.name} (${d.uid})</strong><div>${d.tx}</div></div>
+          <div><strong>${d.name || 'Üye'} (${d.uid})</strong><div>${d.tx || ''}</div></div>
           <button class="b-btn btn-green" style="padding:5px 8px;" onclick="approveDeposit('${k}','${d.uid}')">Onayla</button>
         </div>`;
       }
@@ -834,10 +468,10 @@
     wdBox.innerHTML = '';
     let pendWdCount = 0;
     Object.entries(wds).forEach(([k, w]) => {
-      if (w.status === 'pending') {
+      if (w && w.status === 'pending') {
         pendWdCount++;
         wdBox.innerHTML += `<div class="item-card" style="font-size:11px;">
-          <div><strong>${w.name} (${w.gems} 💎)</strong><div>${w.addr}</div></div>
+          <div><strong>${w.name || 'Üye'} (${w.gems} 💎)</strong><div>${w.addr || ''}</div></div>
           <button class="b-btn btn-blue" style="padding:5px 8px;" onclick="approveWithdraw('${k}')">Ödendi</button>
         </div>`;
       }
@@ -845,7 +479,7 @@
     document.getElementById('admPendWd').textContent = pendWdCount;
 
     const uBox = document.getElementById('adminUsersList');
-    uBox.innerHTML = uKeys.slice(0, 25).map(id => {
+    uBox.innerHTML = uKeys.slice(0, 30).map(id => {
       const u = users[id];
       return `<div class="item-card" style="font-size:11px; padding:7px 10px;" onclick="document.getElementById('admTargetUid').value='${id}'">
         <span>👤 ${u.name || 'Üye'} (${id})</span>
@@ -856,10 +490,10 @@
 
   async function approveDeposit(key, targetUid) {
     await fetch(`${FIREBASE_URL}/deposits/${key}.json`, { method: 'PATCH', body: JSON.stringify({ status: 'approved' }) });
-    const res = await fetch(`${FIREBASE_URL}/users/${targetUid}.json`);
+    const res = await fetch(`${FIREBASE_URL}/tycoon_game/players/${targetUid}.json`);
     const u = await res.json();
     if (u) {
-      await fetch(`${FIREBASE_URL}/users/${targetUid}.json`, {
+      await fetch(`${FIREBASE_URL}/tycoon_game/players/${targetUid}.json`, {
         method: 'PATCH',
         body: JSON.stringify({ gems: (u.gems || 0) + 10000, nexaCoin: (u.nexaCoin || 0) + 500000 })
       });
@@ -869,7 +503,7 @@
   }
 
   async function approveWithdraw(key) {
-    await fetch(`${FIREBASE_URL}/withdrawals/${key}.json`, { method: 'PATCH', body: JSON.stringify({ status: 'paid' }) });
+    await fetch(`${FIREBASE_URL}/reqs/${key}.json`, { method: 'PATCH', body: JSON.stringify({ status: 'paid' }) });
     toast('✅ Çekim ödendi olarak işaretlendi!');
     loadAdminData();
   }
@@ -943,13 +577,12 @@
   }, 1000);
 
   async function loadDB() {
-    if (!FIREBASE_URL.startsWith('http')) return;
     try {
-      const cRes = await fetch(`${FIREBASE_URL}/config.json`);
+      const cRes = await fetch(`${FIREBASE_URL}/tycoon_game/config.json`);
       const cData = await cRes.json();
       if (cData) appConfig = { ...appConfig, ...cData };
 
-      const res = await fetch(`${FIREBASE_URL}/users/${uid}.json`);
+      const res = await fetch(`${FIREBASE_URL}/tycoon_game/players/${uid}.json`);
       const data = await res.json();
       if (data) {
         state = { ...state, ...data };
@@ -963,9 +596,8 @@
   }
 
   async function saveDB() {
-    if (!FIREBASE_URL.startsWith('http')) return;
     try {
-      await fetch(`${FIREBASE_URL}/users/${uid}.json`, {
+      await fetch(`${FIREBASE_URL}/tycoon_game/players/${uid}.json`, {
         method: 'PATCH',
         body: JSON.stringify(state)
       });
