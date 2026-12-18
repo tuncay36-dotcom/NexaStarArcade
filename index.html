@@ -164,7 +164,6 @@
   <div id="tab-ref" class="tab">
     <div class="title">🎁 Galactic Referral Program</div>
 
-    <!-- 3-Friend Fleet Milestone Card -->
     <div class="card" style="border-color: var(--gold);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <b style="color:var(--gold);font-size:17px;">🎯 3-Friend Fleet Milestone</b>
@@ -517,7 +516,24 @@
 
     async function save() {
       state.lastSync = Date.now();
-      try { await fb("PUT", "players/" + PID, state); } catch (e) { setOnline(false); }
+      try {
+        await fb("PATCH", "players/" + PID, {
+          username: state.username,
+          tgHandle: state.tgHandle,
+          nexaCoin: state.nexaCoin,
+          gems: state.gems,
+          cargoStored: state.cargoStored,
+          sector: state.sector,
+          prestigeMult: state.prestigeMult,
+          referredBy: state.referredBy,
+          refMilestoneClaimed: state.refMilestoneClaimed,
+          lastDaily: state.lastDaily,
+          dailyStreak: state.dailyStreak,
+          lastSync: state.lastSync,
+          buildings: state.buildings,
+          tech: state.tech
+        });
+      } catch (e) { setOnline(false); }
     }
 
     async function processReferral(refId) {
@@ -600,9 +616,29 @@
 
     async function loadInvited() {
       var el = document.getElementById("invList"); el.innerHTML = "Loading...";
-      var refs = await fb("GET", "referrals/" + PID); el.innerHTML = "";
-      if (!refs) { el.innerHTML = '<div style="color:var(--muted);font-size:14px;">No invited commanders yet.</div>'; return; }
-      Object.keys(refs).forEach(function(k) {
+      var refs = await fb("GET", "referrals/" + PID);
+      var freshMe = await fb("GET", "players/" + PID);
+      el.innerHTML = "";
+      if (!refs) {
+        if (freshMe && freshMe.refCount1) {
+          state.refCount1 = freshMe.refCount1;
+          state.refCount2 = freshMe.refCount2 || 0;
+          render();
+        }
+        el.innerHTML = '<div style="color:var(--muted);font-size:14px;">No invited commanders yet.</div>';
+        return;
+      }
+      var keys = Object.keys(refs);
+      var realCount = keys.length;
+      if (freshMe && Number(freshMe.refCount1 || 0) > realCount) {
+        realCount = Number(freshMe.refCount1);
+      }
+      state.refCount1 = realCount;
+      if (freshMe && freshMe.refCount2) state.refCount2 = Number(freshMe.refCount2);
+      await fb("PATCH", "players/" + PID, { refCount1: realCount });
+      render();
+
+      keys.forEach(function(k) {
         var r = refs[k];
         el.innerHTML += '<div class="row-item"><div><b>👨‍🚀 '+(r.username||'Commander')+'</b></div><div style="color:var(--green);font-weight:800;">+500 💎</div></div>';
       });
@@ -621,8 +657,11 @@
     async function sendWithdraw() {
       var gemsReq = Math.floor(Number(document.getElementById("witGem").value || 0));
       var wAddr = document.getElementById("witWal").value.trim();
-      var totDep = Number(state.totalDeposited || 0);
-      var totWit = Number(state.totalWithdrawn || 0);
+      var freshMe = await fb("GET", "players/" + PID);
+      var totDep = Number((freshMe && freshMe.totalDeposited) || state.totalDeposited || 0);
+      var totWit = Number((freshMe && freshMe.totalWithdrawn) || state.totalWithdrawn || 0);
+      state.totalDeposited = totDep;
+      state.totalWithdrawn = totWit;
 
       if (totDep < MIN_DEPOSIT_USDT) {
         return toast("You must deposit at least " + MIN_DEPOSIT_USDT + " USDT to unlock withdrawals!");
@@ -643,7 +682,8 @@
 
       state.gems -= gemsReq;
       state.totalWithdrawn = Number((totWit + usdtReq).toFixed(2));
-      render(); await save();
+      await fb("PATCH", "players/" + PID, { gems: state.gems, totalWithdrawn: state.totalWithdrawn });
+      render();
 
       await fb("POST", "withdraws", {
         userId: PID,
@@ -661,6 +701,12 @@
 
     async function loadMyHistory() {
       var el = document.getElementById("myDepList"); el.innerHTML = "Loading...";
+      var freshMe = await fb("GET", "players/" + PID);
+      if (freshMe) {
+        state.totalDeposited = Number(freshMe.totalDeposited || 0);
+        state.totalWithdrawn = Number(freshMe.totalWithdrawn || 0);
+        render();
+      }
       var deps = await fb("GET", "deposits");
       var wits = await fb("GET", "withdraws");
       el.innerHTML = "";
@@ -743,7 +789,7 @@
         var ids = Object.keys(ps), tc = 0;
         ids.forEach(function(id) {
           var p = ps[id]; tc += (p.nexaCoin||0);
-          ul.innerHTML += '<div class="row-item" onclick="document.getElementById(\'admId\').value=\''+id+'\'"><div><b>'+(p.username||'Unnamed')+'</b><div style="font-size:12px;color:var(--muted)">ID: '+id+' • Dep: $'+(p.totalDeposited||0)+'</div></div><div style="color:var(--gold)">'+fmt(p.nexaCoin||0)+' 🪙</div></div>';
+          ul.innerHTML += '<div class="row-item" onclick="document.getElementById(\'admId\').value=\''+id+'\'"><div><b>'+(p.username||'Unnamed')+'</b><div style="font-size:12px;color:var(--muted)">ID: '+id+' • Dep: $'+(p.totalDeposited||0)+' • Ref: '+(p.refCount1||0)+'</div></div><div style="color:var(--gold)">'+fmt(p.nexaCoin||0)+' 🪙</div></div>';
         });
         document.getElementById("admTot").innerText = ids.length;
         document.getElementById("admCoin").innerText = fmt(tc);
@@ -833,36 +879,15 @@
         }
         document.getElementById("walTxt").innerText = WALLET;
         var saved = await fb("GET", "players/" + PID);
+        var refs = await fb("GET", "referrals/" + PID);
+        var realRefCount = refs ? Object.keys(refs).length : 0;
+
         if (saved) {
           state = Object.assign({}, state, saved, {
             username: state.username !== "Commander" ? state.username : (saved.username || "Commander"),
+            refCount1: Math.max(realRefCount, Number(saved.refCount1 || 0)),
             buildings: Object.assign({}, state.buildings, saved.buildings || {}),
             tech: Object.assign({}, state.tech, saved.tech || {})
           });
-          var secDiff = Math.max(0, Math.floor((Date.now() - (state.lastSync || Date.now())) / 1000));
-          if (secDiff > 10) {
-            var offEarn = Math.min(getMaxCargo() - state.cargoStored, getRate() * secDiff);
-            if (offEarn > 0) {
-              state.cargoStored += offEarn;
-              toast("🚀 Offline earnings: +" + fmt(offEarn) + " Coins!");
-            }
-          }
-          render();
-        } else {
-          var rid = getStartRef();
-          if (rid) {
-            state.referredBy = rid;
-            state.nexaCoin += 1000;
-            state.gems += 100;
-            await save();
-            await processReferral(rid);
-            toast("🎁 Referral bonus: +1,000 Coins & +100 Gems!");
-          } else {
-            await save();
-          }
-        }
-      } catch (e) { setOnline(false); }
-    })();
-  </script>
-</body>
-</html>
+          if (state.refCount1 !== Number(saved.refCount1 || 0)) {
+            await fb("PATCH", "players/" + PID, { ref
