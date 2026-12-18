@@ -12,8 +12,6 @@
       --gold2: #ffd43b;
       --gold3: #d98200;
       --gold4: #7a4200;
-      --purple1: #2a0e4a;
-      --purple2: #120624;
       --green1: #7dff6b;
       --green2: #38b000;
       --green3: #1b5e00;
@@ -32,26 +30,12 @@
       padding-bottom: 76px;
       position: relative;
     }
-
-    #fxCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
-    }
-    .floating-shapes {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 2;
-    }
+    #fxCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    .floating-shapes { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
     .f-shape {
       position: absolute;
       bottom: -50px;
-      opacity: 0.75;
+      opacity: 0.78;
       filter: drop-shadow(0 0 8px rgba(255, 212, 59, 0.6));
       animation: floatUp linear infinite;
     }
@@ -61,7 +45,6 @@
       85% { opacity: 0.85; }
       100% { transform: translateY(-112vh) rotate(360deg) scale(1.15); opacity: 0; }
     }
-
     .pop-reward {
       position: fixed;
       font-size: 22px;
@@ -76,15 +59,8 @@
       25% { transform: translate(-50%, -28px) scale(1.25); opacity: 1; }
       100% { transform: translate(-50%, -100px) scale(0.95); opacity: 0; }
     }
-
     .topbar, .stats-row, .stage { position: relative; z-index: 5; }
-    .topbar {
-      padding: 8px 12px 4px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
+    .topbar { padding: 8px 12px 4px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .badge {
       background: linear-gradient(180deg, #281754, #140a30);
       border: 2px solid #6b46c1;
@@ -98,13 +74,7 @@
       box-shadow: 0 3px 0 #090417;
     }
     .badge.vip { border-color: var(--gold2); color: var(--gold2); box-shadow: 0 0 12px rgba(255, 212, 59, 0.45); }
-
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      padding: 4px 12px;
-    }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 4px 12px; }
     .stat-box {
       background: linear-gradient(180deg, #25144d, #110829);
       border: 2px solid #d98200;
@@ -116,25 +86,8 @@
       transition: transform 0.15s;
     }
     .stat-box.bump { transform: scale(1.14); border-color: #fff3a1; }
-
-    /* 3D ALTIN SLOT MAKİNESİ */
-    .stage {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 4px 10px;
-    }
-    .arcade-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 345px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin: 2px 0 6px;
-    }
+    .stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 10px; }
+    .arcade-wrap { position: relative; width: 100%; max-width: 345px; display: flex; flex-direction: column; align-items: center; margin: 2px 0 6px; }
     .arcade-wrap.shake { animation: cabShake 0.38s ease-in-out; }
     @keyframes cabShake {
       0%, 100% { transform: translateX(0); }
@@ -143,8 +96,6 @@
       60% { transform: translateX(-5px); }
       80% { transform: translateX(5px); }
     }
-
-    /* Üst Kubbe (Jackpot Crown) */
     .cabinet-dome {
       width: 82%;
       background: radial-gradient(circle at 50% 25%, #38b6ff 0%, #0d47a1 70%, #062152 100%);
@@ -154,7 +105,6 @@
       padding: 10px 14px 8px;
       text-align: center;
       box-shadow: 0 -4px 20px rgba(255, 212, 59, 0.35), inset 0 4px 10px rgba(255,255,255,0.45);
-      position: relative;
     }
     .dome-title {
       font-size: 18px;
@@ -163,12 +113,7 @@
       text-shadow: -1.5px -1.5px 0 #fff, 1.5px -1.5px 0 #fff, -1.5px 1.5px 0 #fff, 1.5px 1.5px 0 #fff, 0 3px 6px #000;
       line-height: 1.05;
     }
-    .dome-sub {
-      font-size: 10px;
-      color: var(--gold1);
-      text-shadow: 0 1px 2px #000;
-      margin-bottom: 4px;
-    }
+    .dome-sub { font-size: 10px; color: var(--gold1); text-shadow: 0 1px 2px #000; margin-bottom: 4px; }
     .jackpot-led {
       background: #070b14;
       border: 2.5px solid #b8860b;
@@ -180,8 +125,6 @@
       text-shadow: 0 0 8px rgba(125, 255, 107, 0.85);
       letter-spacing: 1px;
     }
-
-    /* Orta Ekran Gövdesi + Yan Kol */
     .cabinet-body {
       width: 92%;
       background: linear-gradient(180deg, #ffe066 0%, #d98200 50%, #995800 100%);
@@ -198,35 +141,10 @@
       padding: 8px;
       box-shadow: inset 0 4px 12px rgba(0,0,0,0.9);
     }
-    .payline-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 10px;
-      color: var(--gold2);
-      margin-bottom: 6px;
-      padding: 0 4px;
-    }
-    .reels-frame {
-      display: grid;
-      grid-template-columns: 20px 1fr 1fr 1fr 24px;
-      gap: 5px;
-      align-items: center;
-    }
-    .side-nums {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 10px;
-      text-align: center;
-    }
-    .side-nums span {
-      background: #3c1863;
-      border: 1px solid var(--gold2);
-      border-radius: 4px;
-      padding: 2px 0;
-      color: #fff;
-    }
+    .payline-bar { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: var(--gold2); margin-bottom: 6px; padding: 0 4px; }
+    .reels-frame { display: grid; grid-template-columns: 20px 1fr 1fr 1fr 24px; gap: 5px; align-items: center; }
+    .side-nums { display: flex; flex-direction: column; gap: 4px; font-size: 10px; text-align: center; }
+    .side-nums span { background: #3c1863; border: 1px solid var(--gold2); border-radius: 4px; padding: 2px 0; color: #fff; }
     .reel {
       height: 82px;
       background: linear-gradient(180deg, #ffffff 0%, #f3e8ff 45%, #d8b4fe 100%);
@@ -237,73 +155,20 @@
       justify-content: center;
       font-size: 40px;
       box-shadow: inset 0 6px 10px rgba(0,0,0,0.35), inset 0 -6px 10px rgba(0,0,0,0.35);
-      position: relative;
       overflow: hidden;
     }
-    .reel.spinning {
-      animation: reelSpinAnim 0.1s linear infinite;
-      border-color: #ff2a55;
-    }
-    .reel.win-glow {
-      background: linear-gradient(180deg, #fff9c4, #ffd54f);
-      border-color: #7dff6b;
-      box-shadow: 0 0 18px #7dff6b, inset 0 0 10px #fff;
-      transform: scale(1.05);
-    }
+    .reel.spinning { animation: reelSpinAnim 0.1s linear infinite; border-color: #ff2a55; }
+    .reel.win-glow { background: linear-gradient(180deg, #fff9c4, #ffd54f); border-color: #7dff6b; box-shadow: 0 0 18px #7dff6b, inset 0 0 10px #fff; transform: scale(1.05); }
     @keyframes reelSpinAnim {
       0% { transform: translateY(-8px) scaleY(1.12); filter: blur(1.2px); }
       50% { transform: translateY(8px) scaleY(1.12); filter: blur(1.2px); }
       100% { transform: translateY(0) scaleY(1); filter: blur(0); }
     }
-
-    .chest-strip {
-      margin-top: 7px;
-      background: rgba(0, 0, 0, 0.55);
-      border: 1.5px solid #8c52ff;
-      border-radius: 8px;
-      padding: 4px 8px;
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-    }
-
-    /* Sağ Yan Kol (Slot Lever) */
-    .lever-base {
-      position: absolute;
-      right: -20px;
-      top: 42px;
-      width: 18px;
-      height: 36px;
-      background: linear-gradient(180deg, #ffd43b, #8f5300);
-      border: 2px solid #fff3a1;
-      border-radius: 0 8px 8px 0;
-      cursor: pointer;
-    }
-    .lever-arm {
-      position: absolute;
-      right: -13px;
-      top: -12px;
-      width: 7px;
-      height: 62px;
-      background: linear-gradient(90deg, #fff3a1, #b87300);
-      border-radius: 4px;
-      transform-origin: bottom center;
-      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-      cursor: pointer;
-    }
-    .lever-knob {
-      position: absolute;
-      top: -12px;
-      left: -6px;
-      width: 19px;
-      height: 19px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #ff8fa3, #d90429 70%, #590d22 100%);
-      box-shadow: 0 3px 6px rgba(0,0,0,0.6);
-    }
+    .chest-strip { margin-top: 7px; background: rgba(0, 0, 0, 0.55); border: 1.5px solid #8c52ff; border-radius: 8px; padding: 4px 8px; display: flex; justify-content: space-between; font-size: 11px; }
+    .lever-base { position: absolute; right: -20px; top: 42px; width: 18px; height: 36px; background: linear-gradient(180deg, #ffd43b, #8f5300); border: 2px solid #fff3a1; border-radius: 0 8px 8px 0; cursor: pointer; }
+    .lever-arm { position: absolute; right: -13px; top: -12px; width: 7px; height: 62px; background: linear-gradient(90deg, #fff3a1, #b87300); border-radius: 4px; transform-origin: bottom center; transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1); cursor: pointer; }
+    .lever-knob { position: absolute; top: -12px; left: -6px; width: 19px; height: 19px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #ff8fa3, #d90429 70%, #590d22 100%); box-shadow: 0 3px 6px rgba(0,0,0,0.6); }
     .lever-arm.pulled { transform: rotateX(155deg) scaleY(0.85); }
-
-    /* Alt Sunburst Taban & Sikke Haznesi */
     .cabinet-base {
       width: 96%;
       background: repeating-conic-gradient(from 0deg at 50% 50%, #3b0d5e 0deg 15deg, #ffd43b 15deg 30deg);
@@ -313,120 +178,31 @@
       padding: 8px 10px 10px;
       text-align: center;
       box-shadow: 0 8px 0 #4d2800;
-      position: relative;
     }
-    .base-logo {
-      font-size: 16px;
-      color: #ff2a9d;
-      text-shadow: -1.5px -1.5px 0 #fff, 1.5px -1.5px 0 #fff, -1.5px 1.5px 0 #fff, 1.5px 1.5px 0 #fff, 0 3px 5px #000;
-      letter-spacing: 1px;
-    }
-    .coin-slot-tray {
-      margin: 4px auto 0;
-      width: 130px;
-      height: 14px;
-      background: #0d0d12;
-      border: 2.5px solid #cbd5e1;
-      border-radius: 6px;
-      box-shadow: inset 0 3px 6px #000;
-      position: relative;
-    }
-    .tray-coins {
-      font-size: 14px;
-      margin-top: -6px;
-      letter-spacing: -2px;
-      filter: drop-shadow(0 2px 3px #000);
-    }
-
-    /* Butonlar */
-    .side-actions {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      width: 100%;
-      max-width: 345px;
-      margin: 4px 0;
-    }
-    .btn {
-      border: none;
-      border-radius: 14px;
-      padding: 9px 10px;
-      font-size: 13px;
-      color: #fff;
-      text-shadow: 0 2px 0 #000;
-      cursor: pointer;
-      transition: transform 0.08s;
-      text-align: center;
-    }
+    .base-logo { font-size: 16px; color: #ff2a9d; text-shadow: -1.5px -1.5px 0 #fff, 1.5px -1.5px 0 #fff, -1.5px 1.5px 0 #fff, 1.5px 1.5px 0 #fff, 0 3px 5px #000; letter-spacing: 1px; }
+    .coin-slot-tray { margin: 4px auto 0; width: 130px; height: 14px; background: #0d0d12; border: 2.5px solid #cbd5e1; border-radius: 6px; box-shadow: inset 0 3px 6px #000; }
+    .tray-coins { font-size: 14px; margin-top: -6px; letter-spacing: -2px; filter: drop-shadow(0 2px 3px #000); }
+    .side-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 345px; margin: 4px 0; }
+    .btn { border: none; border-radius: 14px; padding: 9px 10px; font-size: 13px; color: #fff; text-shadow: 0 2px 0 #000; cursor: pointer; transition: transform 0.08s; text-align: center; }
     .btn:active { transform: translateY(3px); }
     .btn-gold { background: linear-gradient(180deg, #fff3a1, var(--gold2)); color: #2b1600; text-shadow: none; box-shadow: 0 4px 0 var(--gold3), 0 5px 0 #000; }
     .btn-green { background: linear-gradient(180deg, var(--green1), var(--green2)); box-shadow: 0 5px 0 var(--green3), 0 6px 0 #000; }
     .btn-blue { background: linear-gradient(180deg, #6ae4ff, #2563eb); box-shadow: 0 4px 0 #1e3a8a, 0 5px 0 #000; }
     .btn-gem { background: linear-gradient(180deg, #e879f9, #9333ea); box-shadow: 0 4px 0 #581c87, 0 5px 0 #000; }
     .btn-red { background: linear-gradient(180deg, var(--red1), var(--red2)); box-shadow: 0 4px 0 #590d22, 0 5px 0 #000; }
-
-    .spin-controls {
-      display: flex;
-      gap: 10px;
-      width: 100%;
-      max-width: 345px;
-      margin-top: 4px;
-    }
+    .spin-controls { display: flex; gap: 10px; width: 100%; max-width: 345px; margin-top: 4px; }
     .spin-btn { flex: 1; padding: 13px; font-size: 17px; border-radius: 16px; animation: spinGlow 2s infinite; }
     @keyframes spinGlow {
       0%, 100% { box-shadow: 0 5px 0 var(--green3), 0 0 12px rgba(125, 255, 107, 0.4); }
       50% { box-shadow: 0 5px 0 var(--green3), 0 0 24px rgba(125, 255, 107, 0.9); }
     }
     .mult-btn { width: 78px; font-size: 15px; border-radius: 16px; }
-
-    .bottom-nav {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      background: rgba(14, 7, 34, 0.96);
-      border-top: 2px solid #d98200;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px;
-      z-index: 50;
-    }
-    .nav-item {
-      background: none;
-      border: none;
-      color: #e9d5ff;
-      font-size: 11px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      cursor: pointer;
-    }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(14, 7, 34, 0.96); border-top: 2px solid #d98200; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px; z-index: 50; }
+    .nav-item { background: none; border: none; color: #e9d5ff; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
     .nav-item span:first-child { font-size: 20px; }
-
-    /* Modallar */
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 2, 15, 0.86);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 100;
-    }
+    .modal-bg { position: fixed; inset: 0; background: rgba(5, 2, 15, 0.86); display: none; align-items: flex-end; justify-content: center; z-index: 100; }
     .modal-bg.active { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 440px;
-      max-height: 86vh;
-      overflow-y: auto;
-      background: #190d3d;
-      border-top: 3px solid var(--gold2);
-      border-radius: 24px 24px 0 0;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      animation: modalRise 0.22s ease-out;
-    }
+    .modal { width: 100%; max-width: 440px; max-height: 86vh; overflow-y: auto; background: #190d3d; border-top: 3px solid var(--gold2); border-radius: 24px 24px 0 0; padding: 16px; display: flex; flex-direction: column; gap: 10px; animation: modalRise 0.22s ease-out; }
     @keyframes modalRise { from { transform: translateY(35px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     .modal-head { display: flex; justify-content: space-between; align-items: center; font-size: 17px; color: var(--gold2); }
     .close-btn { background: var(--red1); border: none; color: #fff; width: 30px; height: 30px; border-radius: 50%; font-size: 16px; cursor: pointer; }
@@ -435,32 +211,8 @@
     .ref-stat { background: #0f0726; border: 2px solid #4c2889; border-radius: 12px; padding: 8px 4px; }
     .ref-stat.green { border-color: var(--green2); color: var(--green1); }
     .ref-stat b { display: block; font-size: 18px; margin-top: 2px; }
-    input.field, select.field {
-      width: 100%;
-      background: #080417;
-      border: 2px solid #6b46c1;
-      border-radius: 12px;
-      padding: 10px;
-      color: #fff;
-      font-size: 13px;
-      outline: none;
-    }
-    .toast {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #160a38;
-      border: 2px solid var(--gold2);
-      color: #fff;
-      padding: 9px 16px;
-      border-radius: 14px;
-      font-size: 13px;
-      z-index: 200;
-      display: none;
-      text-align: center;
-      max-width: 90%;
-    }
+    input.field, select.field { width: 100%; background: #080417; border: 2px solid #6b46c1; border-radius: 12px; padding: 10px; color: #fff; font-size: 13px; outline: none; }
+    .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #160a38; border: 2px solid var(--gold2); color: #fff; padding: 9px 16px; border-radius: 14px; font-size: 13px; z-index: 200; display: none; text-align: center; max-width: 90%; }
   </style>
 </head>
 <body>
@@ -487,14 +239,12 @@
 
   <div class="stage">
     <div id="arcadeMachine" class="arcade-wrap">
-      <!-- ÜST KUBBE -->
       <div class="cabinet-dome">
         <div class="dome-title">JACKPOT</div>
         <div class="dome-sub">🥇 <span id="p1Val">250</span> • 🥈 <span id="p2Val">150</span> • 🥉 <span id="p3Val">100</span> USDT</div>
         <div class="jackpot-led">$ <span id="jackpotCounter">77,777,777</span></div>
       </div>
 
-      <!-- ORTA MAKARA GÖVDESİ & YAN KOL -->
       <div class="cabinet-body">
         <div class="lever-base" onclick="spin()">
           <div id="slotLever" class="lever-arm"><div class="lever-knob"></div></div>
@@ -512,13 +262,12 @@
             <div class="side-nums"><span>$7</span><span>$6</span><span>$5</span><span>$4</span><span>$3</span></div>
           </div>
           <div class="chest-strip">
-            <span>🎁 Super Chest: <b id="chestVal">0</b> / 10</span>
+            <span>🎁 <span data-i18n="chest">Super Chest</span>: <b id="chestVal">0</b> / 10</span>
             <span style="color:var(--gold2);">+500 💎</span>
           </div>
         </div>
       </div>
 
-      <!-- ALT SUNBURST TABAN & SİKKE HAZNESİ -->
       <div class="cabinet-base">
         <div class="base-logo">JACKPOT SLOT</div>
         <div class="coin-slot-tray"></div>
@@ -527,9 +276,9 @@
     </div>
 
     <div class="side-actions">
-      <button class="btn btn-blue" style="font-size:12px;padding:8px;" onclick="openModal('modalLeague')">🏆 VIP CUP</button>
-      <button class="btn btn-gem" style="font-size:12px;padding:8px;" onclick="openModal('modalCards')">🃏 CARDS (<span id="cardCountTop">0</span>)</button>
-      <button class="btn btn-gold" style="font-size:12px;padding:8px;" onclick="claimDaily()">🎁 DAILY</button>
+      <button class="btn btn-blue" style="font-size:12px;padding:8px;" onclick="openModal('modalLeague')">🏆 <span data-i18n="vipCup">VIP CUP</span></button>
+      <button class="btn btn-gem" style="font-size:12px;padding:8px;" onclick="openModal('modalCards')">🃏 <span data-i18n="cards">CARDS</span> (<span id="cardCountTop">0</span>)</button>
+      <button class="btn btn-gold" style="font-size:12px;padding:8px;" onclick="claimDaily()">🎁 <span data-i18n="daily">DAILY</span></button>
     </div>
 
     <div class="spin-controls">
@@ -539,18 +288,18 @@
   </div>
 
   <div class="bottom-nav">
-    <button class="nav-item" onclick="openModal('modalBuild')"><span>🚀</span><span>Build</span></button>
-    <button class="nav-item" onclick="openModal('modalLeague')"><span>🏆</span><span>VIP Cup</span></button>
-    <button class="nav-item" onclick="openModal('modalCards')"><span>🃏</span><span>Cards</span></button>
-    <button class="nav-item" onclick="openModal('modalShop')"><span>👑</span><span>VIP Shop</span></button>
-    <button class="nav-item" onclick="openModal('modalInvite')"><span>👥</span><span>Invite</span></button>
+    <button class="nav-item" onclick="openModal('modalBuild')"><span>🚀</span><span data-i18n="navBuild">Build</span></button>
+    <button class="nav-item" onclick="openModal('modalLeague')"><span>🏆</span><span data-i18n="navLeague">VIP Cup</span></button>
+    <button class="nav-item" onclick="openModal('modalCards')"><span>🃏</span><span data-i18n="navCards">Cards</span></button>
+    <button class="nav-item" onclick="openModal('modalShop')"><span>👑</span><span data-i18n="navShop">VIP Shop</span></button>
+    <button class="nav-item" onclick="openModal('modalInvite')"><span>👥</span><span data-i18n="navInvite">Invite</span></button>
   </div>
 
   <!-- INVITE MODAL -->
   <div id="modalInvite" class="modal-bg" onclick="if(event.target===this)closeModal('modalInvite')">
     <div class="modal">
       <div class="modal-head">
-        <span>🎁 Arkadaşını Davet Et, %10 VIP Geliri</span>
+        <span data-i18n="invTitle">🎁 Arkadaşını Davet Et, %10 VIP Geliri</span>
         <button class="close-btn" onclick="closeModal('modalInvite')">✕</button>
       </div>
       <div class="ref-grid">
@@ -559,14 +308,14 @@
         <div class="ref-stat green">10% VIP Income<b><span id="refUsdt">0.00</span> USDT</b></div>
       </div>
       <div class="card-box" style="line-height:1.45;">
-        <div style="color:var(--gold2);margin-bottom:4px;">👑 %10 VIP Referans Geliri: Davet ettiğin üye VIP aldığında %10 komisyon (10 USDT pakette 1 USDT, 20 USDT pakette 2 USDT) + 100⚡ / 250⚡ kazan!</div>
+        <div data-i18n="invDesc" style="color:var(--gold2);margin-bottom:4px;">👑 %10 VIP Referans Geliri: Davet ettiğin üye VIP aldığında %10 komisyon (10 USDT pakette 1 USDT, 20 USDT pakette 2 USDT) + 100⚡ / 250⚡ kazan!</div>
         <div>• <b>Level 1 Join:</b> +25 ⚡ Spin + 500 💎 + 1 Card</div>
         <div>• <b>Level 2 Join:</b> +10 ⚡ Spin + 150 💎</div>
       </div>
       <input id="refLinkInput" class="field" readonly style="text-align:center;" />
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button class="btn btn-gold" onclick="copyRefLink()">📋 Linki Kopyala</button>
-        <button class="btn btn-blue" onclick="shareRefLink()">✈️ Paylaş</button>
+        <button class="btn btn-gold" data-i18n="copyBtn" onclick="copyRefLink()">📋 Linki Kopyala</button>
+        <button class="btn btn-blue" data-i18n="shareBtn" onclick="shareRefLink()">✈️ Paylaş</button>
       </div>
       <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;">
         <span>🏆 3-Friend Chest (<b id="chest3Val">0</b>/3)</span>
@@ -579,7 +328,7 @@
   <!-- BUILD MODAL -->
   <div id="modalBuild" class="modal-bg" onclick="if(event.target===this)closeModal('modalBuild')">
     <div class="modal">
-      <div class="modal-head"><span>🚀 Build & Upgrade Fleet</span><button class="close-btn" onclick="closeModal('modalBuild')">✕</button></div>
+      <div class="modal-head"><span data-i18n="buildTitle">🚀 Filoyu Kur & Geliştir</span><button class="close-btn" onclick="closeModal('modalBuild')">✕</button></div>
       <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;">
         <div>🛸 Scout Ship (Lv.<span id="b1Lv">1</span>)<br><small style="color:#c4b5fd;">+50 VIP Pts</small></div>
         <button class="btn btn-gold" style="font-size:12px;" onclick="upgradeShip(1)">🪙 <span id="b1Cost">500</span></button>
@@ -594,8 +343,8 @@
   <!-- LEAGUE MODAL -->
   <div id="modalLeague" class="modal-bg" onclick="if(event.target===this)closeModal('modalLeague')">
     <div class="modal">
-      <div class="modal-head"><span>🏆 Weekly VIP Tournament</span><button class="close-btn" onclick="closeModal('modalLeague')">✕</button></div>
-      <div class="card-box">Sadece VIP üyeler haftalık ilk 3 USDT ödülüne katılır! VIP üyeler 2x puan kazanır.</div>
+      <div class="modal-head"><span data-i18n="leagueTitle">🏆 Haftalık VIP Turnuvası</span><button class="close-btn" onclick="closeModal('modalLeague')">✕</button></div>
+      <div class="card-box" data-i18n="leagueDesc">Sadece VIP üyeler haftalık ilk 3 USDT ödülüne katılır! VIP üyeler 2x puan kazanır.</div>
       <div id="leaderboardBox" class="card-box">Yükleniyor...</div>
     </div>
   </div>
@@ -603,33 +352,33 @@
   <!-- CARDS MODAL -->
   <div id="modalCards" class="modal-bg" onclick="if(event.target===this)closeModal('modalCards')">
     <div class="modal">
-      <div class="modal-head"><span>🃏 Space Sticker Album</span><button class="close-btn" onclick="closeModal('modalCards')">✕</button></div>
-      <div class="card-box">Toplam Kart: <b id="totalCardsModal">0</b> / 10 — Seti tamamla +5,000 💎 kazan!</div>
-      <button class="btn btn-gem" onclick="claimCardSet()">🎁 Set Ödülünü Al (+5,000 💎)</button>
+      <div class="modal-head"><span data-i18n="cardsTitle">🃏 Uzay Çıkartma Albümü</span><button class="close-btn" onclick="closeModal('modalCards')">✕</button></div>
+      <div class="card-box">Total Cards: <b id="totalCardsModal">0</b> / 10 — +5,000 💎</div>
+      <button class="btn btn-gem" data-i18n="claimSet" onclick="claimCardSet()">🎁 Set Ödülünü Al (+5,000 💎)</button>
     </div>
   </div>
 
   <!-- SHOP MODAL -->
   <div id="modalShop" class="modal-bg" onclick="if(event.target===this)closeModal('modalShop')">
     <div class="modal">
-      <div class="modal-head"><span>👑 VIP Pass & Energy Shop</span><button class="close-btn" onclick="closeModal('modalShop')">✕</button></div>
+      <div class="modal-head"><span data-i18n="shopTitle">👑 VIP Pass & Enerji Mağazası</span><button class="close-btn" onclick="closeModal('modalShop')">✕</button></div>
       <div class="card-box">
-        <div>1️⃣ Resmi TRON (TRC20) Adresi:</div>
-        <input id="trcAddrInput" class="field" readonly value="TYourTRC20WalletAddressHere" style="margin:6px 0;" />
-        <button class="btn btn-blue" style="width:100%;font-size:12px;" onclick="copyTrc()">📋 TRC20 Adresini Kopyala</button>
+        <div data-i18n="trcStep">1️⃣ Resmi TRON (TRC20) Adresi:</div>
+        <input id="trcAddrInput" class="field" readonly value="TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp" style="margin:6px 0;" />
+        <button class="btn btn-blue" style="width:100%;font-size:12px;" data-i18n="copyTrc" onclick="copyTrc()">📋 TRC20 Adresini Kopyala</button>
       </div>
       <div class="card-box">
         <div>👑 <b>VIP PASS + 1,000 ⚡ + 5,000 💎</b> (10 USDT)</div>
         <div style="margin-top:4px;">👑 <b>VIP MEGA + 2,500 ⚡ + 15,000 💎 + 2 Cards</b> (20 USDT)</div>
       </div>
       <div class="card-box">
-        <div>2️⃣ Ödeme TXID Gönder:</div>
+        <div data-i18n="txidStep">2️⃣ Ödeme TXID Gönder:</div>
         <select id="vipPackSelect" class="field" style="margin:6px 0;">
           <option value="10">VIP PASS - 10 USDT</option>
           <option value="20">VIP MEGA - 20 USDT</option>
         </select>
-        <input id="txidInput" class="field" placeholder="TXID yapıştır..." style="margin-bottom:8px;" />
-        <button class="btn btn-green" style="width:100%;" onclick="submitVipOrder()">✅ Siparişi Gönder</button>
+        <input id="txidInput" class="field" placeholder="TXID..." style="margin-bottom:8px;" />
+        <button class="btn btn-green" style="width:100%;" data-i18n="sendOrder" onclick="submitVipOrder()">✅ Siparişi Gönder</button>
       </div>
     </div>
   </div>
@@ -645,7 +394,7 @@
       </div>
       <div class="card-box" style="display:flex;flex-direction:column;gap:6px;">
         <div>🏆 Bot Linki & Haftalık Ödüller</div>
-        <input id="cfgBotInput" class="field" placeholder="https://t.me/NexaStarArcade_bot/app" />
+        <input id="cfgBotInput" class="field" placeholder="https://t.me" />
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;">
           <input id="cfgP1Input" class="field" placeholder="1. USDT" />
           <input id="cfgP2Input" class="field" placeholder="2. USDT" />
@@ -662,12 +411,76 @@
     const DB_HOST = ["gamelevel-5ce18-default-rtdb", "firebaseio", "com"].join(".");
     const FIREBASE_URL = "https://" + DB_HOST;
     const ADMIN_IDS = ["5288849394", "Tuncay3615"];
-    const DEFAULT_BOT_URL = "https://t.me/NexaStarArcade_bot/app";
+    const DEFAULT_BOT_URL = "https://t.me";
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
 
-    // 1. Canvas: Arka Plan Yıldızları + Alt Hazneden Fırlayan Altın Sikke Yağmuru
+    // 1. TR / EN / RU Çoklu Dil Sözlüğü
+    const LANGS = ['tr', 'en', 'ru'];
+    let curLang = localStorage.getItem('nexa_lang') || 'tr';
+    const I18N = {
+      tr: {
+        btn: "🌐 TR", chest: "Süper Sandık", vipCup: "VIP KUPA", cards: "KARTLAR", daily: "GÜNLÜK",
+        navBuild: "Filo", navLeague: "VIP Kupa", navCards: "Kartlar", navShop: "VIP Mağaza", navInvite: "Davet",
+        invTitle: "🎁 Arkadaşını Davet Et, %10 VIP Geliri",
+        invDesc: "👑 %10 VIP Referans Geliri: Davet ettiğin üye VIP aldığında %10 komisyon (10 USDT pakette 1 USDT, 20 USDT pakette 2 USDT) + 100⚡ / 250⚡ kazan!",
+        copyBtn: "📋 Linki Kopyala", shareBtn: "✈️ Paylaş",
+        buildTitle: "🚀 Filoyu Kur & Geliştir",
+        leagueTitle: "🏆 Haftalık VIP Turnuvası",
+        leagueDesc: "Sadece VIP üyeler haftalık ilk 3 USDT ödülüne katılır! VIP üyeler 2x puan kazanır.",
+        cardsTitle: "🃏 Uzay Çıkartma Albümü", claimSet: "🎁 Set Ödülünü Al (+5,000 💎)",
+        shopTitle: "👑 VIP Pass & Enerji Mağazası", trcStep: "1️⃣ Resmi TRON (TRC20) Adresi:",
+        copyTrc: "📋 TRC20 Adresini Kopyala", txidStep: "2️⃣ Ödeme TXID Gönder:", sendOrder: "✅ Siparişi Gönder",
+        toastLang: "🌐 Dil: Türkçe"
+      },
+      en: {
+        btn: "🌐 EN", chest: "Super Chest", vipCup: "VIP CUP", cards: "CARDS", daily: "DAILY",
+        navBuild: "Build", navLeague: "VIP Cup", navCards: "Cards", navShop: "VIP Shop", navInvite: "Invite",
+        invTitle: "🎁 Invite Friends & 10% VIP Income",
+        invDesc: "👑 10% VIP Referral Income: Earn 10% Commission (1 USDT on 10 USDT pack, 2 USDT on 20 USDT pack) + 100⚡ / 250⚡ when your friend buys VIP!",
+        copyBtn: "📋 Copy Link", shareBtn: "✈️ Share",
+        buildTitle: "🚀 Build & Upgrade Fleet",
+        leagueTitle: "🏆 Weekly VIP Tournament",
+        leagueDesc: "Only VIP members qualify for Top 3 weekly USDT rewards! VIPs earn 2x Weekly Points.",
+        cardsTitle: "🃏 Space Sticker Album", claimSet: "🎁 Claim Set Reward (+5,000 💎)",
+        shopTitle: "👑 VIP Pass & Energy Shop", trcStep: "1️⃣ Official TRON (TRC20) Store Address:",
+        copyTrc: "📋 Copy TRC20 Address", txidStep: "2️⃣ Submit Payment TXID:", sendOrder: "✅ Submit Order",
+        toastLang: "🌐 Language: English"
+      },
+      ru: {
+        btn: "🌐 RU", chest: "Супер Сундук", vipCup: "VIP КУБОК", cards: "КАРТЫ", daily: "БОНУС",
+        navBuild: "Флот", navLeague: "VIP Кубок", navCards: "Карты", navShop: "VIP Магазин", navInvite: "Друзья",
+        invTitle: "🎁 Приглашай друзей и 10% VIP доход",
+        invDesc: "👑 10% VIP реферальный доход: Получай 10% комиссии (1 USDT с пакета 10 USDT, 2 USDT с пакета 20 USDT) + 100⚡ / 250⚡ за покупку VIP другом!",
+        copyBtn: "📋 Копировать", shareBtn: "✈️ Поделиться",
+        buildTitle: "🚀 Постройка и улучшение флота",
+        leagueTitle: "🏆 Еженедельный VIP Турнир",
+        leagueDesc: "Только VIP участники борются за Топ-3 приза в USDT! VIP получают 2x очков.",
+        cardsTitle: "🃏 Космический Альбом", claimSet: "🎁 Забрать награду (+5,000 💎)",
+        shopTitle: "👑 VIP Магазин и Энергия", trcStep: "1️⃣ Официальный адрес TRON (TRC20):",
+        copyTrc: "📋 Копировать TRC20", txidStep: "2️⃣ Отправить TXID оплаты:", sendOrder: "✅ Отправить заказ",
+        toastLang: "🌐 Язык: Русский"
+      }
+    };
+
+    function applyLang() {
+      const d = I18N[curLang] || I18N.tr;
+      document.getElementById('langBtn').innerText = d.btn;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (d[key]) el.innerText = d[key];
+      });
+    }
+
+    function cycleLang() {
+      curLang = LANGS[(LANGS.indexOf(curLang) + 1) % LANGS.length];
+      localStorage.setItem('nexa_lang', curLang);
+      applyLang();
+      showToast(I18N[curLang].toastLang);
+    }
+
+    // 2. Canvas: Arka Plan Yıldızları + Alt Hazneden Fırlayan Altın Sikke Yağmuru
     const fxCanvas = document.getElementById('fxCanvas');
     const fxCtx = fxCanvas.getContext('2d');
     let cw, ch, stars = [], coins = [];
@@ -676,11 +489,8 @@
       cw = fxCanvas.width = window.innerWidth;
       ch = fxCanvas.height = window.innerHeight;
       stars = Array.from({ length: 70 }, () => ({
-        x: Math.random() * cw,
-        y: Math.random() * ch,
-        r: Math.random() * 2 + 0.6,
-        s: Math.random() * 0.6 + 0.2,
-        a: Math.random() * 0.7 + 0.3
+        x: Math.random() * cw, y: Math.random() * ch,
+        r: Math.random() * 2 + 0.6, s: Math.random() * 0.6 + 0.2, a: Math.random() * 0.7 + 0.3
       }));
     }
     window.addEventListener('resize', resizeFx);
@@ -697,16 +507,13 @@
           vy: -(Math.random() * 8 + 4),
           r: Math.random() * 5 + 7,
           rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 0.3,
-          life: 1
+          vrot: (Math.random() - 0.5) * 0.3
         });
       }
     }
 
     (function renderFxLoop() {
       fxCtx.clearRect(0, 0, cw, ch);
-
-      // Yıldızlar
       for (const st of stars) {
         st.y -= st.s;
         if (st.y < -5) { st.y = ch + 5; st.x = Math.random() * cw; }
@@ -715,16 +522,13 @@
         fxCtx.fillStyle = `rgba(255, 255, 255, ${st.a})`;
         fxCtx.fill();
       }
-
-      // Fırlayan Altın Sikkeler
       for (let i = coins.length - 1; i >= 0; i--) {
         const c = coins[i];
         c.x += c.vx;
         c.y += c.vy;
-        c.vy += 0.42; // Yerçekimi
+        c.vy += 0.42;
         c.rot += c.vrot;
         if (c.y > ch + 30) { coins.splice(i, 1); continue; }
-
         fxCtx.save();
         fxCtx.translate(c.x, c.y);
         fxCtx.scale(Math.abs(Math.cos(c.rot)) * 0.8 + 0.2, 1);
@@ -741,11 +545,10 @@
         fxCtx.stroke();
         fxCtx.restore();
       }
-
       requestAnimationFrame(renderFxLoop);
     })();
 
-    // 2. Ekranda Süzülen Uçan Şekiller
+    // 3. Ekranda Süzülen Uçan Şekiller
     (function startFloatingShapes() {
       const box = document.getElementById('floatingShapes');
       const icons = ["🪙", "💎", "⭐", "🪐", "🔔", "7️⃣", "✨", "🛸"];
@@ -764,7 +567,6 @@
       setInterval(spawnShape, 1300);
     })();
 
-    // Üst Kubbe Canlı Jackpot Sayacı
     let jpBase = 77777777;
     setInterval(() => {
       jpBase += Math.floor(Math.random() * 19) + 3;
@@ -792,7 +594,7 @@
       setTimeout(() => el.classList.remove('bump'), 220);
     }
 
-    // Referans Parametresi Okuma
+    // 4. Referans Parametresi Okuma
     function getStartParam() {
       try {
         if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
@@ -821,33 +623,15 @@
     if (isAdmin) document.getElementById('adminOpenBtn').style.display = 'inline-flex';
 
     let player = {
-      id: uid,
-      username: uname,
-      coins: 1000,
-      gems: 250,
-      energy: 50,
-      isVip: false,
-      vipPts: 0,
-      cards: 0,
-      chest: 0,
-      b1: 1,
-      b2: 0,
-      referredBy: "",
-      refL1: 0,
-      refL2: 0,
-      refVipUsdt: 0,
-      chest3Claimed: 0,
-      refNames: [],
-      lastDaily: 0,
-      createdAt: Date.now()
+      id: uid, username: uname, coins: 1000, gems: 250, energy: 50,
+      isVip: false, vipPts: 0, cards: 0, chest: 0, b1: 1, b2: 0,
+      referredBy: "", refL1: 0, refL2: 0, refVipUsdt: 0,
+      chest3Claimed: 0, refNames: [], lastDaily: 0, createdAt: Date.now()
     };
 
     let appConfig = {
-      botUrl: DEFAULT_BOT_URL,
-      p1: 250,
-      p2: 150,
-      p3: 100,
-      trc20: "TYourTRC20WalletAddressHere"
+      botUrl: DEFAULT_BOT_URL, p1: 250, p2: 150, p3: 100,
+      trc20: "TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp"
     };
 
     let mult = 1;
@@ -924,6 +708,7 @@
     }
 
     async function initGame() {
+      applyLang();
       try {
         const cfgRes = await fetch(`${FIREBASE_URL}/tycoon_game/config.json`);
         const cfgData = await cfgRes.json();
@@ -988,7 +773,6 @@
       updateUI();
     }
 
-    // Slot Spin + Yan Kol + Sikke Fırlatma Motoru
     const SYMBOLS = ["7️⃣", "🔔", "💎", "🍒", "🛸"];
     function toggleMult() {
       mult = mult === 1 ? 2 : (mult === 2 ? 5 : 1);
@@ -1006,7 +790,6 @@
       spinning = true;
       if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
 
-      // Sağ Yan Kolu Çek
       const lever = document.getElementById('slotLever');
       if (lever) {
         lever.classList.add('pulled');
@@ -1095,11 +878,7 @@
         showToast("⏳ Günlük ödülünü zaten aldın!");
         return;
       }
-      await savePlayer({
-        energy: (player.energy || 0) + 25,
-        gems: (player.gems || 0) + 200,
-        lastDaily: now
-      });
+      await savePlayer({ energy: (player.energy || 0) + 25, gems: (player.gems || 0) + 200, lastDaily: now });
       burstCoins(20);
       spawnPopReward("+25 ⚡ +200 💎", "#7dff6b");
       showToast("🎁 Günlük Ödül: +25 ⚡ +200 💎");
@@ -1143,10 +922,7 @@
     async function claim3Chest() {
       const available = (player.refL1 || 0) - ((player.chest3Claimed || 0) * 3);
       if (available < 3) return showToast("👥 Sandık için 3 yeni Level 1 davet gerekiyor!");
-      await savePlayer({
-        chest3Claimed: (player.chest3Claimed || 0) + 1,
-        energy: (player.energy || 0) + 100
-      });
+      await savePlayer({ chest3Claimed: (player.chest3Claimed || 0) + 1, energy: (player.energy || 0) + 100 });
       burstCoins(25);
       spawnPopReward("+100 ⚡", "#7dff6b");
       showToast("🏆 3-Friend Chest Açıldı! +100 ⚡");
@@ -1268,10 +1044,6 @@
 
       showToast("✅ VIP onaylandı & %10 referans geliri eklendi!");
       loadAdminData();
-    }
-
-    function cycleLang() {
-      showToast("🌐 Dil: Türkçe / English aktif");
     }
 
     initGame();
