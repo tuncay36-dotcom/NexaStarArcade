@@ -4,910 +4,1095 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NexaStar Galactic Tycoon</title>
+  <script src="https://telegram.org"></script>
   <style>
+    @import url('https://googleapis.com');
+
     :root {
-      --bg: #050811; --card: #0f172a; --primary: #38bdf8;
-      --gold: #fbbf24; --gem: #c084fc; --green: #22c55e;
-      --red: #ef4444; --text: #f8fafc; --muted: #94a3b8;
+      --bg-top: #1a0b3b;
+      --bg-bot: #090318;
+      --border: #000000;
+      --gold: #ffd000;
+      --gold-dark: #d98a00;
+      --gem: #c056ff;
+      --gem-dark: #7a18b8;
+      --green: #2ce65b;
+      --green-dark: #159436;
+      --blue: #29b6f6;
+      --blue-dark: #0277bd;
+      --red: #ff3b5c;
+      --red-dark: #b80f2c;
+      --card: #241352;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); font-size: 17px; padding-bottom: 95px; overflow-x: hidden; }
-    .top-bar { position: sticky; top: 0; z-index: 50; background: #050811ee; border-bottom: 2px solid #1e293b; padding: 10px 14px; }
-    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; }
-    .sector-badge { background: #1d4ed8; padding: 5px 10px; border-radius: 10px; font-size: 13px; font-weight: 800; }
-    .top-right { display: flex; align-items: center; gap: 6px; }
-    .fb-pill { background: #0f172a; border: 1px solid #334155; padding: 4px 9px; border-radius: 10px; font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 5px; }
-    .fb-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); }
-    .fb-dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
-    .mult-badge { background: #422006; border: 1px solid var(--gold); color: var(--gold); padding: 4px 8px; border-radius: 10px; font-size: 13px; font-weight: 800; }
-    .admin-btn { background: #dc2626; border: 1px solid #f87171; color: #fff; padding: 4px 9px; border-radius: 10px; font-size: 13px; font-weight: 900; display: none; }
-    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .stat-box { background: #0f172a; border: 1px solid #253459; border-radius: 12px; padding: 8px 12px; }
-    .stat-label { font-size: 12px; color: var(--muted); font-weight: 700; }
-    .stat-val { font-size: 20px; font-weight: 900; }
-    .stage-wrap { position: relative; margin: 10px 14px 0; border-radius: 18px; overflow: hidden; border: 2px solid #253459; background: #03050a; }
-    #spaceCanvas { display: block; width: 100%; height: 185px; }
-    .stage-hud { position: absolute; top: 8px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-    .hud-pill { background: rgba(15,23,42,0.85); border: 1px solid #38bdf866; padding: 4px 10px; border-radius: 8px; font-size: 14px; font-weight: 800; color: var(--green); }
-    .daily-pill { pointer-events: auto; background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; border: none; padding: 5px 10px; border-radius: 8px; font-size: 13px; font-weight: 900; cursor: pointer; }
-    .daily-pill:disabled { background: #1e293b; color: #64748b; }
-    .stage-hint { position: absolute; bottom: 6px; width: 100%; text-align: center; font-size: 12px; color: #cbd5e1; pointer-events: none; }
-    .cargo-box { margin: 10px 14px 0; background: #0f172a; border: 1px solid #334155; border-radius: 14px; padding: 12px; }
-    .bar-bg { width: 100%; height: 14px; background: #050811; border-radius: 8px; overflow: hidden; margin: 8px 0 10px; }
-    .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #fbbf24); }
-    .collect-btn { width: 100%; padding: 13px; font-size: 17px; font-weight: 900; border: none; border-radius: 12px; background: #f59e0b; color: #000; }
-    .tab { display: none; padding: 14px; }
-    .tab.active { display: block; }
-    .title { font-size: 20px; font-weight: 900; margin-bottom: 12px; }
-    .card { background: #0f172a; border: 1.5px solid #253459; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
-    .card-row { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
-    .icon-box { width: 54px; height: 54px; border-radius: 14px; background: #090d16; border: 1.5px solid #38bdf8; display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
-    .btn { width: 100%; padding: 13px; font-size: 17px; font-weight: 800; border: none; border-radius: 12px; background: #2563eb; color: #fff; margin-top: 8px; }
-    .btn:disabled { background: #1e293b; color: #64748b; }
-    .btn.green { background: #16a34a; }
-    .btn.purple { background: #7e22ce; }
-    .btn.pink { background: #db2777; }
-    .btn.orange { background: #ea580c; }
-    .btn.gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-weight: 900; }
-    .link-box { background: #050811; border: 1px dashed var(--primary); border-radius: 10px; padding: 10px; font-size: 14px; word-break: break-all; margin: 10px 0; }
-    .inp { width: 100%; padding: 12px; font-size: 16px; background: #050811; border: 1.5px solid #334155; border-radius: 10px; color: #fff; margin-bottom: 10px; }
-    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #080c17; border-top: 2px solid #1e293b; display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 2px; z-index: 100; }
-    .nav button { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; font-size: 11px; font-weight: 800; gap: 3px; }
-    .nav button.active { color: var(--primary); }
-    .row-item { display: flex; justify-content: space-between; align-items: center; background: #0f172a; border: 1px solid #253459; padding: 12px; border-radius: 12px; margin-bottom: 8px; gap: 8px; }
-    .row-item.me { border-color: var(--gold); background: rgba(251,191,36,0.08); }
-    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: #1e293b; border: 2px solid var(--primary); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 16px; font-weight: 800; z-index: 999; display: none; width: 88%; text-align: center; }
-    .cap-badge { background: rgba(251,191,36,0.12); border: 1px solid var(--gold); color: var(--gold); padding: 10px; border-radius: 10px; font-size: 14px; font-weight: 800; margin-bottom: 10px; }
-    .net-tag { display: inline-block; background: #dc2626; color: #fff; font-size: 12px; font-weight: 900; padding: 2px 8px; border-radius: 6px; margin-left: 6px; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Fredoka', sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 30%, var(--bg-top), var(--bg-bot));
+      color: #fff;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Yıldızlı Arka Plan */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: 
+        radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+        radial-gradient(2px 2px at 80px 120px, #ffe600, transparent),
+        radial-gradient(3px 3px at 160px 60px, #7df9ff, transparent),
+        radial-gradient(2px 2px at 250px 200px, #fff, transparent),
+        radial-gradient(2px 2px at 320px 90px, #ff77e9, transparent);
+      background-size: 350px 350px;
+      animation: starMove 30s linear infinite;
+      opacity: 0.7;
+      z-index: 0;
+    }
+
+    @keyframes starMove {
+      from { transform: translateY(0); }
+      to { transform: translateY(350px); }
+    }
+
+    /* Boinkers Tarzı 3D Kalın Konturlu Buton */
+    .b-btn {
+      border: 3px solid var(--border);
+      border-radius: 14px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 2px 0 #000;
+      cursor: pointer;
+      transition: transform 0.08s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .b-btn:active {
+      transform: translateY(4px);
+    }
+    .btn-gold { background: linear-gradient(180deg, #ffe548, var(--gold)); color: #2b1600; text-shadow: none; box-shadow: 0 5px 0 var(--gold-dark), 0 6px 0 #000; }
+    .btn-gold:active { box-shadow: 0 1px 0 var(--gold-dark), 0 2px 0 #000; }
+    .btn-green { background: linear-gradient(180deg, #5cff85, var(--green)); box-shadow: 0 5px 0 var(--green-dark), 0 6px 0 #000; }
+    .btn-green:active { box-shadow: 0 1px 0 var(--green-dark), 0 2px 0 #000; }
+    .btn-blue { background: linear-gradient(180deg, #64d2ff, var(--blue)); box-shadow: 0 5px 0 var(--blue-dark), 0 6px 0 #000; }
+    .btn-blue:active { box-shadow: 0 1px 0 var(--blue-dark), 0 2px 0 #000; }
+    .btn-purple { background: linear-gradient(180deg, #d98aff, var(--gem)); box-shadow: 0 5px 0 var(--gem-dark), 0 6px 0 #000; }
+    .btn-purple:active { box-shadow: 0 1px 0 var(--gem-dark), 0 2px 0 #000; }
+    .btn-red { background: linear-gradient(180deg, #ff7088, var(--red)); box-shadow: 0 5px 0 var(--red-dark), 0 6px 0 #000; }
+    .btn-red:active { box-shadow: 0 1px 0 var(--red-dark), 0 2px 0 #000; }
+
+    /* Üst HUD Bar */
+    .top-hud {
+      position: relative;
+      z-index: 10;
+      padding: 10px 12px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill {
+      background: var(--card);
+      border: 3px solid #000;
+      border-radius: 99px;
+      padding: 4px 12px;
+      font-size: 13px;
+      box-shadow: 0 3px 0 #000;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+      border: 2px solid #000;
+    }
+    .status-dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+    .currency-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .curr-box {
+      background: #170a38;
+      border: 3px solid #000;
+      border-radius: 16px;
+      padding: 6px 12px;
+      box-shadow: 0 4px 0 #000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .curr-val { font-size: 17px; color: var(--gold); text-shadow: 0 2px 0 #000; }
+    .curr-gem { color: #e299ff; }
+    .curr-sub { font-size: 11px; color: #5cff85; }
+
+    /* Hızlı Görev Çubuğu (Retention) */
+    .quest-bar {
+      background: linear-gradient(90deg, #3b1778, #5b1fa6);
+      border: 3px solid #000;
+      border-radius: 14px;
+      padding: 6px 10px;
+      box-shadow: 0 4px 0 #000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    /* Ana Oyun Alanı: Sol Maden Rıhtımı + Orta Gezegen + Sağ Etkinlikler */
+    .arena-stage {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+    }
+
+    /* Sol Madencilik Rıhtımı */
+    .mining-dock {
+      width: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 8;
+    }
+
+    .dock-slot {
+      position: relative;
+      background: #2b1663;
+      border: 3px solid #000;
+      border-radius: 16px;
+      padding: 6px 4px;
+      text-align: center;
+      box-shadow: 0 4px 0 #000;
+      cursor: pointer;
+    }
+    .dock-slot:active { transform: scale(0.94); }
+    .dock-icon { font-size: 26px; display: block; filter: drop-shadow(0 2px 0 #000); }
+    .dock-lvl {
+      background: var(--gold);
+      color: #000;
+      font-size: 10px;
+      border: 2px solid #000;
+      border-radius: 8px;
+      padding: 1px 5px;
+      display: inline-block;
+      margin-top: 2px;
+    }
+
+    /* Canlı Lazer Çizgileri */
+    #laserCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* Ortadaki Gezegen */
+    .planet-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+    }
+
+    .planet-core {
+      width: 165px;
+      height: 165px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ff77e9, #8a2be2 55%, #2b095e 90%);
+      border: 5px solid #000;
+      box-shadow: 0 10px 0 #000, 0 0 35px rgba(192, 86, 255, 0.65), inset -15px -15px 0 rgba(0,0,0,0.3);
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.06s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .planet-core:active {
+      transform: scale(0.91);
+    }
+
+    /* Gezegen Kraterleri */
+    .crater {
+      position: absolute;
+      background: rgba(25, 5, 58, 0.45);
+      border: 3px solid rgba(0,0,0,0.6);
+      border-radius: 50%;
+    }
+    .c1 { width: 34px; height: 26px; top: 30px; left: 32px; transform: rotate(-20deg); }
+    .c2 { width: 22px; height: 22px; bottom: 38px; right: 35px; }
+    .c3 { width: 18px; height: 14px; top: 75px; left: 22px; }
+
+    .planet-face {
+      font-size: 46px;
+      filter: drop-shadow(0 3px 0 #000);
+      pointer-events: none;
+    }
+
+    /* Sağ Etkinlik Rozetleri */
+    .side-events {
+      width: 68px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 8;
+    }
+
+    .event-badge {
+      background: linear-gradient(180deg, #ff9d00, #ff5500);
+      border: 3px solid #000;
+      border-radius: 16px;
+      padding: 6px 4px;
+      text-align: center;
+      box-shadow: 0 4px 0 #000;
+      cursor: pointer;
+      animation: wiggle 2.5s infinite;
+    }
+    .event-badge.wheel { background: linear-gradient(180deg, #00e5ff, #0077ff); }
+    .event-badge span { font-size: 24px; display: block; }
+    .event-badge small { font-size: 10px; text-shadow: 0 1px 0 #000; display: block; }
+
+    @keyframes wiggle {
+      0%, 90%, 100% { transform: rotate(0deg); }
+      93% { transform: rotate(-6deg); }
+      96% { transform: rotate(6deg); }
+    }
+
+    /* Uçan Altın Meteor */
+    .meteor {
+      position: absolute;
+      font-size: 38px;
+      z-index: 15;
+      cursor: pointer;
+      filter: drop-shadow(0 4px 0 #000);
+      display: none;
+    }
+
+    /* Tıklama Efekti */
+    .float-num {
+      position: absolute;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gold);
+      text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+      pointer-events: none;
+      z-index: 20;
+      animation: floatUp 0.8s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateY(-75px) scale(1.2); }
+    }
+
+    /* Alt Kargo + Dev Boinkers Butonu + Menü */
+    .bottom-area {
+      position: relative;
+      z-index: 10;
+      padding: 6px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cargo-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cargo-bar-wrap {
+      flex: 1;
+      height: 26px;
+      background: #12062e;
+      border: 3px solid #000;
+      border-radius: 13px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 3px 0 #000;
+    }
+    .cargo-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ffae00, #ffe600);
+      transition: width 0.2s;
+    }
+    .cargo-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      text-shadow: 0 1px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+    }
+    .nav-btn {
+      background: #2b1663;
+      border: 3px solid #000;
+      border-radius: 12px;
+      padding: 6px 2px;
+      text-align: center;
+      color: #fff;
+      font-size: 10px;
+      box-shadow: 0 4px 0 #000;
+      cursor: pointer;
+    }
+    .nav-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #000; }
+    .nav-btn span { display: block; font-size: 18px; margin-bottom: 2px; }
+
+    /* Modal (Açılır Pencereler) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 2, 18, 0.85);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      max-height: 82vh;
+      background: #1f0f47;
+      border-top: 4px solid #000;
+      border-left: 4px solid #000;
+      border-right: 4px solid #000;
+      border-radius: 26px 26px 0 0;
+      padding: 16px;
+      overflow-y: auto;
+      box-shadow: 0 -6px 25px rgba(0,0,0,0.7);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 3px solid #000;
+    }
+
+    .item-card {
+      background: #2c1763;
+      border: 3px solid #000;
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 0 #000;
+    }
+
+    input.b-input {
+      width: 100%;
+      background: #120730;
+      border: 3px solid #000;
+      border-radius: 12px;
+      padding: 10px;
+      color: #fff;
+      font-size: 14px;
+      margin: 6px 0 10px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 75px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--gold);
+      color: #000;
+      border: 3px solid #000;
+      border-radius: 14px;
+      padding: 8px 16px;
+      font-size: 13px;
+      box-shadow: 0 4px 0 #000;
+      z-index: 100;
+      display: none;
+    }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast"></div>
 
-  <div class="top-bar">
-    <div class="header-row">
-      <div class="sector-badge" id="secTxt">🪐 Sector 1: Moon Base</div>
-      <div class="top-right">
-        <div class="fb-pill"><span id="fbDot" class="fb-dot"></span><span id="fbTxt">Connecting</span></div>
-        <div class="mult-badge" id="multTxt">x1.69</div>
-        <button id="admBtn" class="admin-btn" onclick="openTab('admin')">⚙ Admin</button>
-      </div>
+<div class="stars"></div>
+<div id="toast" class="toast"></div>
+
+<!-- ÜST BİLGİ PANELİ -->
+<div class="top-hud">
+  <div class="hud-row">
+    <div class="pill">
+      <span id="fbDot" class="status-dot"></span>
+      <span id="sectorName">🪐 Sector 1: Moon Base</span>
     </div>
-    <div class="stats-grid">
-      <div class="stat-box"><div class="stat-label">🪙 Nexa Coin</div><div class="stat-val" style="color:var(--gold)" id="coinTxt">100</div></div>
-      <div class="stat-box"><div class="stat-label">💎 Game Gems</div><div class="stat-val" style="color:var(--gem)" id="gemTxt">250</div></div>
-    </div>
-  </div>
-
-  <div class="stage-wrap">
-    <div class="stage-hud">
-      <div class="hud-pill" id="rateTxt">+6.8 / sec</div>
-      <button class="daily-pill" id="dailyBtn" onclick="claimDaily()">🎁 Daily Bonus</button>
-      <div class="hud-pill" id="engTxt">⚡ 3/10</div>
-    </div>
-    <canvas id="spaceCanvas" onclick="tapPlanet()"></canvas>
-    <div class="stage-hint">👆 Tap the planet to mine Gems & Coins (+69% Boost)!</div>
-  </div>
-
-  <div class="cargo-box">
-    <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;">
-      <span>🚀 Cargo Storage</span><span id="cargoTxt">0 / 500 🪙</span>
-    </div>
-    <div class="bar-bg"><div class="bar-fill" id="cargoBar"></div></div>
-    <button class="collect-btn" onclick="collectCargo()">💰 Collect Cargo (<span id="colAmt">0</span> 🪙)</button>
-  </div>
-
-  <div id="tab-base" class="tab active"><div class="title">🏭 Base Facilities</div><div id="bList"></div></div>
-
-  <div id="tab-mine" class="tab">
-    <div class="title">🌌 Planet Migration</div>
-    <div class="card">
-      <div style="font-size:19px;font-weight:800;margin-bottom:6px;" id="nextSec">Target: Mars Colony</div>
-      <div style="font-size:14px;color:var(--muted);margin-bottom:10px;">Migrating resets your base but permanently increases your multiplier by +x1.5.</div>
-      <div style="color:var(--green);font-weight:800;margin-bottom:10px;" id="presReq">Requirement: 25,000 Coins</div>
-      <button class="btn pink" id="presBtn" onclick="doPrestige()">🚀 Migrate to New Planet</button>
+    <div style="display:flex; gap:6px;">
+      <div class="pill" style="background:#4a2c00; color:var(--gold);">⚡ x<span id="multVal">1.00</span></div>
+      <button id="adminOpenBtn" class="b-btn btn-red" style="padding:4px 10px; font-size:12px; display:none;" onclick="openModal('adminModal')">⚙ Admin</button>
     </div>
   </div>
 
-  <div id="tab-tech" class="tab"><div class="title">🧬 R&D Center</div><div id="tList"></div></div>
-
-  <div id="tab-raid" class="tab">
-    <div class="title">🏆 Galactic Leaderboard & Raids</div>
-    <div class="card" style="padding:12px;">
-      <div style="font-size:14px;color:var(--muted);margin-bottom:8px;">
-        Climb the Top 15 Commanders! Raid rivals to steal up to <b>15%</b> of their Coins (reduced by their Defense Turret level).
+  <div class="currency-bar">
+    <div class="curr-box">
+      <div>
+        <div style="font-size:11px; color:#bba8ff;">🪙 NEXA COIN</div>
+        <div id="coinVal" class="curr-val">100</div>
       </div>
-      <button class="btn" style="margin-top:0;" onclick="loadRaids()">🔄 Refresh Arena</button>
+      <div class="curr-sub">+<span id="cpsVal">0.0</span>/s</div>
     </div>
-    <div id="rList"></div>
+    <div class="curr-box">
+      <div>
+        <div style="font-size:11px; color:#e299ff;">💎 GAME GEMS</div>
+        <div id="gemVal" class="curr-val curr-gem">250</div>
+      </div>
+      <button class="b-btn btn-gold" style="padding:4px 8px; font-size:11px;" onclick="claimDaily()">🎁 Daily</button>
+    </div>
   </div>
 
-  <div id="tab-deposit" class="tab">
-    <div class="title">💳 Deposit USDT <span class="net-tag">TRON TRC20</span></div>
-    <div class="card">
-      <div style="font-size:15px;color:var(--muted);">
-        Network: <b>TRON (TRC20) Only</b><br>
-        Rate: <b>1 USDT = 1,000 Gems 💎 + 50,000 Coins 🪙</b><br>
-        Minimum Deposit: <b>10 USDT</b> (Required to unlock withdrawals)
-      </div>
-      <div class="link-box" id="walTxt">Loading TRON TRC20 wallet...</div>
-      <button class="btn" onclick="copyText(WALLET)">📋 Copy TRON (TRC20) Address</button>
-      <input type="number" id="depAmt" class="inp" style="margin-top:12px;" placeholder="Amount Sent (Min 10 USDT)" />
-      <input type="text" id="depTx" class="inp" placeholder="TRON Transaction Hash (TXID)" />
-      <button class="btn green" onclick="sendDeposit()">✅ Submit TRC20 Deposit</button>
-    </div>
+  <!-- HIZLI GÖREV ÇUBUĞU (TUTMA MEKANİĞİ) -->
+  <div class="quest-bar">
+    <span id="questText">🎯 Tap 25 times (0/25)</span>
+    <button id="questClaimBtn" class="b-btn btn-green" style="padding:3px 10px; font-size:11px;" onclick="claimQuest()">+150 💎</button>
+  </div>
+</div>
 
-    <div class="title">💸 Withdraw USDT <span class="net-tag">TRON TRC20</span></div>
-    <div class="card">
-      <div class="cap-badge" id="capInfoTxt">
-        Deposited: 0.00 USDT • Max Cap (70%): 0.00 USDT • Remaining: 0.00 USDT
-      </div>
-      <div style="font-size:14px;color:var(--muted);margin-bottom:10px;">
-        • Network: <b>TRON (TRC20) Only</b> • Rate: <b>1,000 Gems = 1 USDT</b><br>
-        • Min Deposit Required: <b>10 USDT</b> • Max Return: <b>70% of Deposit</b> ($10 → Max $7)
-      </div>
-      <input type="number" id="witGem" class="inp" placeholder="Gems to Withdraw (e.g. 7000 = 7 USDT)" />
-      <input type="text" id="witWal" class="inp" placeholder="Your TRON (TRC20) Address (Starts with T...)" />
-      <button class="btn orange" onclick="sendWithdraw()">📤 Request TRC20 Withdrawal</button>
-    </div>
+<!-- ANA OYUN SAHNESİ -->
+<div class="arena-stage">
+  <canvas id="laserCanvas"></canvas>
 
-    <div class="title">📜 Transaction History</div>
-    <div id="myDepList"></div>
+  <!-- SOL MADENCİLİK RIHTIMI -->
+  <div class="mining-dock" id="miningDock"></div>
+
+  <!-- ORTA GEZEGEN -->
+  <div class="planet-wrap">
+    <div id="planetCore" class="planet-core" onclick="tapPlanet(event)">
+      <div class="crater c1"></div>
+      <div class="crater c2"></div>
+      <div class="crater c3"></div>
+      <div class="planet-face" id="planetEmoji">🪐</div>
+    </div>
+    <div style="margin-top:10px; font-size:12px; color:#d8c7ff; text-shadow:0 2px 0 #000;">
+      👆 TAP TO BLAST & MINE!
+    </div>
   </div>
 
-  <div id="tab-ref" class="tab">
-    <div class="title">🎁 Galactic Referral Program</div>
-
-    <div class="card" style="border-color: var(--gold);">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <b style="color:var(--gold);font-size:17px;">🎯 3-Friend Fleet Milestone</b>
-        <span id="mileCountTxt" style="font-weight:900;color:var(--primary);">0 / 3</span>
-      </div>
-      <div style="font-size:14px;color:var(--muted);">
-        Invite 3 friends to join your fleet and claim an in-game bonus of <b>+1,500 Gems 💎</b> & <b>+10,000 Coins 🪙</b>!
-      </div>
-      <div class="bar-bg"><div class="bar-fill" id="mileBar"></div></div>
-      <button class="btn gold" id="mileBtn" onclick="claimRefMilestone()" disabled>🏆 Claim 3-Friend Bonus (0/3)</button>
+  <!-- SAĞ ETKİNLİK ROZETLERİ -->
+  <div class="side-events">
+    <div class="event-badge wheel" onclick="openModal('wheelModal')">
+      <span>🎡</span>
+      <small>SPIN!</small>
     </div>
-
-    <div class="stats-grid" style="margin-bottom:12px;">
-      <div class="stat-box"><div class="stat-label">👥 Level 1</div><div class="stat-val" style="color:var(--primary)" id="r1Txt">0</div></div>
-      <div class="stat-box"><div class="stat-label">🌐 Level 2</div><div class="stat-val" style="color:var(--gem)" id="r2Txt">0</div></div>
+    <div class="event-badge" onclick="openMysteryBox()">
+      <span>📦</span>
+      <small>MYSTERY</small>
     </div>
-    <div class="card">
-      <div style="font-size:14px;color:var(--muted);">Earn +500 Gems & +2,500 Coins per invite, plus 10% (Lv.1) and 5% (Lv.2) cargo commissions!</div>
-      <div class="link-box" id="refLinkTxt">Loading...</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button class="btn green" onclick="shareRef()">📤 Share</button>
-        <button class="btn" onclick="copyText(getRefUrl())">📋 Copy</button>
-      </div>
-    </div>
-    <div class="title">📋 Invited Commanders</div>
-    <div id="invList"></div>
   </div>
 
-  <div id="tab-admin" class="tab">
-    <div class="title">⚙ Admin Control Panel</div>
-    <div class="stats-grid" style="margin-bottom:12px;">
-      <div class="stat-box"><div class="stat-label">👥 Total Players</div><div class="stat-val" id="admTot">0</div></div>
-      <div class="stat-box"><div class="stat-label">🪙 Total Coins</div><div class="stat-val" style="color:var(--gold)" id="admCoin">0</div></div>
-    </div>
-    <div class="card">
-      <div style="font-weight:800;margin-bottom:8px;">🏦 TRON (TRC20) Wallet & Bot Path</div>
-      <input type="text" id="admWal" class="inp" placeholder="Your TRON TRC20 Wallet (T...)" />
-      <input type="text" id="admBot" class="inp" placeholder="NexaStarArcade_bot/game" />
-      <button class="btn green" onclick="saveCfg()">💾 Save Settings</button>
-    </div>
+  <!-- UÇAN ALTIN METEOR -->
+  <div id="goldMeteor" class="meteor" onclick="catchMeteor()">☄️</div>
+</div>
 
-    <div class="title">⏳ Pending TRC20 Deposits</div>
-    <div id="admDepList"></div>
-
-    <div class="title">💸 Pending TRC20 Withdrawals</div>
-    <div id="admWitList"></div>
-
-    <div class="card">
-      <div style="font-weight:800;margin-bottom:8px;">🎁 Send Resources to Player</div>
-      <input type="text" id="admId" class="inp" placeholder="Player Telegram ID" />
-      <input type="number" id="admAddC" class="inp" placeholder="Coins to Add" />
-      <input type="number" id="admAddG" class="inp" placeholder="Gems to Add" />
-      <button class="btn" onclick="admGive()">🚀 Send Resources</button>
+<!-- ALT KARGO VE MENÜ -->
+<div class="bottom-area">
+  <div class="cargo-row">
+    <div class="cargo-bar-wrap">
+      <div id="cargoFill" class="cargo-fill"></div>
+      <div id="cargoText" class="cargo-text">🚀 Cargo: 0 / 500 🪙</div>
     </div>
-    <div class="title">👤 Registered Players</div>
-    <div id="admUsers"></div>
+    <button class="b-btn btn-green" style="padding:8px 14px; font-size:13px;" onclick="collectCargo()">💰 Collect</button>
   </div>
 
-  <nav class="nav">
-    <button class="active" onclick="openTab('base',this)"><span style="font-size:20px;">🏭</span>Base</button>
-    <button onclick="openTab('mine',this)"><span style="font-size:20px;">🌌</span>Migrate</button>
-    <button onclick="openTab('tech',this)"><span style="font-size:20px;">🧬</span>R&D</button>
-    <button onclick="openTab('raid',this)"><span style="font-size:20px;">🏆</span>Arena</button>
-    <button onclick="openTab('deposit',this)"><span style="font-size:20px;">💳</span>Wallet</button>
-    <button onclick="openTab('ref',this)"><span style="font-size:20px;">🎁</span>Invite</button>
-  </nav>
+  <div class="nav-grid">
+    <div class="nav-btn" onclick="openModal('baseModal')"><span>🏭</span>Base</div>
+    <div class="nav-btn" onclick="openModal('migrateModal')"><span>🌌</span>Migrate</div>
+    <div class="nav-btn" onclick="openModal('rdModal')"><span>🧬</span>R&D</div>
+    <div class="nav-btn" onclick="openModal('arenaModal')"><span>🏆</span>Arena</div>
+    <div class="nav-btn" onclick="openModal('walletModal')"><span>💳</span>Wallet</div>
+    <div class="nav-btn" onclick="openModal('inviteModal')"><span>🎁</span>Invite</div>
+  </div>
+</div>
 
-  <script>
-    var DB_HOST = ["gamelevel-5ce18-default-rtdb", "firebaseio", "com"].join(".");
-    var DB_URL = ["https:/", DB_HOST, "tycoon_game"].join("/");
-    var TG_WEB = ["https:/", "t.me"].join("/");
-    var ADMIN_ID = "5288849394";
-    var ADMIN_USER = "Tuncay3615";
-    var BOT_PATH = "NexaStarArcade_bot/game";
-    var WALLET = "Admin TRON (TRC20) wallet not set yet";
+<!-- MODALLAR (AÇILIR OYUN PENCERELERİ) -->
+<div id="baseModal" class="modal-backdrop" onclick="closeOnBg(event, 'baseModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🏭 Base Mining Dock</h3>
+      <button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('baseModal')">✖</button>
+    </div>
+    <div id="baseList"></div>
+  </div>
+</div>
 
-    var EARN_BOOST = 1.69;
-    var MIN_DEPOSIT_USDT = 10;
-    var MAX_RETURN_RATIO = 0.70;
+<div id="wheelModal" class="modal-backdrop" onclick="closeOnBg(event, 'wheelModal')">
+  <div class="modal-box" style="text-align:center;">
+    <div class="modal-head">
+      <h3>🎡 Galactic Lucky Wheel</h3>
+      <button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('wheelModal')">✖</button>
+    </div>
+    <div style="font-size:64px; margin:15px 0;" id="wheelIcon">🎡</div>
+    <p style="font-size:13px; color:#d8c7ff; margin-bottom:14px;">Spin for Coins, Gems, or x5 Mega Jackpot!</p>
+    <button class="b-btn btn-gold" style="width:100%; padding:14px; font-size:16px;" onclick="spinWheel()">🎰 SPIN NOW (100 💎)</button>
+  </div>
+</div>
 
-    (function loadTgSdk() {
-      var s = document.createElement("script");
-      s.src = ["https:/", "telegram.org", "js", "telegram-web-app.js"].join("/");
-      s.async = true;
-      s.onload = function() {
-        if (window.Telegram && window.Telegram.WebApp) {
-          window.Telegram.WebApp.ready();
-          window.Telegram.WebApp.expand();
-          detectUser();
-        }
-      };
-      document.head.appendChild(s);
-    })();
+<div id="migrateModal" class="modal-backdrop" onclick="closeOnBg(event, 'migrateModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🌌 Planet Migration</h3>
+      <button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('migrateModal')">✖</button>
+    </div>
+    <div class="item-card" style="flex-direction:column; align-items:flex-start; gap:8px;">
+      <div>Target: <strong style="color:var(--gold);" id="nextPlanetName">Mars Colony</strong></div>
+      <div style="font-size:13px; color:#d8c7ff;">Resets base units for a permanent <strong>+x1.5 Multiplier</strong>!</div>
+      <div>Requirement: <strong style="color:var(--gold);" id="migrateReq">25,000 Coins</strong></div>
+      <button class="b-btn btn-purple" style="width:100%; padding:12px;" onclick="migratePlanet()">🚀 Migrate Now</button>
+    </div>
+  </div>
+</div>
 
-    var PID = "";
-    var IS_ADM = false;
-    var state = {
-      username: "Commander", tgHandle: "", nexaCoin: 100, gems: 250, cargoStored: 0,
-      totalDeposited: 0, totalWithdrawn: 0, lastDaily: 0, dailyStreak: 0,
-      sector: 1, prestigeMult: 1.0, referredBy: null, refCount1: 0, refCount2: 0,
-      refMilestoneClaimed: false,
-      lastSync: Date.now(),
-      buildings: { extractor: 1, refinery: 0, powerPlant: 1, cargoFleet: 1, defenseTurret: 0 },
-      tech: { drillTech: 0, commanderNova: 0, warpLogistics: 0 }
-    };
+<div id="rdModal" class="modal-backdrop" onclick="closeOnBg(event, 'rdModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🧬 R&D Lab Upgrades</h3>
+      <button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('rdModal')">✖</button>
+    </div>
+    <div id="rdList"></div>
+  </div>
+</div>
 
-    function parseTgUser() {
-      var tg = window.Telegram && window.Telegram.WebApp;
-      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) return tg.initDataUnsafe.user;
-      var sources = [window.location.hash.slice(1), window.location.search.slice(1)];
-      for (var i = 0; i < sources.length; i++) {
-        var sp = new URLSearchParams(sources[i]);
-        var raw = sp.get("tgWebAppData");
-        if (raw) {
-          try {
-            var u = new URLSearchParams(raw).get("user");
-            if (u) return JSON.parse(u);
-          } catch (e) {}
-        }
+<div id="arenaModal" class="modal-backdrop" onclick="closeOnBg(event, 'arenaModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🏆 Galactic Arena & Raids</h3>
+      <button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('arenaModal')">✖</button>
+    </div>
+    <p style="font-size:12px; color:#d8c7ff; margin-bottom:10px;">Raid rival commanders to steal up to 15% of their Coins!</p>
+    <div id="arenaList"></div>
+  </div>
+</div>
+
+<div id="walletModal" class="modal-backdrop" onclick="closeOnBg(event, 'walletModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>💳 TRON (TRC20) Wallet</h3>
+      <button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('walletModal')">✖</button>
+    </div>
+    <div class="item-card" style="flex-direction:column; align-items:stretch; gap:6px;">
+      <div style="font-size:13px; color:var(--gold);">📥 Deposit USDT (TRC20 Only)</div>
+      <div style="font-size:11px;">1 USDT = 1,000 💎 + 50,000 🪙 (Min: 10 USDT)</div>
+      <input id="adminTrcAddress" class="b-input" readonly value="Loading TRON TRC20 wallet..." />
+      <button class="b-btn btn-blue" style="padding:10px;" onclick="copyTrc()">📋 Copy TRC20 Address</button>
+      <input id="depTxInput" class="b-input" placeholder="Paste TXID / Amount (e.g. 10 USDT)" />
+      <button class="b-btn btn-green" style="padding:10px;" onclick="submitDeposit()">✅ Submit TRC20 Deposit</button>
+    </div>
+    <div class="item-card" style="flex-direction:column; align-items:stretch; gap:6px;">
+      <div style="font-size:13px; color:#ff7088;">📤 Withdraw USDT (TRC20)</div>
+      <div style="font-size:11px;">1,000 💎 = 1 USDT • Max Return: 70% of Deposit</div>
+      <input id="wdWalletInput" class="b-input" placeholder="Your TRON TRC20 Address (T...)" />
+      <input id="wdAmountInput" class="b-input" type="number" placeholder="Gems amount (Min 1000)" />
+      <button class="b-btn btn-red" style="padding:10px;" onclick="requestWithdraw()">📤 Request Withdrawal</button>
+    </div>
+  </div>
+</div>
+
+<div id="inviteModal" class="modal-backdrop" onclick="closeOnBg(event, 'inviteModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🎁 Galactic Fleet Referrals</h3>
+      <button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('inviteModal')">✖</button>
+    </div>
+    <div class="item-card" style="flex-direction:column; align-items:stretch; gap:8px;">
+      <div>🎯 3-Friend Bonus: <strong>+1,500 💎 & +10,000 🪙</strong></div>
+      <div style="font-size:12px;">Level 1: <strong id="refL1">0</strong> • Level 2: <strong id="refL2">0</strong></div>
+      <input id="refLinkBox" class="b-input" readonly />
+      <button class="b-btn btn-gold" style="padding:10px;" onclick="copyRef()">📋 Copy Invite Link</button>
+    </div>
+  </div>
+</div>
+
+<div id="adminModal" class="modal-backdrop" onclick="closeOnBg(event, 'adminModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>⚙ Admin Control Panel</h3>
+      <button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('adminModal')">✖</button>
+    </div>
+    <div class="item-card" style="flex-direction:column; align-items:stretch;">
+      <label style="font-size:12px;">TRON (TRC20) Deposit Address:</label>
+      <input id="cfgTrcInput" class="b-input" placeholder="T..." />
+      <label style="font-size:12px;">Telegram Bot Username (without @):</label>
+      <input id="cfgBotInput" class="b-input" placeholder="NexaStarBot" />
+      <button class="b-btn btn-green" style="padding:10px;" onclick="saveAdminSettings()">💾 Save Settings</button>
+    </div>
+    <div id="adminPendingBox" style="font-size:12px;"></div>
+  </div>
+</div>
+
+<script>
+  // ==========================================
+  // BURAYA KENDİ FIREBASE DATABASE URL'İNİ YAZ:
+  const FIREBASE_URL = "BURAYA_FIREBASE_URL_YAZ";
+  // ==========================================
+
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  if (tg) { tg.expand(); }
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const isAdmin = urlParams.get('admin') === 'Tuncay3615';
+  if (isAdmin) document.getElementById('adminOpenBtn').style.display = 'inline-flex';
+
+  const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : { id: 'demo_' + Math.floor(Math.random()*9999), first_name: 'Commander' };
+  const uid = String(tgUser.id);
+
+  let state = {
+    name: tgUser.first_name || 'Commander',
+    nexaCoin: 100,
+    gems: 250,
+    cargo: 0,
+    cargoCap: 500,
+    sector: 1,
+    mult: 1.0,
+    taps: 0,
+    questTarget: 25,
+    units: [
+      { id: 'u1', name: 'Laser Extractor', icon: '🔫', lvl: 1, baseCost: 50, cps: 2.5 },
+      { id: 'u2', name: 'Plasma Drill', icon: '⚡', lvl: 0, baseCost: 250, cps: 12 },
+      { id: 'u3', name: 'Quantum Drone', icon: '🛸', lvl: 0, baseCost: 1200, cps: 55 },
+      { id: 'u4', name: 'Star Crusher', icon: '☄️', lvl: 0, baseCost: 6000, cps: 260 }
+    ],
+    rd: [
+      { id: 'r1', name: 'Cargo Expansion', icon: '📦', lvl: 1, cost: 100 },
+      { id: 'r2', name: 'Defense Turret', icon: '🛡️', lvl: 1, cost: 150 }
+    ],
+    deposited: 0,
+    refL1: 0,
+    refL2: 0
+  };
+
+  let appConfig = { trcAddress: 'TYourTronAddressHere123456', botUser: 'NexaStarBot' };
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(window._tTimer);
+    window._tTimer = setTimeout(() => t.style.display = 'none', 2200);
+  }
+
+  function haptic(type = 'light') {
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type);
+  }
+
+  function getCps() {
+    let sum = 0;
+    state.units.forEach(u => sum += u.lvl * u.cps);
+    return sum * state.mult;
+  }
+
+  function renderDock() {
+    const dock = document.getElementById('miningDock');
+    dock.innerHTML = '';
+    state.units.forEach(u => {
+      if (u.lvl > 0) {
+        const div = document.createElement('div');
+        div.className = 'dock-slot';
+        div.onclick = () => openModal('baseModal');
+        div.innerHTML = `<span class="dock-icon">${u.icon}</span><span class="dock-lvl">Lv.${u.lvl}</span>`;
+        dock.appendChild(div);
       }
-      return null;
-    }
+    });
+  }
 
-    function detectUser() {
-      var u = parseTgUser();
-      if (u && u.id) {
-        PID = String(u.id);
-        state.username = u.first_name || "Commander";
-        state.tgHandle = u.username || "";
-      } else if (!PID) {
-        var gid = localStorage.getItem("nx_gid") || String(Math.floor(100000 + Math.random() * 900000));
-        localStorage.setItem("nx_gid", gid);
-        PID = "guest_" + gid;
-      }
-      IS_ADM = (PID === ADMIN_ID) || (state.tgHandle && state.tgHandle.toLowerCase() === ADMIN_USER.toLowerCase());
-      if (IS_ADM) document.getElementById("admBtn").style.display = "inline-block";
-      document.getElementById("refLinkTxt").innerText = getRefUrl();
-    }
-    detectUser();
+  function renderUI() {
+    document.getElementById('coinVal').textContent = Math.floor(state.nexaCoin).toLocaleString();
+    document.getElementById('gemVal').textContent = Math.floor(state.gems).toLocaleString();
+    document.getElementById('cpsVal').textContent = getCps().toFixed(1);
+    document.getElementById('multVal').textContent = state.mult.toFixed(2);
+    document.getElementById('cargoText').textContent = `🚀 Cargo: ${Math.floor(state.cargo)} / ${state.cargoCap} 🪙`;
+    document.getElementById('cargoFill').style.width = Math.min(100, (state.cargo / state.cargoCap) * 100) + '%';
+    document.getElementById('questText').textContent = `🎯 Tap ${state.questTarget} times (${Math.min(state.taps, state.questTarget)}/${state.questTarget})`;
+    document.getElementById('refLinkBox').value = `https://t.me{appConfig.botUser}?start=${uid}`;
+    document.getElementById('adminTrcAddress').value = appConfig.trcAddress;
+    renderDock();
+  }
 
-    function getStartRef() {
-      var tg = window.Telegram && window.Telegram.WebApp;
-      var sp = "";
-      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) sp = String(tg.initDataUnsafe.start_param);
-      if (!sp) {
-        var sources = [window.location.hash.slice(1), window.location.search.slice(1)];
-        for (var i = 0; i < sources.length; i++) {
-          var p = new URLSearchParams(sources[i]);
-          sp = p.get("tgWebAppStartParam") || p.get("ref") || "";
-          if (!sp && p.get("tgWebAppData")) {
-            sp = new URLSearchParams(p.get("tgWebAppData")).get("start_param") || "";
-          }
-          if (sp) break;
-        }
-      }
-      if (sp.indexOf("ref_") === 0) {
-        var rid = sp.replace("ref_", "").trim();
-        if (rid && rid !== PID) return rid;
-      }
-      return null;
-    }
+  function tapPlanet(e) {
+    haptic('medium');
+    const gain = Math.max(1, Math.round((2 + getCps() * 0.2) * state.mult));
+    state.nexaCoin += gain;
+    state.taps += 1;
+    if (Math.random() < 0.08) state.gems += 1;
 
-    async function fb(method, path, body) {
-      var opt = { method: method, headers: { "Content-Type": "application/json" } };
-      if (body !== undefined) opt.body = JSON.stringify(body);
-      var res = await fetch(DB_URL + "/" + path + ".json", opt);
-      if (!res.ok) throw new Error(res.status);
-      setOnline(true);
-      return await res.json();
-    }
+    const float = document.createElement('div');
+    float.className = 'float-num';
+    float.textContent = `+${gain} 🪙`;
+    float.style.left = (e.clientX - 20) + 'px';
+    float.style.top = (e.clientY - 20) + 'px';
+    document.body.appendChild(float);
+    setTimeout(() => float.remove(), 800);
 
-    function setOnline(ok) {
-      var d = document.getElementById("fbDot"), t = document.getElementById("fbTxt");
-      d.className = ok ? "fb-dot on" : "fb-dot";
-      t.innerText = ok ? "Online" : "Offline";
-      t.style.color = ok ? "#22c55e" : "#ef4444";
-    }
+    renderUI();
+  }
 
-    var SECTORS = [
-      { id: 1, name: "Moon Base", cost: 0, c1: "#94a3b8", c2: "#334155" },
-      { id: 2, name: "Mars Colony", cost: 25000, c1: "#f97316", c2: "#7c2d12" },
-      { id: 3, name: "Asteroid Belt", cost: 150000, c1: "#a855f7", c2: "#3b0764" },
-      { id: 4, name: "Jupiter Station", cost: 1000000, c1: "#eab308", c2: "#713f12" }
+  function collectCargo() {
+    if (state.cargo < 1) return toast('Cargo is empty!');
+    haptic('heavy');
+    const amt = Math.floor(state.cargo);
+    state.nexaCoin += amt;
+    state.cargo = 0;
+    toast(`💰 Collected +${amt} Coins!`);
+    renderUI();
+    saveDB();
+  }
+
+  function claimQuest() {
+    if (state.taps < state.questTarget) return toast('Keep tapping to complete!');
+    haptic('heavy');
+    state.gems += 150;
+    state.taps = 0;
+    state.questTarget = Math.round(state.questTarget * 1.5);
+    toast('🎉 Quest Complete! +150 💎');
+    renderUI();
+    saveDB();
+  }
+
+  function spinWheel() {
+    if (state.gems < 100) return toast('Need 100 💎 to spin!');
+    state.gems -= 100;
+    haptic('heavy');
+    const rewards = [
+      { label: '+2,500 Coins 🪙', fn: () => state.nexaCoin += 2500 },
+      { label: '+300 Gems 💎', fn: () => state.gems += 300 },
+      { label: 'JACKPOT +10,000 Coins! 🎉', fn: () => state.nexaCoin += 10000 },
+      { label: '+50 Gems 💎', fn: () => state.gems += 50 }
     ];
+    const pick = rewards[Math.floor(Math.random() * rewards.length)];
+    pick.fn();
+    toast(`🎡 Won: ${pick.label}`);
+    renderUI();
+    saveDB();
+  }
 
-    var B_META = [
-      { k: "extractor", ic: "🛰", n: "Laser Extractor", d: "Extracts raw planetary ore.", base: 50, g: 1.45, e: 2, eff: function(l){ return "+" + (l * 4 * EARN_BOOST).toFixed(1) + " Coin/sec"; } },
-      { k: "refinery", ic: "🏭", n: "Plasma Refinery", d: "Refines ore into Nexa Coins.", base: 150, g: 1.5, e: 3, eff: function(l){ return "+" + (l * 12 * EARN_BOOST).toFixed(1) + " Coin/sec"; } },
-      { k: "powerPlant", ic: "⚡", n: "Fusion Plant", d: "Provides power for facilities.", base: 100, g: 1.4, e: 0, eff: function(l){ return "Power Cap: " + (l * 10); } },
-      { k: "cargoFleet", ic: "🚀", n: "Cargo Fleet", d: "Increases orbital storage.", base: 120, g: 1.48, e: 1, eff: function(l){ return "Storage: " + fmt(l * 500); } },
-      { k: "defenseTurret", ic: "🛡", n: "Defense Turret", d: "Reduces rival raid loot by 10%/lv.", base: 250, g: 1.55, e: 2, eff: function(l){ return "Raid Shield: -" + Math.min(80, l * 10) + "% Loot"; } }
+  function openMysteryBox() {
+    if (state.nexaCoin < 500) return toast('Need 500 🪙 for Mystery Box!');
+    state.nexaCoin -= 500;
+    haptic('medium');
+    const gemWin = Math.floor(Math.random() * 60) + 10;
+    state.gems += gemWin;
+    toast(`📦 Mystery Capsule: +${gemWin} 💎!`);
+    renderUI();
+    saveDB();
+  }
+
+  function claimDaily() {
+    haptic('medium');
+    state.gems += 50;
+    state.nexaCoin += 500;
+    toast('🎁 Daily Bonus: +50 💎 & +500 🪙');
+    renderUI();
+    saveDB();
+  }
+
+  function openModal(id) {
+    if (id === 'baseModal') renderBaseModal();
+    if (id === 'rdModal') renderRdModal();
+    if (id === 'arenaModal') renderArenaModal();
+    document.getElementById(id).classList.add('open');
+  }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function closeOnBg(e, id) { if (e.target.id === id) closeModal(id); }
+
+  function renderBaseModal() {
+    const list = document.getElementById('baseList');
+    list.innerHTML = '';
+    state.units.forEach((u, idx) => {
+      const cost = Math.round(u.baseCost * Math.pow(1.35, u.lvl));
+      const div = document.createElement('div');
+      div.className = 'item-card';
+      div.innerHTML = `
+        <div>
+          <strong>${u.icon} ${u.name} (Lv.${u.lvl})</strong>
+          <div style="font-size:12px; color:#5cff85;">+${u.cps}/sec</div>
+        </div>
+        <button class="b-btn btn-gold" style="padding:8px 12px; font-size:12px;" onclick="buyUnit(${idx}, ${cost})">
+          Upgrade (${cost} 🪙)
+        </button>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function buyUnit(idx, cost) {
+    if (state.nexaCoin < cost) return toast('Not enough Coins!');
+    state.nexaCoin -= cost;
+    state.units[idx].lvl += 1;
+    haptic('medium');
+    toast(`✅ Upgraded ${state.units[idx].name}!`);
+    renderBaseModal();
+    renderUI();
+    saveDB();
+  }
+
+  function renderRdModal() {
+    const list = document.getElementById('rdList');
+    list.innerHTML = '';
+    state.rd.forEach((r, idx) => {
+      const div = document.createElement('div');
+      div.className = 'item-card';
+      div.innerHTML = `
+        <div><strong>${r.icon} ${r.name} (Lv.${r.lvl})</strong></div>
+        <button class="b-btn btn-purple" style="padding:8px 12px; font-size:12px;" onclick="buyRd(${idx})">
+          Research (${r.cost} 💎)
+        </button>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function buyRd(idx) {
+    const r = state.rd[idx];
+    if (state.gems < r.cost) return toast('Not enough Gems!');
+    state.gems -= r.cost;
+    r.lvl += 1;
+    r.cost = Math.round(r.cost * 1.6);
+    if (r.id === 'r1') state.cargoCap += 500;
+    toast(`🧬 Researched ${r.name}!`);
+    renderRdModal();
+    renderUI();
+    saveDB();
+  }
+
+  function migratePlanet() {
+    const req = 25000 * state.sector;
+    if (state.nexaCoin < req) return toast(`Need ${req.toLocaleString()} Coins!`);
+    state.sector += 1;
+    state.mult += 1.5;
+    state.nexaCoin = 100;
+    state.units.forEach((u, i) => u.lvl = i === 0 ? 1 : 0);
+    document.getElementById('sectorName').textContent = `🪐 Sector ${state.sector}: Deep Galaxy`;
+    toast('🌌 Migrated! +x1.5 Permanent Boost!');
+    closeModal('migrateModal');
+    renderUI();
+    saveDB();
+  }
+
+  function renderArenaModal() {
+    const rivals = [
+      { name: 'Commander Jax', coins: 14200 },
+      { name: 'Nova Queen', coins: 9800 },
+      { name: 'Astro Wolf', coins: 6400 }
     ];
+    const list = document.getElementById('arenaList');
+    list.innerHTML = '';
+    rivals.forEach(rv => {
+      const div = document.createElement('div');
+      div.className = 'item-card';
+      div.innerHTML = `
+        <div><strong>👾 ${rv.name}</strong><div style="font-size:12px; color:var(--gold);">🪙 ${rv.coins.toLocaleString()}</div></div>
+        <button class="b-btn btn-red" style="padding:8px 12px; font-size:12px;" onclick="raidRival('${rv.name}', ${rv.coins})">⚔️ Raid</button>
+      `;
+      list.appendChild(div);
+    });
+  }
 
-    var T_META = [
-      { k: "drillTech", ic: "💎", n: "Diamond Drill", d: "Extra Gems per planet tap.", base: 100, g: 1.6, eff: function(l){ return "+" + Math.round((2 + l*2) * EARN_BOOST) + " Gems/Tap"; } },
-      { k: "commanderNova", ic: "👩‍🚀", n: "Commander Nova", d: "Boosts all output by +25%.", base: 250, g: 1.8, eff: function(l){ return "+%" + (l*25) + " Output Speed"; } }
-    ];
+  function raidRival(name, coins) {
+    const loot = Math.round(coins * 0.12);
+    state.nexaCoin += loot;
+    haptic('heavy');
+    toast(`⚔️ Raided ${name} for +${loot} 🪙!`);
+    closeModal('arenaModal');
+    renderUI();
+    saveDB();
+  }
 
-    function fmt(n) {
-      if (n >= 1e6) return (n/1e6).toFixed(2) + "M";
-      if (n >= 1e3) return (n/1e3).toFixed(1) + "K";
-      return Math.floor(n).toLocaleString("en-US");
-    }
+  function copyTrc() {
+    navigator.clipboard.writeText(appConfig.trcAddress);
+    toast('📋 TRON TRC20 Address Copied!');
+  }
+  function copyRef() {
+    navigator.clipboard.writeText(document.getElementById('refLinkBox').value);
+    toast('📋 Invite Link Copied!');
+  }
 
-    function toast(m) {
-      var t = document.getElementById("toast");
-      t.innerText = m; t.style.display = "block";
-      clearTimeout(window._tt);
-      window._tt = setTimeout(function(){ t.style.display = "none"; }, 2600);
-    }
-
-    function copyText(txt) {
-      if (navigator.clipboard) navigator.clipboard.writeText(txt);
-      toast("📋 Copied!");
-    }
-
-    function getRate() {
-      var base = ((state.buildings.extractor||0)*4 + (state.buildings.refinery||0)*12) * EARN_BOOST;
-      var mult = 1 + (state.tech.commanderNova||0)*0.25;
-      var used = (state.buildings.extractor||0)*2 + (state.buildings.refinery||0)*3 + (state.buildings.cargoFleet||0)*1 + (state.buildings.defenseTurret||0)*2;
-      var prod = (state.buildings.powerPlant||1)*10;
-      return base * mult * state.prestigeMult * (used > prod ? 0.5 : 1);
-    }
-
-    function getMaxCargo() { return Math.floor((state.buildings.cargoFleet||1) * 500 * state.prestigeMult); }
-
-    var cvs = document.getElementById("spaceCanvas"), ctx = cvs.getContext("2d");
-    function draw(t) {
-      var w = cvs.width = cvs.offsetWidth, h = cvs.height = 185;
-      ctx.fillStyle = "#03050a"; ctx.fillRect(0, 0, w, h);
-      var sec = SECTORS.find(function(s){ return s.id === state.sector; }) || SECTORS[0];
-      var g = ctx.createRadialGradient(w/2-15, h/2-15, 5, w/2, h/2, 46);
-      g.addColorStop(0, sec.c1); g.addColorStop(1, sec.c2);
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(w/2, h/2, 46, 0, Math.PI*2); ctx.fill();
-      var sx = w/2 + Math.cos(t*0.002)*75, sy = h/2 + Math.sin(t*0.002)*40;
-      ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(sx, sy, 5, 0, Math.PI*2); ctx.fill();
-      requestAnimationFrame(draw);
-    }
-    requestAnimationFrame(draw);
-
-    function tapPlanet() {
-      var g = Math.round((2 + (state.tech.drillTech||0)*2) * EARN_BOOST);
-      var c = Math.floor(15 * EARN_BOOST * state.prestigeMult);
-      state.gems += g; state.nexaCoin += c;
-      toast("+" + g + " 💎  +" + c + " 🪙");
-      render();
-    }
-
-    async function claimDaily() {
-      var now = Date.now();
-      var dayMs = 24 * 60 * 60 * 1000;
-      if (now - (state.lastDaily || 0) < dayMs) {
-        return toast("Daily bonus already claimed! Come back tomorrow.");
-      }
-      state.dailyStreak = (state.dailyStreak || 0) + 1;
-      state.lastDaily = now;
-      var bonusGems = 50 + Math.min(200, state.dailyStreak * 25);
-      var bonusCoins = 500 * state.dailyStreak;
-      state.gems += bonusGems;
-      state.nexaCoin += bonusCoins;
-      toast("🎁 Day " + state.dailyStreak + " Bonus: +" + bonusGems + " 💎 & +" + fmt(bonusCoins) + " 🪙!");
-      render();
-      await save();
-    }
-
-    async function claimRefMilestone() {
-      var count = Number(state.refCount1 || 0);
-      if (state.refMilestoneClaimed) return toast("Milestone bonus already claimed!");
-      if (count < 3) return toast("Invite " + (3 - count) + " more friends to unlock!");
-      state.refMilestoneClaimed = true;
-      state.gems += 1500;
-      state.nexaCoin += 10000;
-      toast("🏆 3-Friend Bonus Claimed: +1,500 💎 & +10,000 🪙!");
-      render();
-      await save();
-    }
-
-    function render() {
-      var sec = SECTORS.find(function(s){ return s.id === state.sector; }) || SECTORS[0];
-      document.getElementById("secTxt").innerText = "🪐 Sector " + sec.id + ": " + sec.name;
-      document.getElementById("multTxt").innerText = "x" + (state.prestigeMult * EARN_BOOST).toFixed(2);
-      document.getElementById("coinTxt").innerText = fmt(state.nexaCoin);
-      document.getElementById("gemTxt").innerText = fmt(state.gems);
-      document.getElementById("rateTxt").innerText = "+" + getRate().toFixed(1) + " / sec";
-
-      var canDaily = (Date.now() - (state.lastDaily || 0)) >= 24 * 60 * 60 * 1000;
-      var dBtn = document.getElementById("dailyBtn");
-      dBtn.disabled = !canDaily;
-      dBtn.innerText = canDaily ? "🎁 Daily Bonus" : "✅ Claimed";
-
-      var used = (state.buildings.extractor||0)*2 + (state.buildings.refinery||0)*3 + (state.buildings.cargoFleet||0)*1 + (state.buildings.defenseTurret||0)*2;
-      var prod = (state.buildings.powerPlant||1)*10;
-      document.getElementById("engTxt").innerText = "⚡ " + used + "/" + prod;
-
-      var mc = getMaxCargo();
-      document.getElementById("cargoBar").style.width = Math.min(100, (state.cargoStored/mc)*100) + "%";
-      document.getElementById("cargoTxt").innerText = fmt(state.cargoStored) + " / " + fmt(mc) + " 🪙";
-      document.getElementById("colAmt").innerText = fmt(state.cargoStored);
-
-      var bl = document.getElementById("bList"); bl.innerHTML = "";
-      B_META.forEach(function(b) {
-        var lv = state.buildings[b.k] || 0;
-        var cost = Math.floor(b.base * Math.pow(b.g, lv));
-        bl.innerHTML += '<div class="card"><div class="card-row"><div class="icon-box">'+b.ic+'</div><div><b>'+b.n+' (Lv.'+lv+')</b><div style="font-size:14px;color:var(--muted)">'+b.d+'</div><div style="color:var(--green);font-weight:800">'+b.eff(lv)+'</div></div></div><button class="btn" '+(state.nexaCoin>=cost?'':'disabled')+' onclick="upB(\''+b.k+'\','+cost+')">⬆ Upgrade ('+fmt(cost)+' 🪙)</button></div>';
-      });
-
-      var tl = document.getElementById("tList"); tl.innerHTML = "";
-      T_META.forEach(function(t) {
-        var lv = state.tech[t.k] || 0;
-        var cost = Math.floor(t.base * Math.pow(t.g, lv));
-        tl.innerHTML += '<div class="card"><div class="card-row"><div class="icon-box" style="border-color:var(--gem)">'+t.ic+'</div><div><b>'+t.n+' (Lv.'+lv+')</b><div style="font-size:14px;color:var(--muted)">'+t.d+'</div><div style="color:var(--green);font-weight:800">'+t.eff(lv)+'</div></div></div><button class="btn purple" '+(state.gems>=cost?'':'disabled')+' onclick="upT(\''+t.k+'\','+cost+')">💎 Research ('+fmt(cost)+' Gems)</button></div>';
-      });
-
-      var ns = SECTORS.find(function(s){ return s.id === state.sector + 1; });
-      if (ns) {
-        document.getElementById("nextSec").innerText = "Target: " + ns.name;
-        document.getElementById("presReq").innerText = "Requirement: " + fmt(ns.cost) + " Coins";
-        document.getElementById("presBtn").disabled = state.nexaCoin < ns.cost;
-      }
-
-      var totDep = Number(state.totalDeposited || 0);
-      var totWit = Number(state.totalWithdrawn || 0);
-      var maxCap = totDep * MAX_RETURN_RATIO;
-      var remCap = Math.max(0, maxCap - totWit);
-      document.getElementById("capInfoTxt").innerText =
-        "Deposited: " + totDep.toFixed(2) + " USDT • Max Cap (70%): " + maxCap.toFixed(2) + " USDT • Remaining: " + remCap.toFixed(2) + " USDT";
-
-      var r1 = Number(state.refCount1 || 0);
-      var cappedR1 = Math.min(3, r1);
-      document.getElementById("mileCountTxt").innerText = cappedR1 + " / 3";
-      document.getElementById("mileBar").style.width = ((cappedR1 / 3) * 100) + "%";
-      var mBtn = document.getElementById("mileBtn");
-      if (state.refMilestoneClaimed) {
-        mBtn.disabled = true;
-        mBtn.innerText = "✅ 3-Friend Bonus Claimed";
-      } else if (r1 >= 3) {
-        mBtn.disabled = false;
-        mBtn.innerText = "🏆 Claim +1,500 Gems & +10K Coins!";
-      } else {
-        mBtn.disabled = true;
-        mBtn.innerText = "🏆 Claim 3-Friend Bonus (" + cappedR1 + "/3)";
-      }
-
-      document.getElementById("r1Txt").innerText = r1;
-      document.getElementById("r2Txt").innerText = state.refCount2 || 0;
-      document.getElementById("refLinkTxt").innerText = getRefUrl();
-    }
-
-    async function save() {
-      state.lastSync = Date.now();
-      try {
-        await fb("PATCH", "players/" + PID, {
-          username: state.username,
-          tgHandle: state.tgHandle,
-          nexaCoin: state.nexaCoin,
-          gems: state.gems,
-          cargoStored: state.cargoStored,
-          sector: state.sector,
-          prestigeMult: state.prestigeMult,
-          referredBy: state.referredBy,
-          refMilestoneClaimed: state.refMilestoneClaimed,
-          lastDaily: state.lastDaily,
-          dailyStreak: state.dailyStreak,
-          lastSync: state.lastSync,
-          buildings: state.buildings,
-          tech: state.tech
-        });
-      } catch (e) { setOnline(false); }
-    }
-
-    async function processReferral(refId) {
-      try {
-        var r1 = await fb("GET", "players/" + refId);
-        if (!r1) return;
-        await fb("PATCH", "players/" + refId, {
-          nexaCoin: (r1.nexaCoin || 0) + 2500,
-          gems: (r1.gems || 0) + 500,
-          refCount1: (r1.refCount1 || 0) + 1
-        });
-        await fb("PUT", "referrals/" + refId + "/" + PID, {
-          username: state.username,
-          tgHandle: state.tgHandle,
-          time: Date.now()
-        });
-        if (r1.referredBy && r1.referredBy !== PID) {
-          var r2 = await fb("GET", "players/" + r1.referredBy);
-          if (r2) {
-            await fb("PATCH", "players/" + r1.referredBy, {
-              nexaCoin: (r2.nexaCoin || 0) + 1000,
-              gems: (r2.gems || 0) + 200,
-              refCount2: (r2.refCount2 || 0) + 1
-            });
-          }
-        }
-      } catch (e) {}
-    }
-
-    async function collectCargo() {
-      if (state.cargoStored < 1) return toast("Cargo storage is empty!");
-      var amt = Math.floor(state.cargoStored);
-      state.nexaCoin += amt; state.cargoStored = 0;
-      toast("💰 +" + fmt(amt) + " Coins collected!");
-      render(); await save();
-
-      if (state.referredBy) {
-        try {
-          var r1 = await fb("GET", "players/" + state.referredBy);
-          if (r1) {
-            var c1 = Math.floor(amt * 0.10);
-            if (c1 > 0) await fb("PATCH", "players/" + state.referredBy, { nexaCoin: (r1.nexaCoin||0) + c1 });
-            if (r1.referredBy) {
-              var r2 = await fb("GET", "players/" + r1.referredBy);
-              if (r2) {
-                var c2 = Math.floor(amt * 0.05);
-                if (c2 > 0) await fb("PATCH", "players/" + r1.referredBy, { nexaCoin: (r2.nexaCoin||0) + c2 });
-              }
-            }
-          }
-        } catch (e) {}
-      }
-    }
-
-    async function upB(k, c) {
-      if (state.nexaCoin < c) return;
-      state.nexaCoin -= c; state.buildings[k] = (state.buildings[k]||0) + 1;
-      render(); await save();
-    }
-
-    async function upT(k, c) {
-      if (state.gems < c) return;
-      state.gems -= c; state.tech[k] = (state.tech[k]||0) + 1;
-      render(); await save();
-    }
-
-    async function doPrestige() {
-      var ns = SECTORS.find(function(s){ return s.id === state.sector + 1; });
-      if (!ns || state.nexaCoin < ns.cost) return;
-      state.sector += 1; state.prestigeMult += 1.5; state.nexaCoin = 250; state.cargoStored = 0;
-      state.buildings = { extractor: 1, refinery: 0, powerPlant: 1, cargoFleet: 1, defenseTurret: 0 };
-      toast("🚀 Migrated to new planet!"); render(); await save();
-    }
-
-    function getRefUrl() { return TG_WEB + "/" + BOT_PATH + "?startapp=ref_" + PID; }
-    function shareRef() {
-      var u = TG_WEB + "/share/url?url=" + encodeURIComponent(getRefUrl()) + "&text=" + encodeURIComponent("🚀 Join NexaStar Galactic Tycoon and get 1,000 Coins & 100 Gems bonus!");
-      window.open(u, "_blank");
-    }
-
-    async function loadInvited() {
-      var el = document.getElementById("invList"); el.innerHTML = "Loading...";
-      var refs = await fb("GET", "referrals/" + PID);
-      var freshMe = await fb("GET", "players/" + PID);
-      el.innerHTML = "";
-      if (!refs) {
-        if (freshMe && freshMe.refCount1) {
-          state.refCount1 = freshMe.refCount1;
-          state.refCount2 = freshMe.refCount2 || 0;
-          render();
-        }
-        el.innerHTML = '<div style="color:var(--muted);font-size:14px;">No invited commanders yet.</div>';
-        return;
-      }
-      var keys = Object.keys(refs);
-      var realCount = keys.length;
-      if (freshMe && Number(freshMe.refCount1 || 0) > realCount) {
-        realCount = Number(freshMe.refCount1);
-      }
-      state.refCount1 = realCount;
-      if (freshMe && freshMe.refCount2) state.refCount2 = Number(freshMe.refCount2);
-      await fb("PATCH", "players/" + PID, { refCount1: realCount });
-      render();
-
-      keys.forEach(function(k) {
-        var r = refs[k];
-        el.innerHTML += '<div class="row-item"><div><b>👨‍🚀 '+(r.username||'Commander')+'</b></div><div style="color:var(--green);font-weight:800;">+500 💎</div></div>';
+  async function submitDeposit() {
+    const tx = document.getElementById('depTxInput').value.trim();
+    if (!tx) return toast('Enter TXID or amount!');
+    if (FIREBASE_URL.startsWith('http')) {
+      await fetch(`${FIREBASE_URL}/deposits.json`, {
+        method: 'POST',
+        body: JSON.stringify({ uid, name: state.name, tx, status: 'pending', time: Date.now() })
       });
     }
+    toast('✅ Deposit submitted for approval!');
+    document.getElementById('depTxInput').value = '';
+  }
 
-    async function sendDeposit() {
-      var a = Number(document.getElementById("depAmt").value || 0);
-      var tx = document.getElementById("depTx").value.trim();
-      if (a < MIN_DEPOSIT_USDT) return toast("Minimum deposit is " + MIN_DEPOSIT_USDT + " USDT (TRC20)!");
-      if (!tx) return toast("Please enter TRON Transaction Hash (TXID)!");
-      await fb("POST", "deposits", { userId: PID, username: state.username, amount: a, network: "TRC20", txid: tx, status: "pending", time: Date.now() });
-      document.getElementById("depAmt").value = ""; document.getElementById("depTx").value = "";
-      toast("✅ TRON (TRC20) Deposit submitted!"); loadMyHistory();
-    }
-
-    async function sendWithdraw() {
-      var gemsReq = Math.floor(Number(document.getElementById("witGem").value || 0));
-      var wAddr = document.getElementById("witWal").value.trim();
-      var freshMe = await fb("GET", "players/" + PID);
-      var totDep = Number((freshMe && freshMe.totalDeposited) || state.totalDeposited || 0);
-      var totWit = Number((freshMe && freshMe.totalWithdrawn) || state.totalWithdrawn || 0);
-      state.totalDeposited = totDep;
-      state.totalWithdrawn = totWit;
-
-      if (totDep < MIN_DEPOSIT_USDT) {
-        return toast("You must deposit at least " + MIN_DEPOSIT_USDT + " USDT to unlock withdrawals!");
-      }
-      if (gemsReq <= 0) return toast("Enter Gem amount to withdraw!");
-      if (!wAddr || wAddr.charAt(0) !== "T" || wAddr.length < 30) {
-        return toast("Enter a valid TRON (TRC20) address starting with T!");
-      }
-      if (state.gems < gemsReq) return toast("Insufficient Gem balance!");
-
-      var usdtReq = gemsReq / 1000;
-      var maxAllowed = totDep * MAX_RETURN_RATIO;
-      var remainingLimit = Math.max(0, maxAllowed - totWit);
-
-      if (usdtReq > remainingLimit + 0.0001) {
-        return toast("Max 70% ROI Cap! Remaining limit: " + remainingLimit.toFixed(2) + " USDT (" + Math.floor(remainingLimit * 1000) + " Gems)");
-      }
-
-      state.gems -= gemsReq;
-      state.totalWithdrawn = Number((totWit + usdtReq).toFixed(2));
-      await fb("PATCH", "players/" + PID, { gems: state.gems, totalWithdrawn: state.totalWithdrawn });
-      render();
-
-      await fb("POST", "withdraws", {
-        userId: PID,
-        username: state.username,
-        gems: gemsReq,
-        usdt: usdtReq.toFixed(2),
-        network: "TRC20",
-        wallet: wAddr,
-        status: "pending",
-        time: Date.now()
-      });
-      document.getElementById("witGem").value = "";
-      toast("📤 TRON (TRC20) Withdrawal requested!"); loadMyHistory();
-    }
-
-    async function loadMyHistory() {
-      var el = document.getElementById("myDepList"); el.innerHTML = "Loading...";
-      var freshMe = await fb("GET", "players/" + PID);
-      if (freshMe) {
-        state.totalDeposited = Number(freshMe.totalDeposited || 0);
-        state.totalWithdrawn = Number(freshMe.totalWithdrawn || 0);
-        render();
-      }
-      var deps = await fb("GET", "deposits");
-      var wits = await fb("GET", "withdraws");
-      el.innerHTML = "";
-      if (deps) Object.keys(deps).reverse().forEach(function(k) {
-        var d = deps[k]; if (d.userId !== PID) return;
-        el.innerHTML += '<div class="row-item"><div><b>📥 Deposit: '+d.amount+' USDT (TRC20)</b><div style="font-size:13px;color:var(--muted)">'+d.txid+'</div></div><div style="color:'+(d.status==='approved'?'#22c55e':'#fbbf24')+'">'+(d.status==='approved'?'Approved ✅':'Pending ⏳')+'</div></div>';
-      });
-      if (wits) Object.keys(wits).reverse().forEach(function(k) {
-        var w = wits[k]; if (w.userId !== PID) return;
-        var stTxt = w.status === "paid" ? "Paid ✅" : (w.status === "rejected" ? "Refunded ❌" : "Pending ⏳");
-        var stCol = w.status === "paid" ? "#22c55e" : (w.status === "rejected" ? "#ef4444" : "#fbbf24");
-        el.innerHTML += '<div class="row-item"><div><b>📤 Withdraw: '+w.usdt+' USDT (TRC20)</b><div style="font-size:12px;color:var(--muted)">'+w.wallet+'</div></div><div style="color:'+stCol+'">'+stTxt+'</div></div>';
+  async function requestWithdraw() {
+    const addr = document.getElementById('wdWalletInput').value.trim();
+    const amt = Number(document.getElementById('wdAmountInput').value);
+    if (!addr || amt < 1000 || state.gems < amt) return toast('Check address or Gems (Min 1000)!');
+    state.gems -= amt;
+    if (FIREBASE_URL.startsWith('http')) {
+      await fetch(`${FIREBASE_URL}/withdrawals.json`, {
+        method: 'POST',
+        body: JSON.stringify({ uid, name: state.name, addr, gems: amt, status: 'pending', time: Date.now() })
       });
     }
+    toast('📤 Withdrawal requested!');
+    renderUI();
+    saveDB();
+  }
 
-    async function loadRaids() {
-      var el = document.getElementById("rList"); el.innerHTML = "Loading Leaderboard...";
-      var ps = await fb("GET", "players"); el.innerHTML = "";
-      if (!ps) return;
-      var arr = Object.keys(ps).map(function(id) {
-        var p = ps[id];
-        return {
-          id: id,
-          name: p.username || "Commander",
-          coins: Number(p.nexaCoin || 0),
-          sector: p.sector || 1,
-          turret: (p.buildings && p.buildings.defenseTurret) ? p.buildings.defenseTurret : 0
-        };
-      });
-      arr.sort(function(a, b) { return b.coins - a.coins; });
-      arr.slice(0, 15).forEach(function(p, idx) {
-        var rankIcon = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : "#" + (idx + 1)));
-        var shieldRatio = Math.min(0.80, p.turret * 0.10);
-        var loot = Math.floor(p.coins * 0.15 * (1 - shieldRatio));
-        var isMe = p.id === PID;
-        el.innerHTML +=
-          '<div class="row-item ' + (isMe ? 'me' : '') + '">' +
-            '<div>' +
-              '<b>' + rankIcon + ' ' + p.name + (isMe ? ' (You)' : '') + '</b>' +
-              '<div style="font-size:13px;color:var(--gold)">🪙 ' + fmt(p.coins) + ' • 🪐 S' + p.sector + ' • 🛡 Lv.' + p.turret + '</div>' +
-            '</div>' +
-            (isMe ? '<span style="color:var(--gold);font-weight:800;font-size:13px;">Your Rank</span>' :
-              '<button class="btn" style="width:auto;padding:8px 12px;background:var(--red);margin-top:0;font-size:14px;" ' + (loot <= 0 ? 'disabled' : '') + ' onclick="raid(\'' + p.id + '\',' + loot + ')">⚔ Raid (' + fmt(loot) + ')</button>') +
-          '</div>';
-      });
+  async function saveAdminSettings() {
+    appConfig.trcAddress = document.getElementById('cfgTrcInput').value.trim() || appConfig.trcAddress;
+    appConfig.botUser = document.getElementById('cfgBotInput').value.trim() || appConfig.botUser;
+    if (FIREBASE_URL.startsWith('http')) {
+      await fetch(`${FIREBASE_URL}/config.json`, { method: 'PATCH', body: JSON.stringify(appConfig) });
     }
+    toast('💾 Admin Settings Saved!');
+    renderUI();
+  }
 
-    async function raid(id, loot) {
-      if (loot <= 0) return;
-      var p = await fb("GET", "players/" + id);
-      if (!p) return;
-      var actual = Math.min(Number(p.nexaCoin || 0), loot);
-      await fb("PATCH", "players/" + id, { nexaCoin: Math.max(0, Number(p.nexaCoin || 0) - actual) });
-      state.nexaCoin += actual; render(); await save(); loadRaids();
-      toast("💥 Victory! Raided +" + fmt(actual) + " Coins!");
-    }
+  // Canlı Lazer Animasyonu (Sol Rıhtımdan Gezegene)
+  const canvas = document.getElementById('laserCanvas');
+  const ctx = canvas.getContext('2d');
+  let tick = 0;
 
-    async function loadAdmin() {
-      if (!IS_ADM) return;
-      document.getElementById("admWal").value = WALLET;
-      document.getElementById("admBot").value = BOT_PATH;
+  function drawLasers() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    tick += 0.12;
 
-      var deps = await fb("GET", "deposits");
-      var dl = document.getElementById("admDepList"); dl.innerHTML = "";
-      if (deps) Object.keys(deps).forEach(function(k) {
-        var d = deps[k]; if (d.status !== "pending") return;
-        dl.innerHTML += '<div class="row-item"><div><b>📥 '+d.amount+' USDT (TRC20) - '+d.username+'</b><div style="font-size:13px">'+d.txid+'</div></div><button class="btn green" style="width:auto;padding:8px 12px" onclick="appDep(\''+k+'\',\''+d.userId+'\','+d.amount+')">✅ Approve</button></div>';
-      });
+    const planet = document.getElementById('planetCore').getBoundingClientRect();
+    const stage = document.querySelector('.arena-stage').getBoundingClientRect();
+    const px = planet.left - stage.left + planet.width / 2;
+    const py = planet.top - stage.top + planet.height / 2;
 
-      var wits = await fb("GET", "withdraws");
-      var wl = document.getElementById("admWitList"); wl.innerHTML = "";
-      if (wits) Object.keys(wits).forEach(function(k) {
-        var w = wits[k]; if (w.status !== "pending") return;
-        wl.innerHTML += '<div class="row-item"><div><b>📤 '+w.usdt+' USDT (TRC20) - '+w.username+'</b><div style="font-size:12px;color:var(--primary)">'+w.wallet+'</div></div><div style="display:flex;gap:5px;"><button class="btn green" style="width:auto;padding:8px 10px" onclick="appWit(\''+k+'\')">✅ Pay</button><button class="btn" style="width:auto;padding:8px 10px;background:var(--red)" onclick="rejWit(\''+k+'\',\''+w.userId+'\','+w.gems+','+w.usdt+')">❌</button></div></div>';
-      });
+    const slots = document.querySelectorAll('.dock-slot');
+    const colors = ['#00f7ff', '#ffe600', '#ff4dff', '#5cff85'];
 
-      var ps = await fb("GET", "players");
-      var ul = document.getElementById("admUsers"); ul.innerHTML = "";
-      if (ps) {
-        var ids = Object.keys(ps), tc = 0;
-        ids.forEach(function(id) {
-          var p = ps[id]; tc += (p.nexaCoin||0);
-          ul.innerHTML += '<div class="row-item" onclick="document.getElementById(\'admId\').value=\''+id+'\'"><div><b>'+(p.username||'Unnamed')+'</b><div style="font-size:12px;color:var(--muted)">ID: '+id+' • Dep: $'+(p.totalDeposited||0)+' • Ref: '+(p.refCount1||0)+'</div></div><div style="color:var(--gold)">'+fmt(p.nexaCoin||0)+' 🪙</div></div>';
-        });
-        document.getElementById("admTot").innerText = ids.length;
-        document.getElementById("admCoin").innerText = fmt(tc);
+    slots.forEach((slot, i) => {
+      const r = slot.getBoundingClientRect();
+      const sx = r.right - stage.left;
+      const sy = r.top - stage.top + r.height / 2;
+
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(px, py);
+      ctx.strokeStyle = colors[i % colors.length];
+      ctx.lineWidth = 3 + Math.sin(tick + i) * 1.5;
+      ctx.setLineDash([12, 8]);
+      ctx.lineDashOffset = -tick * 15;
+      ctx.stroke();
+    });
+
+    requestAnimationFrame(drawLasers);
+  }
+  drawLasers();
+
+  // Uçan Altın Meteor Döngüsü
+  setInterval(() => {
+    const m = document.getElementById('goldMeteor');
+    if (m.style.display === 'block') return;
+    m.style.display = 'block';
+    m.style.top = (Math.random() * 50 + 15) + '%';
+    m.style.left = '-40px';
+    let pos = -40;
+    const fly = setInterval(() => {
+      pos += 5;
+      m.style.left = pos + 'px';
+      if (pos > window.innerWidth + 50) {
+        clearInterval(fly);
+        m.style.display = 'none';
       }
+    }, 30);
+  }, 18000);
+
+  function catchMeteor() {
+    document.getElementById('goldMeteor').style.display = 'none';
+    haptic('heavy');
+    state.gems += 25;
+    state.nexaCoin += 1000;
+    toast('☄️ GOLDEN METEOR! +25 💎 & +1,000 🪙');
+    renderUI();
+  }
+
+  // Pasif Kargo Üretimi
+  setInterval(() => {
+    const cps = getCps();
+    if (cps > 0 && state.cargo < state.cargoCap) {
+      state.cargo = Math.min(state.cargoCap, state.cargo + cps);
+      renderUI();
     }
+  }, 1000);
 
-    async function appDep(k, uid, amt) {
-      var p = await fb("GET", "players/" + uid);
-      if (p) {
-        await fb("PATCH", "players/" + uid, {
-          gems: (p.gems||0) + amt*1000,
-          nexaCoin: (p.nexaCoin||0) + amt*50000,
-          totalDeposited: Number(p.totalDeposited||0) + Number(amt)
-        });
-      }
-      await fb("PATCH", "deposits/" + k, { status: "approved" });
-      if (uid === PID) {
-        state.gems += amt*1000;
-        state.nexaCoin += amt*50000;
-        state.totalDeposited = Number(state.totalDeposited||0) + Number(amt);
-        render();
-      }
-      toast("✅ TRC20 Deposit approved!"); loadAdmin();
-    }
+  // Firebase Senkronizasyon
+  async function loadDB() {
+    if (!FIREBASE_URL.startsWith('http')) return;
+    try {
+      const res = await fetch(`${FIREBASE_URL}/users/${uid}.json`);
+      const data = await res.json();
+      if (data) state = { ...state, ...data };
+      const cRes = await fetch(`${FIREBASE_URL}/config.json`);
+      const cData = await cRes.json();
+      if (cData) appConfig = { ...appConfig, ...cData };
+      document.getElementById('fbDot').classList.add('on');
+      renderUI();
+    } catch (e) {}
+  }
 
-    async function appWit(k) {
-      await fb("PATCH", "withdraws/" + k, { status: "paid" });
-      toast("✅ Marked as Paid!"); loadAdmin();
-    }
+  async function saveDB() {
+    if (!FIREBASE_URL.startsWith('http')) return;
+    try {
+      await fetch(`${FIREBASE_URL}/users/${uid}.json`, {
+        method: 'PATCH',
+        body: JSON.stringify(state)
+      });
+    } catch (e) {}
+  }
 
-    async function rejWit(k, uid, gems, usdt) {
-      var p = await fb("GET", "players/" + uid);
-      if (p) {
-        await fb("PATCH", "players/" + uid, {
-          gems: (p.gems||0) + gems,
-          totalWithdrawn: Math.max(0, Number(p.totalWithdrawn||0) - Number(usdt))
-        });
-      }
-      await fb("PATCH", "withdraws/" + k, { status: "rejected" });
-      toast("❌ Rejected & Gems refunded!"); loadAdmin();
-    }
-
-    async function saveCfg() {
-      WALLET = document.getElementById("admWal").value.trim() || WALLET;
-      BOT_PATH = document.getElementById("admBot").value.trim() || BOT_PATH;
-      await fb("PATCH", "config", { depositWallet: WALLET, botAppPath: BOT_PATH });
-      document.getElementById("walTxt").innerText = WALLET;
-      toast("✅ TRON (TRC20) settings saved!");
-    }
-
-    async function admGive() {
-      var id = document.getElementById("admId").value.trim();
-      var c = Number(document.getElementById("admAddC").value||0);
-      var g = Number(document.getElementById("admAddG").value||0);
-      var p = await fb("GET", "players/" + id);
-      if (!p) return toast("Player not found!");
-      await fb("PATCH", "players/" + id, { nexaCoin: (p.nexaCoin||0)+c, gems: (p.gems||0)+g });
-      if (id === PID) { state.nexaCoin += c; state.gems += g; render(); }
-      toast("✅ Resources sent!"); loadAdmin();
-    }
-
-    function openTab(name, btn) {
-      document.querySelectorAll(".tab").forEach(function(e){ e.classList.remove("active"); });
-      document.querySelectorAll(".nav button").forEach(function(e){ e.classList.remove("active"); });
-      document.getElementById("tab-" + name).classList.add("active");
-      if (btn) btn.classList.add("active");
-      if (name === "deposit") loadMyHistory();
-      if (name === "raid") loadRaids();
-      if (name === "ref") loadInvited();
-      if (name === "admin") loadAdmin();
-    }
-
-    setInterval(function() {
-      var mc = getMaxCargo();
-      if (state.cargoStored < mc) state.cargoStored = Math.min(mc, state.cargoStored + getRate());
-      render();
-    }, 1000);
-    setInterval(save, 15000);
-
-    (async function init() {
-      render();
-      try {
-        var cfg = await fb("GET", "config");
-        if (cfg) {
-          if (cfg.depositWallet) WALLET = cfg.depositWallet;
-          if (cfg.botAppPath) BOT_PATH = cfg.botAppPath;
-        }
-        document.getElementById("walTxt").innerText = WALLET;
-        var saved = await fb("GET", "players/" + PID);
-        var refs = await fb("GET", "referrals/" + PID);
-        var realRefCount = refs ? Object.keys(refs).length : 0;
-
-        if (saved) {
-          state = Object.assign({}, state, saved, {
-            username: state.username !== "Commander" ? state.username : (saved.username || "Commander"),
-            refCount1: Math.max(realRefCount, Number(saved.refCount1 || 0)),
-            buildings: Object.assign({}, state.buildings, saved.buildings || {}),
-            tech: Object.assign({}, state.tech, saved.tech || {})
-          });
-          if (state.refCount1 !== Number(saved.refCount1 || 0)) {
-            await fb("PATCH", "players/" + PID, { refCount1: state.refCount1 });
-          }
-          var secDiff = Math.max(0, Math.floor((Date.now() - (state.lastSync || Date.now())) / 1000));
-          if (secDiff > 10) {
-            var offEarn = Math.min(getMaxCargo() - state.cargoStored, getRate() * secDiff);
-            if (offEarn > 0) {
-              state.cargoStored += offEarn;
-              toast("🚀 Offline earnings: +" + fmt(offEarn) + " Coins!");
-            }
-          }
-          render();
-        } else {
-          var rid = getStartRef();
-          if (rid) {
-            state.referredBy = rid;
-            state.nexaCoin += 1000;
-            state.gems += 100;
-            await save();
-            await processReferral(rid);
-            toast("🎁 Referral bonus: +1,000 Coins & +100 Gems!");
-          } else {
-            await save();
-          }
-        }
-      } catch (e) { setOnline(false); }
-    })();
-  </script>
+  loadDB();
+  renderUI();
+</script>
 </body>
 </html>
