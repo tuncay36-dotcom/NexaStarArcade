@@ -26,9 +26,11 @@
     .stat-label { font-size: 12px; color: var(--muted); font-weight: 700; }
     .stat-val { font-size: 20px; font-weight: 900; }
     .stage-wrap { position: relative; margin: 10px 14px 0; border-radius: 18px; overflow: hidden; border: 2px solid #253459; background: #03050a; }
-    #spaceCanvas { display: block; width: 100%; height: 190px; }
-    .stage-hud { position: absolute; top: 8px; left: 10px; right: 10px; display: flex; justify-content: space-between; pointer-events: none; }
+    #spaceCanvas { display: block; width: 100%; height: 185px; }
+    .stage-hud { position: absolute; top: 8px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
     .hud-pill { background: rgba(15,23,42,0.85); border: 1px solid #38bdf866; padding: 4px 10px; border-radius: 8px; font-size: 14px; font-weight: 800; color: var(--green); }
+    .daily-pill { pointer-events: auto; background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; border: none; padding: 5px 10px; border-radius: 8px; font-size: 13px; font-weight: 900; cursor: pointer; }
+    .daily-pill:disabled { background: #1e293b; color: #64748b; }
     .stage-hint { position: absolute; bottom: 6px; width: 100%; text-align: center; font-size: 12px; color: #cbd5e1; pointer-events: none; }
     .cargo-box { margin: 10px 14px 0; background: #0f172a; border: 1px solid #334155; border-radius: 14px; padding: 12px; }
     .bar-bg { width: 100%; height: 14px; background: #050811; border-radius: 8px; overflow: hidden; margin: 8px 0 10px; }
@@ -52,6 +54,7 @@
     .nav button { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; font-size: 11px; font-weight: 800; gap: 3px; }
     .nav button.active { color: var(--primary); }
     .row-item { display: flex; justify-content: space-between; align-items: center; background: #0f172a; border: 1px solid #253459; padding: 12px; border-radius: 12px; margin-bottom: 8px; gap: 8px; }
+    .row-item.me { border-color: var(--gold); background: rgba(251,191,36,0.08); }
     .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: #1e293b; border: 2px solid var(--primary); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 16px; font-weight: 800; z-index: 999; display: none; width: 88%; text-align: center; }
     .cap-badge { background: rgba(251,191,36,0.12); border: 1px solid var(--gold); color: var(--gold); padding: 10px; border-radius: 10px; font-size: 14px; font-weight: 800; margin-bottom: 10px; }
     .net-tag { display: inline-block; background: #dc2626; color: #fff; font-size: 12px; font-weight: 900; padding: 2px 8px; border-radius: 6px; margin-left: 6px; }
@@ -78,6 +81,7 @@
   <div class="stage-wrap">
     <div class="stage-hud">
       <div class="hud-pill" id="rateTxt">+6.8 / sec</div>
+      <button class="daily-pill" id="dailyBtn" onclick="claimDaily()">🎁 Daily Bonus</button>
       <div class="hud-pill" id="engTxt">⚡ 3/10</div>
     </div>
     <canvas id="spaceCanvas" onclick="tapPlanet()"></canvas>
@@ -109,10 +113,15 @@
   <!-- 3. TECH TAB -->
   <div id="tab-tech" class="tab"><div class="title">🧬 R&D Center</div><div id="tList"></div></div>
 
-  <!-- 4. RAID TAB -->
+  <!-- 4. ARENA: LEADERBOARD & RAID -->
   <div id="tab-raid" class="tab">
-    <div class="title">⚔ Raid Rival Bases</div>
-    <button class="btn" style="margin-bottom:12px;" onclick="loadRaids()">🔄 Scan Rivals</button>
+    <div class="title">🏆 Galactic Leaderboard & Raids</div>
+    <div class="card" style="padding:12px;">
+      <div style="font-size:14px;color:var(--muted);margin-bottom:8px;">
+        Climb the Top 15 Commanders! Raid rivals to steal up to <b>15%</b> of their Coins (reduced by their Defense Turret level).
+      </div>
+      <button class="btn" style="margin-top:0;" onclick="loadRaids()">🔄 Refresh Arena</button>
+    </div>
     <div id="rList"></div>
   </div>
 
@@ -205,7 +214,7 @@
     <button class="active" onclick="openTab('base',this)"><span style="font-size:20px;">🏭</span>Base</button>
     <button onclick="openTab('mine',this)"><span style="font-size:20px;">🌌</span>Migrate</button>
     <button onclick="openTab('tech',this)"><span style="font-size:20px;">🧬</span>R&D</button>
-    <button onclick="openTab('raid',this)"><span style="font-size:20px;">⚔</span>Raid</button>
+    <button onclick="openTab('raid',this)"><span style="font-size:20px;">🏆</span>Arena</button>
     <button onclick="openTab('deposit',this)"><span style="font-size:20px;">💳</span>Wallet</button>
     <button onclick="openTab('ref',this)"><span style="font-size:20px;">🎁</span>Invite</button>
   </nav>
@@ -241,7 +250,7 @@
     var IS_ADM = false;
     var state = {
       username: "Commander", tgHandle: "", nexaCoin: 100, gems: 250, cargoStored: 0,
-      totalDeposited: 0, totalWithdrawn: 0,
+      totalDeposited: 0, totalWithdrawn: 0, lastDaily: 0, dailyStreak: 0,
       sector: 1, prestigeMult: 1.0, referredBy: null, refCount1: 0, refCount2: 0,
       lastSync: Date.now(),
       buildings: { extractor: 1, refinery: 0, powerPlant: 1, cargoFleet: 1, defenseTurret: 0 },
@@ -331,7 +340,8 @@
       { k: "extractor", ic: "🛰", n: "Laser Extractor", d: "Extracts raw planetary ore.", base: 50, g: 1.45, e: 2, eff: function(l){ return "+" + (l * 4 * EARN_BOOST).toFixed(1) + " Coin/sec"; } },
       { k: "refinery", ic: "🏭", n: "Plasma Refinery", d: "Refines ore into Nexa Coins.", base: 150, g: 1.5, e: 3, eff: function(l){ return "+" + (l * 12 * EARN_BOOST).toFixed(1) + " Coin/sec"; } },
       { k: "powerPlant", ic: "⚡", n: "Fusion Plant", d: "Provides power for facilities.", base: 100, g: 1.4, e: 0, eff: function(l){ return "Power Cap: " + (l * 10); } },
-      { k: "cargoFleet", ic: "🚀", n: "Cargo Fleet", d: "Increases orbital storage.", base: 120, g: 1.48, e: 1, eff: function(l){ return "Storage: " + fmt(l * 500); } }
+      { k: "cargoFleet", ic: "🚀", n: "Cargo Fleet", d: "Increases orbital storage.", base: 120, g: 1.48, e: 1, eff: function(l){ return "Storage: " + fmt(l * 500); } },
+      { k: "defenseTurret", ic: "🛡", n: "Defense Turret", d: "Reduces rival raid loot by 10%/lv.", base: 250, g: 1.55, e: 2, eff: function(l){ return "Raid Shield: -" + Math.min(80, l * 10) + "% Loot"; } }
     ];
 
     var T_META = [
@@ -360,7 +370,7 @@
     function getRate() {
       var base = ((state.buildings.extractor||0)*4 + (state.buildings.refinery||0)*12) * EARN_BOOST;
       var mult = 1 + (state.tech.commanderNova||0)*0.25;
-      var used = (state.buildings.extractor||0)*2 + (state.buildings.refinery||0)*3 + (state.buildings.cargoFleet||0)*1;
+      var used = (state.buildings.extractor||0)*2 + (state.buildings.refinery||0)*3 + (state.buildings.cargoFleet||0)*1 + (state.buildings.defenseTurret||0)*2;
       var prod = (state.buildings.powerPlant||1)*10;
       return base * mult * state.prestigeMult * (used > prod ? 0.5 : 1);
     }
@@ -369,7 +379,7 @@
 
     var cvs = document.getElementById("spaceCanvas"), ctx = cvs.getContext("2d");
     function draw(t) {
-      var w = cvs.width = cvs.offsetWidth, h = cvs.height = 190;
+      var w = cvs.width = cvs.offsetWidth, h = cvs.height = 185;
       ctx.fillStyle = "#03050a"; ctx.fillRect(0, 0, w, h);
       var sec = SECTORS.find(function(s){ return s.id === state.sector; }) || SECTORS[0];
       var g = ctx.createRadialGradient(w/2-15, h/2-15, 5, w/2, h/2, 46);
@@ -389,6 +399,23 @@
       render();
     }
 
+    async function claimDaily() {
+      var now = Date.now();
+      var dayMs = 24 * 60 * 60 * 1000;
+      if (now - (state.lastDaily || 0) < dayMs) {
+        return toast("Daily bonus already claimed! Come back tomorrow.");
+      }
+      state.dailyStreak = (state.dailyStreak || 0) + 1;
+      state.lastDaily = now;
+      var bonusGems = 50 + Math.min(200, state.dailyStreak * 25);
+      var bonusCoins = 500 * state.dailyStreak;
+      state.gems += bonusGems;
+      state.nexaCoin += bonusCoins;
+      toast("🎁 Day " + state.dailyStreak + " Bonus: +" + bonusGems + " 💎 & +" + fmt(bonusCoins) + " 🪙!");
+      render();
+      await save();
+    }
+
     function render() {
       var sec = SECTORS.find(function(s){ return s.id === state.sector; }) || SECTORS[0];
       document.getElementById("secTxt").innerText = "🪐 Sector " + sec.id + ": " + sec.name;
@@ -396,7 +423,13 @@
       document.getElementById("coinTxt").innerText = fmt(state.nexaCoin);
       document.getElementById("gemTxt").innerText = fmt(state.gems);
       document.getElementById("rateTxt").innerText = "+" + getRate().toFixed(1) + " / sec";
-      var used = (state.buildings.extractor||0)*2 + (state.buildings.refinery||0)*3 + (state.buildings.cargoFleet||0)*1;
+
+      var canDaily = (Date.now() - (state.lastDaily || 0)) >= 24 * 60 * 60 * 1000;
+      var dBtn = document.getElementById("dailyBtn");
+      dBtn.disabled = !canDaily;
+      dBtn.innerText = canDaily ? "🎁 Daily Bonus" : "✅ Claimed";
+
+      var used = (state.buildings.extractor||0)*2 + (state.buildings.refinery||0)*3 + (state.buildings.cargoFleet||0)*1 + (state.buildings.defenseTurret||0)*2;
       var prod = (state.buildings.powerPlant||1)*10;
       document.getElementById("engTxt").innerText = "⚡ " + used + "/" + prod;
 
@@ -600,13 +633,34 @@
     }
 
     async function loadRaids() {
-      var el = document.getElementById("rList"); el.innerHTML = "Scanning...";
+      var el = document.getElementById("rList"); el.innerHTML = "Loading Leaderboard...";
       var ps = await fb("GET", "players"); el.innerHTML = "";
       if (!ps) return;
-      Object.keys(ps).forEach(function(id) {
-        if (id === PID) return;
-        var p = ps[id], loot = Math.floor((p.nexaCoin||0)*0.15);
-        el.innerHTML += '<div class="row-item"><div><b>👤 '+(p.username||'Commander')+'</b><div style="color:var(--gold)">Loot: '+fmt(loot)+' 🪙</div></div><button class="btn" style="width:auto;padding:8px 14px;background:var(--red)" onclick="raid(\''+id+'\','+loot+')">⚔ Raid</button></div>';
+      var arr = Object.keys(ps).map(function(id) {
+        var p = ps[id];
+        return {
+          id: id,
+          name: p.username || "Commander",
+          coins: Number(p.nexaCoin || 0),
+          sector: p.sector || 1,
+          turret: (p.buildings && p.buildings.defenseTurret) ? p.buildings.defenseTurret : 0
+        };
+      });
+      arr.sort(function(a, b) { return b.coins - a.coins; });
+      arr.slice(0, 15).forEach(function(p, idx) {
+        var rankIcon = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : "#" + (idx + 1)));
+        var shieldRatio = Math.min(0.80, p.turret * 0.10);
+        var loot = Math.floor(p.coins * 0.15 * (1 - shieldRatio));
+        var isMe = p.id === PID;
+        el.innerHTML +=
+          '<div class="row-item ' + (isMe ? 'me' : '') + '">' +
+            '<div>' +
+              '<b>' + rankIcon + ' ' + p.name + (isMe ? ' (You)' : '') + '</b>' +
+              '<div style="font-size:13px;color:var(--gold)">🪙 ' + fmt(p.coins) + ' • 🪐 S' + p.sector + ' • 🛡 Lv.' + p.turret + '</div>' +
+            '</div>' +
+            (isMe ? '<span style="color:var(--gold);font-weight:800;font-size:13px;">Your Rank</span>' :
+              '<button class="btn" style="width:auto;padding:8px 12px;background:var(--red);margin-top:0;font-size:14px;" ' + (loot <= 0 ? 'disabled' : '') + ' onclick="raid(\'' + p.id + '\',' + loot + ')">⚔ Raid (' + fmt(loot) + ')</button>') +
+          '</div>';
       });
     }
 
@@ -614,9 +668,10 @@
       if (loot <= 0) return;
       var p = await fb("GET", "players/" + id);
       if (!p) return;
-      await fb("PATCH", "players/" + id, { nexaCoin: Math.max(0, (p.nexaCoin||0) - loot) });
-      state.nexaCoin += loot; render(); await save(); loadRaids();
-      toast("💥 Raided +" + fmt(loot) + " Coins!");
+      var actual = Math.min(Number(p.nexaCoin || 0), loot);
+      await fb("PATCH", "players/" + id, { nexaCoin: Math.max(0, Number(p.nexaCoin || 0) - actual) });
+      state.nexaCoin += actual; render(); await save(); loadRaids();
+      toast("💥 Victory! Raided +" + fmt(actual) + " Coins!");
     }
 
     async function loadAdmin() {
@@ -735,7 +790,11 @@
         document.getElementById("walTxt").innerText = WALLET;
         var saved = await fb("GET", "players/" + PID);
         if (saved) {
-          state = Object.assign({}, state, saved, { username: state.username !== "Commander" ? state.username : (saved.username || "Commander") });
+          state = Object.assign({}, state, saved, {
+            username: state.username !== "Commander" ? state.username : (saved.username || "Commander"),
+            buildings: Object.assign({}, state.buildings, saved.buildings || {}),
+            tech: Object.assign({}, state.tech, saved.tech || {})
+          });
           var secDiff = Math.max(0, Math.floor((Date.now() - (state.lastSync || Date.now())) / 1000));
           if (secDiff > 10) {
             var offEarn = Math.min(getMaxCargo() - state.cargoStored, getRate() * secDiff);
