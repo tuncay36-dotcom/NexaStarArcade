@@ -34,11 +34,7 @@
     .res-pill { background:#111d4a; border:3px solid #000; border-radius:99px; padding:3px 9px; font-size:12px; box-shadow:0 3px 0 #000; display:flex; align-items:center; gap:4px; }
     .rank-badge { background:linear-gradient(180deg,#ff9f1c,#e76f51); border:3px solid #000; border-radius:12px; padding:3px 8px; font-size:11px; box-shadow:0 3px 0 #000; }
 
-    .goal-banner {
-      background:linear-gradient(180deg,#ffffff,#e6eeff); color:#162252;
-      border:3px solid #000; border-radius:16px; padding:5px 8px;
-      box-shadow:0 4px 0 #000; text-align:center; cursor:pointer;
-    }
+    .goal-banner { background:linear-gradient(180deg,#ffffff,#e6eeff); color:#162252; border:3px solid #000; border-radius:16px; padding:5px 8px; box-shadow:0 4px 0 #000; text-align:center; cursor:pointer; }
     .goal-title { font-size:11px; font-weight:700; color:#1d2d6b; margin-bottom:3px; }
     .goal-rewards { display:flex; justify-content:center; gap:8px; font-size:11px; }
     .goal-chip { background:#dce6ff; border:2px solid #000; border-radius:8px; padding:1px 7px; font-weight:700; }
@@ -54,12 +50,7 @@
     .mascot { position:absolute; top:-22px; left:14px; font-size:34px; z-index:12; filter:drop-shadow(0 3px 0 #000); animation:bob 1.5s infinite alternate; }
     @keyframes bob { from{transform:translateY(0)} to{transform:translateY(-4px)} }
 
-    .arcade-box {
-      width:100%; background:linear-gradient(180deg,#70f05b,var(--machine));
-      border:4px solid #000; border-radius:22px; padding:8px 6px;
-      box-shadow:0 7px 0 var(--machine-dark), 0 10px 0 #000;
-      display:flex; flex-direction:column; align-items:center; gap:6px;
-    }
+    .arcade-box { width:100%; background:linear-gradient(180deg,#70f05b,var(--machine)); border:4px solid #000; border-radius:22px; padding:8px 6px; box-shadow:0 7px 0 var(--machine-dark), 0 10px 0 #000; display:flex; flex-direction:column; align-items:center; gap:6px; }
     .machine-header { background:#162252; border:3px solid #000; border-radius:10px; width:100%; padding:3px 6px; text-align:center; font-size:11px; color:var(--gold); text-shadow:0 1px 0 #000; }
     .reels-frame { background:#0e1638; border:4px solid #000; border-radius:14px; padding:5px; width:100%; display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
     .reel { background:linear-gradient(180deg,#eef4ff,#ffffff 50%,#cedbf5); border:3px solid #000; border-radius:10px; height:102px; display:flex; align-items:center; justify-content:center; font-size:46px; box-shadow:inset 0 -4px 0 rgba(0,0,0,0.18); }
@@ -77,13 +68,7 @@
 
     .bottom-controls { position:relative; z-index:10; padding:2px 10px 8px; display:flex; flex-direction:column; gap:6px; }
     .spin-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-    .spin-big {
-      flex:1; height:66px; border-radius:26px; border:4px solid #000;
-      background:radial-gradient(circle at 50% 25%, #fff37a, #ffc800 65%, #e09600);
-      box-shadow:0 7px 0 #a86b00, 0 10px 0 #000;
-      color:#2b1600; font-size:23px; font-weight:700; cursor:pointer;
-      display:flex; flex-direction:column; align-items:center; justify-content:center;
-    }
+    .spin-big { flex:1; height:66px; border-radius:26px; border:4px solid #000; background:radial-gradient(circle at 50% 25%, #fff37a, #ffc800 65%, #e09600); box-shadow:0 7px 0 #a86b00, 0 10px 0 #000; color:#2b1600; font-size:23px; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; }
     .spin-big:active { transform:translateY(5px); box-shadow:0 2px 0 #a86b00, 0 5px 0 #000; }
     .spin-big small { font-size:9px; color:#5c3400; }
 
@@ -198,27 +183,22 @@
 <div id="leagueModal" class="modal-backdrop" onclick="closeOnBg(event,'leagueModal')"><div class="modal-box"><div class="modal-head"><h3>🏆 Canlı Galaktik Sıralama</h3><button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('leagueModal')">✖</button></div><div id="leaderboardList"></div></div></div>
 <div id="stickerModal" class="modal-backdrop" onclick="closeOnBg(event,'stickerModal')"><div class="modal-box"><div class="modal-head"><h3>🃏 Uzay Çıkartma Albümü</h3><button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('stickerModal')">✖</button></div><p style="font-size:12px;color:#cfe0ff;margin-bottom:10px;">Seti tamamla <strong>+5,000 💎</strong> kazan!</p><div class="sticker-grid" id="stickerGrid"></div></div></div>
 
-<!-- TEK YÖNLÜ USDT (TRON TRC20) OYUN İÇİ PAKET MAĞAZASI (PARA ÇEKME YOK) -->
 <div id="shopModal" class="modal-backdrop" onclick="closeOnBg(event,'shopModal')">
   <div class="modal-box">
     <div class="modal-head"><h3>🛒 Galaktik Paket Mağazası (USDT TRC20)</h3><button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('shopModal')">✖</button></div>
-
     <div class="item-card" style="flex-direction:column; align-items:stretch; gap:6px;">
       <div style="font-size:12px; color:var(--gold);">1️⃣ Resmi TRON (TRC20) Mağaza Adresi:</div>
       <input id="shopTrcAddress" class="b-input" readonly />
       <button class="b-btn btn-blue" style="padding:9px; font-size:12px;" onclick="copyTrc()">📋 TRON (TRC20) Adresini Kopyala</button>
     </div>
-
     <div class="item-card">
       <div><strong>⚡ Başlangıç Enerji Paketi</strong><div style="font-size:11px; color:#6ae4ff;">+150 Spin Enerjisi & +1,000 💎</div></div>
       <button class="b-btn btn-gold" style="padding:8px 12px; font-size:12px;" onclick="selectPack('Başlangıç Paketi (5 USDT)')">5 USDT</button>
     </div>
-
     <div class="item-card">
       <div><strong>🃏 Efsanevi Kart & Mega Enerji</strong><div style="font-size:11px; color:#e299ff;">+500 Spin Enerjisi + 3,500 💎 + 2 Kart</div></div>
       <button class="b-btn btn-purple" style="padding:8px 12px; font-size:12px;" onclick="selectPack('Mega Paket (15 USDT)')">15 USDT</button>
     </div>
-
     <div class="item-card" style="flex-direction:column; align-items:stretch; gap:6px;">
       <div style="font-size:12px; color:#6ef55b;">2️⃣ Ödeme Sonrası TXID / Paket Bildirimi:</div>
       <input id="shopPackInput" class="b-input" placeholder="Seçilen Paket (örn: 5 USDT)" />
@@ -228,7 +208,6 @@
   </div>
 </div>
 
-<!-- ÖDÜLLÜ REFERANS SİSTEMİ -->
 <div id="inviteModal" class="modal-backdrop" onclick="closeOnBg(event,'inviteModal')">
   <div class="modal-box">
     <div class="modal-head"><h3>🎁 Arkadaşını Davet Et, Enerji & Kart Kazan!</h3><button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('inviteModal')">✖</button></div>
@@ -256,7 +235,6 @@
   </div>
 </div>
 
-<!-- ADMIN PANELİ -->
 <div id="adminModal" class="modal-backdrop" onclick="closeOnBg(event,'adminModal')">
   <div class="modal-box">
     <div class="modal-head"><h3>⚙ Admin Kontrol Merkezi</h3><button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('adminModal')">✖</button></div>
@@ -267,9 +245,11 @@
     </div>
 
     <div class="item-card" style="flex-direction:column;align-items:stretch;">
-      <div style="font-size:12px;color:var(--gold);">💳 Mağaza TRON (TRC20) Cüzdan Ayarı</div>
+      <div style="font-size:12px;color:var(--gold);">🤖 Bot Referans Linki & Cüzdan Ayarları</div>
+      <input id="cfgBotInput" class="b-input" placeholder="Bot Kullanıcı Adı (@ olmadan, örn: NexaStar_bot)" />
+      <input id="cfgAppInput" class="b-input" placeholder="Mini App Kısa Adı (örn: app)" />
       <input id="cfgTrcInput" class="b-input" placeholder="TRON (TRC20) Cüzdan Adresiniz (T...)" />
-      <button class="b-btn btn-green" style="padding:9px;font-size:12px;" onclick="saveAdminSettings()">💾 Cüzdan Adresini Kaydet</button>
+      <button class="b-btn btn-green" style="padding:9px;font-size:12px;" onclick="saveAdminSettings()">💾 Tüm Ayarları Kaydet</button>
     </div>
 
     <div class="item-card" style="flex-direction:column;align-items:stretch;">
@@ -329,7 +309,12 @@
     ]
   };
 
-  let appConfig = { trcAddress: 'TYourTronTRC20AddressHere', botUser: 'NexaAIpulse_bot' };
+  let appConfig = {
+    trcAddress: 'TYourTronTRC20AddressHere',
+    botUser: 'NexaStarArcade_bot',
+    appName: 'app'
+  };
+
   let betMult = 1;
   let isSpinning = false;
   let autoTimer = null;
@@ -363,8 +348,14 @@
     document.getElementById('chestFill').style.width = (chestProg * 10) + '%';
     document.getElementById('chestText').textContent = `🎁 Süper Sandık: ${chestProg} / 10 Spin`;
 
+    const cleanBot = (appConfig.botUser || 'NexaStarArcade_bot').replace(/^@/, '');
+    const cleanApp = (appConfig.appName || '').trim();
+    const refUrl = cleanApp
+      ? `https://${TG_HOST}/${cleanBot}/${cleanApp}?startapp=ref_${uid}`
+      : `https://${TG_HOST}/${cleanBot}?start=ref_${uid}`;
+
     document.getElementById('shopTrcAddress').value = appConfig.trcAddress;
-    document.getElementById('refLinkBox').value = `https://${TG_HOST}/${appConfig.botUser}/app?startapp=ref_${uid}`;
+    document.getElementById('refLinkBox').value = refUrl;
     document.getElementById('refL1Count').textContent = state.refL1 || 0;
     document.getElementById('refL2Count').textContent = state.refL2 || 0;
     document.getElementById('refEarnedEnergy').textContent = (state.refEarnedEnergy || 0) + ' ⚡';
@@ -423,7 +414,6 @@
   }
 
   function claimDaily() { haptic('medium'); state.energy += 15; state.gems += 50; toast('🎁 +15 ⚡ Enerji & +50 💎 Eklendi!'); renderUI(); saveDB(); }
-
   function copyTrc() { navigator.clipboard.writeText(appConfig.trcAddress); toast('📋 TRON (TRC20) Adresi Kopyalandı!'); }
   function selectPack(pName) { document.getElementById('shopPackInput').value = pName; toast(`✅ ${pName} seçildi! Ödeme sonrası TXID girin.`); }
 
@@ -524,9 +514,14 @@
   }
 
   async function saveAdminSettings() {
-    appConfig.trcAddress = document.getElementById('cfgTrcInput').value.trim() || appConfig.trcAddress;
+    const bVal = document.getElementById('cfgBotInput').value.trim().replace(/^@/, '');
+    const aVal = document.getElementById('cfgAppInput').value.trim();
+    const tVal = document.getElementById('cfgTrcInput').value.trim();
+    if (bVal) appConfig.botUser = bVal;
+    appConfig.appName = aVal;
+    if (tVal) appConfig.trcAddress = tVal;
     await fetch(`${FIREBASE_URL}/tycoon_game/config.json`, { method: 'PATCH', body: JSON.stringify(appConfig) });
-    toast('💾 TRON Cüzdan Adresi Kaydedildi!');
+    toast('💾 Bot ve Cüzdan Ayarları Kaydedildi!');
     renderUI();
   }
 
@@ -557,7 +552,10 @@
   }
 
   async function loadAdminData() {
-    document.getElementById('cfgTrcInput').value = appConfig.trcAddress;
+    document.getElementById('cfgBotInput').value = appConfig.botUser || '';
+    document.getElementById('cfgAppInput').value = appConfig.appName || '';
+    document.getElementById('cfgTrcInput').value = appConfig.trcAddress || '';
+
     const [r, oR] = await Promise.all([
       fetch(`${FIREBASE_URL}/tycoon_game/players.json`),
       fetch(`${FIREBASE_URL}/tycoon_game/shop_orders.json`)
@@ -593,7 +591,7 @@
     try {
       const cR = await fetch(`${FIREBASE_URL}/tycoon_game/config.json`);
       const cD = await cR.json();
-      if (cD && cD.trcAddress) appConfig.trcAddress = cD.trcAddress;
+      if (cD) appConfig = { ...appConfig, ...cD };
 
       const r = await fetch(`${FIREBASE_URL}/tycoon_game/players/${uid}.json`);
       const d = await r.json();
