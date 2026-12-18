@@ -35,9 +35,9 @@
     .vip-tag { background:linear-gradient(180deg,#ffe853,#ff9f1c); color:#2b1600; border:3px solid #000; border-radius:12px; padding:4px 9px; font-size:12px; box-shadow:0 3px 0 #000; text-shadow:none; }
 
     .goal-banner { background:linear-gradient(180deg,#ffffff,#e6eeff); color:#162252; border:4px solid #000; border-radius:18px; padding:6px 8px; box-shadow:0 5px 0 #000; text-align:center; cursor:pointer; }
-    .goal-title { font-size:13px; color:#1d2d6b; margin-bottom:4px; }
-    .goal-rewards { display:flex; justify-content:center; gap:6px; font-size:12px; }
-    .goal-chip { background:#dce6ff; border:2px solid #000; border-radius:10px; padding:2px 8px; }
+    .goal-title { font-size:12px; color:#1d2d6b; margin-bottom:4px; }
+    .goal-rewards { display:flex; justify-content:center; gap:5px; font-size:11px; flex-wrap:wrap; }
+    .goal-chip { background:#dce6ff; border:2px solid #000; border-radius:10px; padding:2px 7px; }
 
     .center-stage { position:relative; z-index:5; display:flex; align-items:center; justify-content:space-between; padding:16px 4px 0; gap:4px; }
     .side-col { width:62px; display:flex; flex-direction:column; gap:7px; z-index:8; }
@@ -111,10 +111,11 @@
     <div class="res-pill" style="flex:1; justify-content:center; color:#6ae4ff;">⚡ <span id="energyVal">50</span>/50</div>
   </div>
   <div class="goal-banner" onclick="openModal('leagueModal')">
-    <div class="goal-title" id="t_weeklyBanner">🏆 WEEKLY VIP TOURNAMENT: TOP SCORERS WIN PRIZES!</div>
+    <div class="goal-title" id="t_weeklyBanner">🏆 WEEKLY VIP REWARDS (TOP 3 VIPs)</div>
     <div class="goal-rewards">
-      <span class="goal-chip" id="t_myWeeklyPts">Weekly Pts: 0</span>
-      <span class="goal-chip">👑 VIP ONLY</span>
+      <span class="goal-chip">🥇 <span id="topP1">250 USDT</span></span>
+      <span class="goal-chip">🥈 <span id="topP2">150 USDT</span></span>
+      <span class="goal-chip">🥉 <span id="topP3">100 USDT</span></span>
     </div>
   </div>
 </div>
@@ -155,12 +156,12 @@
     </button>
     <button class="b-btn btn-green" style="width:74px; height:66px; flex-direction:column; font-size:14px;" onclick="openModal('inviteModal')">
       <span style="font-size:20px;">🎁</span>
-      <span>+25 ⚡</span>
+      <span>10% VIP</span>
     </button>
   </div>
   <div class="nav-grid">
     <div class="nav-btn" onclick="openModal('buildModal')"><span>🚀</span><div id="t_navBuild">Build</div></div>
-    <div class="nav-btn" onclick="openModal('leagueModal')"><span>🏆</span><div id="t_navLeague">VIP League</div></div>
+    <div class="nav-btn" onclick="openModal('leagueModal')"><span>🏆</span><div id="t_navLeague">VIP Cup</div></div>
     <div class="nav-btn" onclick="openModal('stickerModal')"><span>🃏</span><div id="t_navCards">Cards</div></div>
     <div class="nav-btn" onclick="openModal('shopModal')"><span>👑</span><div id="t_navShop">VIP Shop</div></div>
     <div class="nav-btn" onclick="openModal('inviteModal')"><span>👥</span><div id="t_navInvite">Invite</div></div>
@@ -169,16 +170,18 @@
 <!-- MODALLAR -->
 <div id="buildModal" class="modal-backdrop" onclick="closeOnBg(event,'buildModal')"><div class="modal-box"><div class="modal-head"><h3 id="t_mBuild">🚀 Build & Upgrade Fleet</h3><button class="b-btn btn-red" style="padding:5px 12px;" onclick="closeModal('buildModal')">✖</button></div><div id="buildList"></div></div></div>
 
-<!-- HAFTALIK VIP TURNUVA MODALI -->
+<!-- HAFTALIK VIP TURNUVA MODALI (1., 2., 3. SIRA ÖDÜLLERİ) -->
 <div id="leagueModal" class="modal-backdrop" onclick="closeOnBg(event,'leagueModal')">
   <div class="modal-box">
     <div class="modal-head"><h3 id="t_mLeague">🏆 Weekly VIP Tournament</h3><button class="b-btn btn-red" style="padding:5px 12px;" onclick="closeModal('leagueModal')">✖</button></div>
     <div class="item-card" style="flex-direction:column; align-items:stretch; gap:6px; background:linear-gradient(180deg,#372075,#1e1047);">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="color:var(--gold); font-size:15px;" id="t_prizePoolTitle">🎁 Weekly Prize Pool:</span>
-        <strong style="color:#6ef55b; font-size:16px;" id="weeklyPrizeDisplay">500 USDT + 10,000 💎</strong>
+      <div style="color:var(--gold); font-size:15px; text-align:center;" id="t_prizePoolTitle">🎁 Weekly Top 3 VIP Rewards</div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:4px 0;">
+        <div class="stat-mini" style="border-color:#ffd000;"><div style="font-size:16px;">🥇 1st</div><div style="color:#ffd000; font-size:13px;" id="modalP1">250 USDT</div></div>
+        <div class="stat-mini" style="border-color:#c0c0c0;"><div style="font-size:16px;">🥈 2nd</div><div style="color:#e0e0e0; font-size:13px;" id="modalP2">150 USDT</div></div>
+        <div class="stat-mini" style="border-color:#cd7f32;"><div style="font-size:16px;">🥉 3rd</div><div style="color:#ffb366; font-size:13px;" id="modalP3">100 USDT</div></div>
       </div>
-      <div style="font-size:12px; color:#d8c7ff;" id="t_vipRuleText">Only VIP members qualify for weekly rewards! Earn points by spinning & upgrading.</div>
+      <div style="font-size:12px; color:#d8c7ff;" id="t_vipRuleText">Only VIP members qualify for Top 3 weekly rewards! VIPs earn 2x Weekly Points.</div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
         <span style="font-size:13px;"><span id="t_yourStatus">Status:</span> <strong id="modalVipStatus" style="color:var(--gold);">FREE</strong></span>
         <button class="b-btn btn-gold" style="padding:6px 12px; font-size:12px;" onclick="closeModal('leagueModal');openModal('shopModal');" id="t_getVipBtn">👑 Get VIP</button>
@@ -190,7 +193,7 @@
 
 <div id="stickerModal" class="modal-backdrop" onclick="closeOnBg(event,'stickerModal')"><div class="modal-box"><div class="modal-head"><h3 id="t_mCards">🃏 Space Sticker Album</h3><button class="b-btn btn-red" style="padding:5px 12px;" onclick="closeModal('stickerModal')">✖</button></div><p style="font-size:13px;color:#cfe0ff;margin-bottom:10px;" id="t_cardsDesc">Complete the set to win +5,000 💎!</p><div class="sticker-grid" id="stickerGrid"></div></div></div>
 
-<!-- VIP & PAKET MAĞAZASI -->
+<!-- VIP & YÜKSEK ENERJİ MAĞAZASI -->
 <div id="shopModal" class="modal-backdrop" onclick="closeOnBg(event,'shopModal')">
   <div class="modal-box">
     <div class="modal-head"><h3 id="t_mShop">👑 VIP Pass & Energy Shop</h3><button class="b-btn btn-red" style="padding:5px 12px;" onclick="closeModal('shopModal')">✖</button></div>
@@ -200,12 +203,18 @@
       <button class="b-btn btn-blue" style="padding:9px; font-size:13px;" onclick="copyTrc()" id="t_copyAddr">📋 Copy TRC20 Address</button>
     </div>
     <div class="item-card" style="border-color:var(--gold); background:linear-gradient(180deg,#3d2b05,#241802);">
-      <div><strong style="color:var(--gold);">👑 VIP PASS + 250 ⚡ + 1,500 💎</strong><div style="font-size:11px; color:#ffe680;" id="t_vipPackSub">Unlocks Weekly VIP Tournament + 2x Weekly Points!</div></div>
-      <button class="b-btn btn-gold" style="padding:10px 14px; font-size:13px;" onclick="selectPack('VIP PASS (10 USDT)')">10 USDT</button>
+      <div>
+        <strong style="color:var(--gold);">👑 VIP PASS + 1,000 ⚡ + 5,000 💎</strong>
+        <div style="font-size:11px; color:#ffe680;" id="t_vipPackSub">Top 3 Weekly VIP Cup + 2x Points + 10% Ref Share!</div>
+      </div>
+      <button class="b-btn btn-gold" style="padding:10px 14px; font-size:13px;" onclick="selectPack('VIP PASS 1000E (10 USDT)')">10 USDT</button>
     </div>
-    <div class="item-card">
-      <div><strong>⚡ Mega Energy + 3,500 💎 + 2 Cards</strong><div style="font-size:11px; color:#6ae4ff;">+500 Spin Energy & VIP Status</div></div>
-      <button class="b-btn btn-purple" style="padding:10px 14px; font-size:13px;" onclick="selectPack('VIP MEGA (20 USDT)')">20 USDT</button>
+    <div class="item-card" style="border-color:#d98aff;">
+      <div>
+        <strong style="color:#e299ff;">👑 VIP MEGA + 2,500 ⚡ + 15,000 💎 + 2 Cards</strong>
+        <div style="font-size:11px; color:#6ae4ff;">2,500 Spin Energy + VIP Status + 2x Points!</div>
+      </div>
+      <button class="b-btn btn-purple" style="padding:10px 14px; font-size:13px;" onclick="selectPack('VIP MEGA 2500E (20 USDT)')">20 USDT</button>
     </div>
     <div class="item-card" style="flex-direction:column; align-items:stretch; gap:6px;">
       <div style="font-size:13px; color:#6ef55b;" id="t_shopStep2">2️⃣ Submit Payment TXID:</div>
@@ -216,19 +225,19 @@
   </div>
 </div>
 
-<!-- REFERANS SİSTEMİ -->
+<!-- %10 VIP GELİR PAYLI REFERANS SİSTEMİ -->
 <div id="inviteModal" class="modal-backdrop" onclick="closeOnBg(event,'inviteModal')">
   <div class="modal-box">
-    <div class="modal-head"><h3 id="t_mInvite">🎁 Invite Friends & Earn Energy</h3><button class="b-btn btn-red" style="padding:5px 12px;" onclick="closeModal('inviteModal')">✖</button></div>
+    <div class="modal-head"><h3 id="t_mInvite">🎁 Invite Friends & 10% VIP Share</h3><button class="b-btn btn-red" style="padding:5px 12px;" onclick="closeModal('inviteModal')">✖</button></div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">
       <div class="stat-mini"><div style="font-size:11px;">Level 1</div><div style="font-size:18px;color:var(--gold);" id="refL1Count">0</div></div>
       <div class="stat-mini"><div style="font-size:11px;">Level 2</div><div style="font-size:18px;color:#6ae4ff;" id="refL2Count">0</div></div>
-      <div class="stat-mini"><div style="font-size:11px;">Earned</div><div style="font-size:17px;color:#6ef55b;" id="refEarnedEnergy">0 ⚡</div></div>
+      <div class="stat-mini" style="border-color:#6ef55b;"><div style="font-size:10px;color:#6ef55b;">10% VIP Income</div><div style="font-size:16px;color:#6ef55b;" id="refVipUsdt">0.00 USDT</div></div>
     </div>
     <div class="item-card" style="flex-direction:column;align-items:stretch;gap:6px;">
-      <div style="font-size:12px;">• <strong>Level 1:</strong> +25 ⚡ Spin + 500 💎 + 1 Card</div>
-      <div style="font-size:12px;">• <strong>Level 2:</strong> +10 ⚡ Spin + 150 💎</div>
-      <div style="font-size:12px;color:#6ef55b;">• <strong>Friend Bonus:</strong> +30 ⚡ Spin + 500 💎</div>
+      <div style="font-size:12px; color:#ffe600;" id="t_vipRefRule">👑 <strong>10% VIP Referral Income:</strong> Earn <strong>10% VIP Commission</strong> (1 USDT on 10 USDT pack, 2 USDT on 20 USDT pack) + <strong>100⚡ / 250⚡</strong> when your friend buys VIP!</div>
+      <div style="font-size:12px;">• <strong>Level 1 Join:</strong> +25 ⚡ Spin + 500 💎 + 1 Card</div>
+      <div style="font-size:12px;">• <strong>Level 2 Join:</strong> +10 ⚡ Spin + 150 💎</div>
       <input id="refLinkBox" class="b-input" readonly />
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
         <button class="b-btn btn-gold" style="padding:10px;font-size:13px;" onclick="copyRef()" id="t_copyRef">📋 Copy Link</button>
@@ -254,8 +263,12 @@
     </div>
 
     <div class="item-card" style="flex-direction:column;align-items:stretch;">
-      <div style="font-size:13px;color:var(--gold);">🏆 Haftalık VIP Turnuva & Bot Ayarları</div>
-      <input id="cfgPrizeInput" class="b-input" placeholder="Haftalık Ödül Yazısı (örn: 500 USDT + 10,000 💎)" />
+      <div style="font-size:13px;color:var(--gold);">🏆 Haftalık 1., 2., 3. VIP Ödülleri & Bot Ayarları</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;">
+        <input id="cfgP1Input" class="b-input" placeholder="1. Ödül (250 USDT)" />
+        <input id="cfgP2Input" class="b-input" placeholder="2. Ödül (150 USDT)" />
+        <input id="cfgP3Input" class="b-input" placeholder="3. Ödül (100 USDT)" />
+      </div>
       <input id="cfgBotInput" class="b-input" placeholder="Bot Kullanıcı Adı (@ olmadan)" />
       <input id="cfgAppInput" class="b-input" placeholder="Mini App Kısa Adı (örn: app)" />
       <input id="cfgTrcInput" class="b-input" placeholder="TRON (TRC20) Cüzdan Adresiniz" />
@@ -278,7 +291,7 @@
       </div>
     </div>
 
-    <div style="font-size:13px;color:#6ae4ff;margin:8px 0 4px;">🛒 Bekleyen VIP & Paket Siparişleri:</div>
+    <div style="font-size:13px;color:#6ae4ff;margin:8px 0 4px;">🛒 Bekleyen VIP Siparişleri (Otomatik 1000⚡ / 2500⚡ + %10 Ref):</div>
     <div id="adminOrdersList"></div>
 
     <div style="font-size:13px;color:var(--gold);margin:8px 0 4px;">👥 Kayıtlı Oyuncular (Tıkla ID Seç):</div>
@@ -306,71 +319,69 @@
   let rawStart = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || urlParams.get('tgWebAppStartParam') || urlParams.get('ref') || '';
   const incomingRef = rawStart.replace(/^ref_/i, '').trim();
 
-  // 3 DİLLİ ÇEVİRİ SÖZLÜĞÜ (EN - RU - TR)
   const LANGS = ['en', 'ru', 'tr'];
   let curLang = localStorage.getItem('nexa_lang') || 'en';
   const I18N = {
     en: {
-      weeklyBanner: "🏆 WEEKLY VIP TOURNAMENT: TOP VIPs WIN!",
-      weeklyPts: "Weekly Pts",
+      weeklyBanner: "🏆 WEEKLY VIP REWARDS (TOP 3 VIPs)",
       sideVip: "VIP CUP", sideCards: "CARDS", sideDaily: "DAILY",
       mult: "MULT", holdAuto: "HOLD: AUTO SPIN",
       navBuild: "Build", navLeague: "VIP Cup", navCards: "Cards", navShop: "VIP Shop", navInvite: "Invite",
-      mBuild: "🚀 Build & Upgrade Fleet", mLeague: "🏆 Weekly VIP Leaderboard",
-      prizeTitle: "🎁 Weekly Prize Pool:",
-      vipRule: "Only VIP members compete for weekly prizes! VIPs earn 2x Weekly Points.",
+      mBuild: "🚀 Build & Upgrade Fleet", mLeague: "🏆 Weekly Top 3 VIP Tournament",
+      prizeTitle: "🎁 Weekly Top 3 VIP Rewards",
+      vipRule: "Only VIP members qualify for 1st, 2nd & 3rd weekly rewards! VIPs earn 2x Points.",
       status: "Your Status:", getVip: "👑 Get VIP",
       mCards: "🃏 Space Sticker Album", cardsDesc: "Complete the set to win +5,000 💎!",
       mShop: "👑 VIP Pass & Energy Shop", shopStep1: "1️⃣ Official TRON (TRC20) Address:",
-      copyAddr: "📋 Copy TRC20 Address", vipPackSub: "Unlocks Weekly VIP Cup + 2x Points!",
+      copyAddr: "📋 Copy TRC20 Address", vipPackSub: "Top 3 Weekly VIP Cup + 2x Points + 10% Ref Share!",
       shopStep2: "2️⃣ Submit Payment TXID:", submitOrder: "✅ Submit Order",
-      mInvite: "🎁 Invite Friends & Earn Energy", copyRef: "📋 Copy Link", shareRef: "✈️ Share",
+      mInvite: "🎁 Invite Friends & 10% VIP Income", copyRef: "📋 Copy Link", shareRef: "✈️ Share",
+      vipRefRule: "👑 10% VIP Referral Income: Earn 10% VIP Commission (1 USDT on 10 USDT pack, 2 USDT on 20 USDT pack) + 100⚡ / 250⚡ when your friend buys VIP!",
       noEnergy: "Out of energy! Invite friends or claim Daily ⚡",
-      vipOnlyNote: "Only VIP players appear in weekly prize ranking!"
+      vipOnlyNote: "Only VIP players appear in Top 3 weekly ranking!"
     },
     ru: {
-      weeklyBanner: "🏆 ЕЖЕНЕДЕЛЬНЫЙ VIP ТУРНИР: ПРИЗЫ ЛУЧШИМ!",
-      weeklyPts: "Очки недели",
+      weeklyBanner: "🏆 ЕЖЕНЕДЕЛЬНЫЕ VIP ПРИЗЫ (ТОП-3 VIP)",
       sideVip: "VIP КУБОК", sideCards: "КАРТЫ", sideDaily: "БОНУС",
       mult: "МНОЖ", holdAuto: "УДЕРЖИВАЙ: АВТО СПИН",
       navBuild: "База", navLeague: "VIP Лига", navCards: "Карты", navShop: "VIP Магазин", navInvite: "Друзья",
-      mBuild: "🚀 Улучшение Космического Флота", mLeague: "🏆 Еженедельный VIP Рейтинг",
-      prizeTitle: "🎁 Призовой фонд недели:",
-      vipRule: "Только VIP-игроки участвуют в розыгрыше призов! VIP получают 2x очков.",
+      mBuild: "🚀 Улучшение Космического Флота", mLeague: "🏆 Еженедельный VIP Турнир (ТОП-3)",
+      prizeTitle: "🎁 Призы недели для ТОП-3 VIP",
+      vipRule: "Только VIP-игроки получают призы за 1, 2 и 3 место! VIP получают 2x очков.",
       status: "Ваш статус:", getVip: "👑 Купить VIP",
       mCards: "🃏 Космический Альбом Карт", cardsDesc: "Собери все карты и получи +5,000 💎!",
       mShop: "👑 Магазин VIP и Энергии", shopStep1: "1️⃣ Официальный адрес TRON (TRC20):",
-      copyAddr: "📋 Копировать адрес TRC20", vipPackSub: "Доступ в VIP Турнир + 2x очков недели!",
+      copyAddr: "📋 Копировать адрес TRC20", vipPackSub: "ТОП-3 VIP Турнир + 2x очков + 10% реф. доход!",
       shopStep2: "2️⃣ Отправьте TXID оплаты:", submitOrder: "✅ Отправить заказ",
-      mInvite: "🎁 Приглашай друзей и получай энергию", copyRef: "📋 Копировать", shareRef: "✈️ Поделиться",
+      mInvite: "🎁 Приглашай друзей и 10% VIP доход", copyRef: "📋 Копировать", shareRef: "✈️ Поделиться",
+      vipRefRule: "👑 10% VIP Реф. Доход: Получайте 10% от VIP-покупок друзей (1 USDT с 10 USDT, 2 USDT с 20 USDT) + 100⚡ / 250⚡!",
       noEnergy: "Нет энергии! Пригласи друзей или забери бонус ⚡",
-      vipOnlyNote: "В призовом рейтинге участвуют только VIP-игроки!"
+      vipOnlyNote: "В призовом рейтинге ТОП-3 участвуют только VIP-игроки!"
     },
     tr: {
-      weeklyBanner: "🏆 HAFTALIK VIP TURNUVASI: EN ÇOK PUAN ALAN VIP KAZANIR!",
-      weeklyPts: "Haftalık Puan",
+      weeklyBanner: "🏆 HAFTALIK VIP ÖDÜLLERİ (1., 2. VE 3. VIP)",
       sideVip: "VIP KUPA", sideCards: "KARTLAR", sideDaily: "GÜNLÜK",
       mult: "ÇARPAN", holdAuto: "BASILI TUT: OTO SPIN",
       navBuild: "Yükselt", navLeague: "VIP Ligi", navCards: "Kartlar", navShop: "VIP Mağaza", navInvite: "Davet Et",
-      mBuild: "🚀 Evren İnşa & Filo Yükselt", mLeague: "🏆 Haftalık VIP Turnuva Sıralaması",
-      prizeTitle: "🎁 Haftalık Ödül Havuzu:",
-      vipRule: "Haftalık ödüle sadece VIP üyeler katılır! VIP üyeler 2x Haftalık Puan kazanır.",
+      mBuild: "🚀 Evren İnşa & Filo Yükselt", mLeague: "🏆 Haftalık İlk 3 VIP Turnuvası",
+      prizeTitle: "🎁 Haftalık 1., 2. ve 3. VIP Ödülleri",
+      vipRule: "Haftalık 1., 2. ve 3. sıra ödüllerini sadece VIP üyeler kazanır! VIP üyeler 2x Puan alır.",
       status: "Üyelik Durumun:", getVip: "👑 VIP Ol",
       mCards: "🃏 Uzay Çıkartma Albümü", cardsDesc: "Seti tamamla +5,000 💎 kazan!",
       mShop: "👑 VIP Üyelik & Enerji Mağazası", shopStep1: "1️⃣ Resmi TRON (TRC20) Mağaza Adresi:",
-      copyAddr: "📋 TRON Adresini Kopyala", vipPackSub: "Haftalık VIP Turnuvasını açar + 2x Puan!",
+      copyAddr: "📋 TRON Adresini Kopyala", vipPackSub: "Haftalık İlk 3 VIP Turnuvası + 2x Puan + %10 Ref Geliri!",
       shopStep2: "2️⃣ Ödeme Sonrası TXID Bildir:", submitOrder: "✅ Siparişi Gönder",
-      mInvite: "🎁 Arkadaşını Davet Et, Enerji Kazan", copyRef: "📋 Linki Kopyala", shareRef: "✈️ Paylaş",
+      mInvite: "🎁 Arkadaşını Davet Et, %10 VIP Geliri Kazan", copyRef: "📋 Linki Kopyala", shareRef: "✈️ Paylaş",
+      vipRefRule: "👑 %10 VIP Referans Geliri: Davet ettiğin üye VIP aldığında %10 VIP Geliri (10 USDT pakette 1 USDT, 20 USDT pakette 2 USDT) + 100⚡ / 250⚡ anında hesabına yazılır!",
       noEnergy: "Enerjin bitti! Arkadaş davet et veya Günlük Bonus al ⚡",
-      vipOnlyNote: "Haftalık ödül sıralamasında sadece VIP üyeler yer alır!"
+      vipOnlyNote: "Haftalık ilk 3 ödül sıralamasında sadece VIP üyeler yer alır!"
     }
   };
 
   function cycleLang() {
     curLang = LANGS[(LANGS.indexOf(curLang) + 1) % LANGS.length];
     localStorage.setItem('nexa_lang', curLang);
-    applyLang();
-    renderUI();
+    applyLang(); renderUI();
   }
 
   function applyLang() {
@@ -403,6 +414,7 @@
     document.getElementById('t_mInvite').textContent = t.mInvite;
     document.getElementById('t_copyRef').textContent = t.copyRef;
     document.getElementById('t_shareRef').textContent = t.shareRef;
+    document.getElementById('t_vipRefRule').innerHTML = t.vipRefRule;
   }
 
   const ALL_STICKERS = [
@@ -413,9 +425,9 @@
 
   let state = {
     uid: uid, name: tgUser.first_name || 'Commander', username: uname,
-    isVip: false, weeklyPoints: 0,
+    isVip: false, weeklyPoints: 0, lastDaily: 0,
     nexaCoin: 1000, gems: 250, energy: 50, universe: 1, spinCount: 0,
-    referredBy: '', refL1: 0, refL2: 0, refEarnedEnergy: 0, refMilestonesClaimed: 0, refList: [],
+    referredBy: '', refL1: 0, refL2: 0, refEarnedEnergy: 0, refVipUsdt: 0, refMilestonesClaimed: 0, refList: [],
     stickers: ['s1'],
     buildings: [
       { id: 'b1', name: 'Space Mine', icon: '⛏️', lvl: 1, cost: 300 },
@@ -429,14 +441,16 @@
     trcAddress: 'TYourTronTRC20AddressHere',
     botUser: 'NexaStarArcade_bot',
     appName: 'app',
-    weeklyPrize: '500 USDT + 10,000 💎'
+    prize1: '250 USDT',
+    prize2: '150 USDT',
+    prize3: '100 USDT'
   };
 
   let betMult = 1;
   let isSpinning = false;
   let autoTimer = null;
 
-  function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._tTimer); window._tTimer = setTimeout(() => t.style.display = 'none', 2400); }
+  function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._tTimer); window._tTimer = setTimeout(() => t.style.display = 'none', 2500); }
   function haptic(type = 'medium') { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type); }
 
   function celebrateWin(label) {
@@ -467,10 +481,15 @@
     document.getElementById('betMult').textContent = betMult;
     document.getElementById('multDisplay').textContent = betMult;
     document.getElementById('t_holdAuto').innerHTML = `${t.holdAuto} (⚡<span id="spinCost">${betMult}</span>)`;
-    document.getElementById('t_myWeeklyPts').textContent = `${t.weeklyPts}: ${Math.floor(state.weeklyPoints || 0).toLocaleString()}`;
-    document.getElementById('weeklyPrizeDisplay').textContent = appConfig.weeklyPrize || '500 USDT + 10,000 💎';
 
-    const vipTxt = state.isVip ? '👑 VIP MEMBER' : '⭐ FREE';
+    document.getElementById('topP1').textContent = appConfig.prize1 || '250 USDT';
+    document.getElementById('topP2').textContent = appConfig.prize2 || '150 USDT';
+    document.getElementById('topP3').textContent = appConfig.prize3 || '100 USDT';
+    document.getElementById('modalP1').textContent = appConfig.prize1 || '250 USDT';
+    document.getElementById('modalP2').textContent = appConfig.prize2 || '150 USDT';
+    document.getElementById('modalP3').textContent = appConfig.prize3 || '100 USDT';
+
+    const vipTxt = state.isVip ? `👑 VIP (${Math.floor(state.weeklyPoints || 0)} pts)` : '⭐ FREE';
     document.getElementById('vipStatusBadge').textContent = vipTxt;
     document.getElementById('modalVipStatus').textContent = vipTxt;
 
@@ -486,7 +505,7 @@
     document.getElementById('refLinkBox').value = refUrl;
     document.getElementById('refL1Count').textContent = state.refL1 || 0;
     document.getElementById('refL2Count').textContent = state.refL2 || 0;
-    document.getElementById('refEarnedEnergy').textContent = (state.refEarnedEnergy || 0) + ' ⚡';
+    document.getElementById('refVipUsdt').textContent = Number(state.refVipUsdt || 0).toFixed(2) + ' USDT';
 
     const availM = Math.floor((state.refL1 || 0) / 3) - (state.refMilestonesClaimed || 0);
     document.getElementById('milestoneProgress').textContent = (state.refL1 || 0) % 3;
@@ -494,7 +513,7 @@
 
     const fList = document.getElementById('refFriendsList');
     if (state.refList && state.refList.length > 0) {
-      fList.innerHTML = state.refList.map(f => `<div class="item-card" style="padding:8px 10px;margin-bottom:6px;"><span>👤 ${f.name}</span><span style="color:#6ef55b;">+25 ⚡ & +500 💎</span></div>`).join('');
+      fList.innerHTML = state.refList.map(f => `<div class="item-card" style="padding:8px 10px;margin-bottom:6px;"><span>👤 ${f.name}</span><span style="color:#6ef55b;">+25 ⚡ & 10% VIP</span></div>`).join('');
     }
     renderLeftDock();
   }
@@ -557,7 +576,20 @@
     state.stickers.push(pick.id); celebrateWin(`NEW ${pick.icon}!`);
   }
 
-  function claimDaily() { haptic('medium'); state.energy += 15; state.gems += 50; celebrateWin('+15 ⚡ & +50 💎!'); renderUI(); saveDB(); }
+  function claimDaily() {
+    const now = Date.now();
+    const dayMs = 24 * 60 * 60 * 1000;
+    const diff = now - (state.lastDaily || 0);
+    if (diff < dayMs) {
+      const remH = Math.ceil((dayMs - diff) / (60 * 60 * 1000));
+      const msg = curLang === 'tr' ? `⏳ Günlük ödül için ${remH} saat bekle!` : curLang === 'ru' ? `⏳ Ждите ${remH} ч. до бонуса!` : `⏳ Wait ${remH}h for next Daily!`;
+      return toast(msg);
+    }
+    state.lastDaily = now;
+    haptic('medium'); state.energy += 25; state.gems += 100;
+    celebrateWin('+25 ⚡ & +100 💎!'); renderUI(); saveDB();
+  }
+
   function copyTrc() { navigator.clipboard.writeText(appConfig.trcAddress); toast('📋 TRC20 Address Copied!'); }
   function selectPack(pName) { document.getElementById('shopPackInput').value = pName; toast(`✅ ${pName}`); }
 
@@ -604,21 +636,16 @@
     }).join('');
   }
 
-  // SADECE VIP ÜYELERİN YARIŞTIĞI HAFTALIK LİDERLİK TABLOSU
   async function loadVipLeaderboard() {
     const box = document.getElementById('leaderboardList'); box.innerHTML = 'Loading VIPs...';
     try {
       const res = await fetch(`${FIREBASE_URL}/tycoon_game/players.json`);
       const data = (await res.json()) || {};
-      const vips = Object.values(data)
-        .filter(u => u && u.isVip === true)
-        .sort((a, b) => (b.weeklyPoints || 0) - (a.weeklyPoints || 0));
-
+      const vips = Object.values(data).filter(u => u && u.isVip === true).sort((a, b) => (b.weeklyPoints || 0) - (a.weeklyPoints || 0));
       if (vips.length === 0) {
         box.innerHTML = `<div class="item-card" style="justify-content:center; text-align:center;">${I18N[curLang].vipOnlyNote}</div>`;
         return;
       }
-
       box.innerHTML = vips.slice(0, 25).map((u, idx) => {
         const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
         return `<div class="item-card" style="padding:10px;">
@@ -666,13 +693,16 @@
     } catch (e) {}
   }
 
-  // ADMIN FONKSİYONLARI
   async function saveAdminSettings() {
-    const pVal = document.getElementById('cfgPrizeInput').value.trim();
+    const p1 = document.getElementById('cfgP1Input').value.trim();
+    const p2 = document.getElementById('cfgP2Input').value.trim();
+    const p3 = document.getElementById('cfgP3Input').value.trim();
     const bVal = document.getElementById('cfgBotInput').value.trim().replace(/^@/, '');
     const aVal = document.getElementById('cfgAppInput').value.trim();
     const tVal = document.getElementById('cfgTrcInput').value.trim();
-    if (pVal) appConfig.weeklyPrize = pVal;
+    if (p1) appConfig.prize1 = p1;
+    if (p2) appConfig.prize2 = p2;
+    if (p3) appConfig.prize3 = p3;
     if (bVal) appConfig.botUser = bVal;
     appConfig.appName = aVal;
     if (tVal) appConfig.trcAddress = tVal;
@@ -687,8 +717,7 @@
     Object.keys(users).forEach(k => { updates[`${k}/weeklyPoints`] = 0; });
     await fetch(`${FIREBASE_URL}/tycoon_game/players.json`, { method: 'PATCH', body: JSON.stringify(updates) });
     state.weeklyPoints = 0;
-    toast('🔄 Tüm haftalık puanlar sıfırlandı!');
-    renderUI(); loadAdminData();
+    toast('🔄 Tüm haftalık puanlar sıfırlandı!'); renderUI(); loadAdminData();
   }
 
   async function adminSendBonus(makeVip) {
@@ -707,22 +736,53 @@
     renderUI(); loadAdminData();
   }
 
-  async function approveShopOrder(key, targetUid) {
+  // 10 USDT (1000⚡) & 20 USDT (2500⚡) + %10 VIP REFERANS GELİR PAYI ONAYI
+  async function approveShopOrder(key, targetUid, packName) {
     await fetch(`${FIREBASE_URL}/tycoon_game/shop_orders/${key}.json`, { method: 'PATCH', body: JSON.stringify({ status: 'approved' }) });
     const r = await fetch(`${FIREBASE_URL}/tycoon_game/players/${targetUid}.json`);
     const u = await r.json();
     if (u) {
+      const is20 = String(packName || '').includes('20');
+      const addE = is20 ? 2500 : 1000;
+      const addG = is20 ? 15000 : 5000;
+      const usdtPrice = is20 ? 20 : 10;
+
+      const ownedStickers = Array.isArray(u.stickers) ? [...u.stickers] : ['s1'];
+      if (is20) {
+        const unowned = ALL_STICKERS.filter(s => !ownedStickers.includes(s.id));
+        unowned.slice(0, 2).forEach(s => ownedStickers.push(s.id));
+      }
+
       await fetch(`${FIREBASE_URL}/tycoon_game/players/${targetUid}.json`, {
         method: 'PATCH',
-        body: JSON.stringify({ isVip: true, energy: (u.energy || 0) + 250, gems: (u.gems || 0) + 1500 })
+        body: JSON.stringify({ isVip: true, energy: (u.energy || 0) + addE, gems: (u.gems || 0) + addG, stickers: ownedStickers })
       });
+
+      // Davet Eden Kişiye %10 VIP Referans Gelir Payı + %10 Enerji/Gem Bonusu
+      if (u.referredBy) {
+        const refRes = await fetch(`${FIREBASE_URL}/tycoon_game/players/${u.referredBy}.json`);
+        const inv = await refRes.json();
+        if (inv) {
+          const refCutUsdt = usdtPrice * 0.10;
+          await fetch(`${FIREBASE_URL}/tycoon_game/players/${u.referredBy}.json`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              refVipUsdt: Number(inv.refVipUsdt || 0) + refCutUsdt,
+              energy: (inv.energy || 0) + Math.round(addE * 0.10),
+              gems: (inv.gems || 0) + Math.round(addG * 0.10)
+            })
+          });
+        }
+      }
     }
-    toast('✅ Sipariş onaylandı, üye VIP oldu!');
+    toast('✅ VIP paketi onaylandı & %10 Referans geliri işlendi!');
     loadAdminData();
   }
 
   async function loadAdminData() {
-    document.getElementById('cfgPrizeInput').value = appConfig.weeklyPrize || '';
+    document.getElementById('cfgP1Input').value = appConfig.prize1 || '';
+    document.getElementById('cfgP2Input').value = appConfig.prize2 || '';
+    document.getElementById('cfgP3Input').value = appConfig.prize3 || '';
     document.getElementById('cfgBotInput').value = appConfig.botUser || '';
     document.getElementById('cfgAppInput').value = appConfig.appName || '';
     document.getElementById('cfgTrcInput').value = appConfig.trcAddress || '';
@@ -735,7 +795,11 @@
 
     const ordBox = document.getElementById('adminOrdersList'); ordBox.innerHTML = ''; let pCount = 0;
     Object.entries(orders).forEach(([k, o]) => {
-      if (o && o.status === 'pending') { pCount++; ordBox.innerHTML += `<div class="item-card" style="font-size:12px;"><div><strong>${o.name} (${o.uid})</strong><div>${o.pack} • TX: ${o.tx}</div></div><button class="b-btn btn-green" style="padding:6px 10px;" onclick="approveShopOrder('${k}','${o.uid}')">VIP Onayla</button></div>`; }
+      if (o && o.status === 'pending') {
+        pCount++;
+        const safePack = String(o.pack || '').replace(/'/g, '');
+        ordBox.innerHTML += `<div class="item-card" style="font-size:12px;"><div><strong>${o.name} (${o.uid})</strong><div>${o.pack} • TX: ${o.tx}</div></div><button class="b-btn btn-green" style="padding:6px 10px;" onclick="approveShopOrder('${k}','${o.uid}','${safePack}')">VIP Onayla</button></div>`;
+      }
     });
     document.getElementById('admPendOrders').textContent = pCount;
 
