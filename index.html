@@ -12,82 +12,137 @@
       --gold: #ffd000; --gold2: #d98a00; --gem: #c056ff; --gem2: #7a18b8;
       --blue: #00d2ff; --blue2: #0077b6; --red: #ff3b5c; --red2: #b80f2c;
     }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:'Fredoka',sans-serif; user-select:none; -webkit-tap-highlight-color:transparent; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Fredoka',sans-serif; font-weight:700; user-select:none; -webkit-tap-highlight-color:transparent; }
     body {
       background: radial-gradient(circle at 82% 14%, #3c6ee8, var(--sky1) 45%, var(--sky2) 95%);
       color:#fff; height:100vh; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between;
     }
-    .moon { position:fixed; top:50px; right:20px; width:95px; height:95px; border-radius:50%; background:radial-gradient(circle at 30% 30%, #fffbe6, #e6d89c); box-shadow:0 0 40px rgba(255,250,200,0.5); pointer-events:none; z-index:0; }
-    .stars { position:fixed; inset:0; pointer-events:none; background-image:radial-gradient(2px 2px at 25px 35px,#fff,transparent),radial-gradient(2px 2px at 100px 130px,#ffe600,transparent),radial-gradient(3px 3px at 200px 65px,#7df9ff,transparent),radial-gradient(2px 2px at 280px 200px,#fff,transparent); background-size:300px 300px; animation:starMove 28s linear infinite; opacity:.75; z-index:0; }
-    @keyframes starMove { from{transform:translateY(0)} to{transform:translateY(300px)} }
+    .moon { position:fixed; top:55px; right:18px; width:100px; height:100px; border-radius:50%; background:radial-gradient(circle at 30% 30%, #fffbe6, #e6d89c); box-shadow:0 0 45px rgba(255,250,200,0.55); pointer-events:none; z-index:0; animation:moonGlow 3s infinite alternate; }
+    @keyframes moonGlow { from{transform:scale(1)} to{transform:scale(1.06)} }
 
-    .b-btn { border:3px solid #000; border-radius:14px; font-weight:700; color:#fff; text-shadow:0 2px 0 #000; cursor:pointer; transition:transform .08s; display:inline-flex; align-items:center; justify-content:center; gap:4px; }
+    .stars { position:fixed; inset:0; pointer-events:none; background-image:radial-gradient(3px 3px at 25px 35px,#fff,transparent),radial-gradient(3px 3px at 100px 130px,#ffe600,transparent),radial-gradient(4px 4px at 200px 65px,#7df9ff,transparent),radial-gradient(3px 3px at 280px 200px,#fff,transparent); background-size:280px 280px; animation:starMove 22s linear infinite; opacity:.85; z-index:0; }
+    @keyframes starMove { from{transform:translateY(0)} to{transform:translateY(280px)} }
+
+    .b-btn { border:3px solid #000; border-radius:16px; color:#fff; text-shadow:0 2px 0 #000; cursor:pointer; transition:transform .08s; display:inline-flex; align-items:center; justify-content:center; gap:5px; }
     .b-btn:active { transform:translateY(4px); }
-    .btn-gold { background:linear-gradient(180deg,#ffe853,var(--gold)); color:#2b1600; text-shadow:none; box-shadow:0 4px 0 var(--gold2),0 5px 0 #000; }
-    .btn-green { background:linear-gradient(180deg,#6ef55b,var(--machine)); box-shadow:0 4px 0 var(--machine-dark),0 5px 0 #000; }
-    .btn-blue { background:linear-gradient(180deg,#6ae4ff,var(--blue)); box-shadow:0 4px 0 var(--blue2),0 5px 0 #000; }
-    .btn-purple { background:linear-gradient(180deg,#d98aff,var(--gem)); box-shadow:0 4px 0 var(--gem2),0 5px 0 #000; }
-    .btn-red { background:linear-gradient(180deg,#ff7088,var(--red)); box-shadow:0 4px 0 var(--red2),0 5px 0 #000; }
+    .btn-gold { background:linear-gradient(180deg,#ffe853,var(--gold)); color:#2b1600; text-shadow:none; box-shadow:0 5px 0 var(--gold2),0 6px 0 #000; }
+    .btn-green { background:linear-gradient(180deg,#6ef55b,var(--machine)); box-shadow:0 5px 0 var(--machine-dark),0 6px 0 #000; }
+    .btn-blue { background:linear-gradient(180deg,#6ae4ff,var(--blue)); box-shadow:0 5px 0 var(--blue2),0 6px 0 #000; }
+    .btn-purple { background:linear-gradient(180deg,#d98aff,var(--gem)); box-shadow:0 5px 0 var(--gem2),0 6px 0 #000; }
+    .btn-red { background:linear-gradient(180deg,#ff7088,var(--red)); box-shadow:0 5px 0 var(--red2),0 6px 0 #000; }
 
-    .top-hud { position:relative; z-index:10; padding:8px 8px 2px; display:flex; flex-direction:column; gap:5px; }
-    .top-row { display:flex; justify-content:space-between; align-items:center; gap:4px; }
-    .res-pill { background:#111d4a; border:3px solid #000; border-radius:99px; padding:3px 9px; font-size:12px; box-shadow:0 3px 0 #000; display:flex; align-items:center; gap:4px; }
-    .rank-badge { background:linear-gradient(180deg,#ff9f1c,#e76f51); border:3px solid #000; border-radius:12px; padding:3px 8px; font-size:11px; box-shadow:0 3px 0 #000; }
+    /* Üst HUD - Çok Büyük Yazılar */
+    .top-hud { position:relative; z-index:10; padding:8px 8px 2px; display:flex; flex-direction:column; gap:6px; }
+    .top-row { display:flex; justify-content:space-between; align-items:center; gap:5px; }
+    .res-pill { background:#111d4a; border:3px solid #000; border-radius:99px; padding:5px 10px; font-size:16px; box-shadow:0 4px 0 #000; display:flex; align-items:center; gap:4px; text-shadow:0 2px 0 #000; }
+    .rank-badge { background:linear-gradient(180deg,#ff9f1c,#e76f51); border:3px solid #000; border-radius:14px; padding:4px 10px; font-size:13px; box-shadow:0 3px 0 #000; text-shadow:0 2px 0 #000; }
 
-    .goal-banner { background:linear-gradient(180deg,#ffffff,#e6eeff); color:#162252; border:3px solid #000; border-radius:16px; padding:5px 8px; box-shadow:0 4px 0 #000; text-align:center; cursor:pointer; }
-    .goal-title { font-size:11px; font-weight:700; color:#1d2d6b; margin-bottom:3px; }
-    .goal-rewards { display:flex; justify-content:center; gap:8px; font-size:11px; }
-    .goal-chip { background:#dce6ff; border:2px solid #000; border-radius:8px; padding:1px 7px; font-weight:700; }
+    .goal-banner { background:linear-gradient(180deg,#ffffff,#e6eeff); color:#162252; border:4px solid #000; border-radius:18px; padding:6px 8px; box-shadow:0 5px 0 #000; text-align:center; cursor:pointer; }
+    .goal-title { font-size:14px; color:#1d2d6b; margin-bottom:4px; }
+    .goal-rewards { display:flex; justify-content:center; gap:6px; font-size:13px; }
+    .goal-chip { background:#dce6ff; border:2px solid #000; border-radius:10px; padding:2px 8px; }
 
-    .center-stage { position:relative; z-index:5; display:flex; align-items:center; justify-content:space-between; padding:14px 4px 0; gap:4px; }
-    .side-col { width:54px; display:flex; flex-direction:column; gap:6px; z-index:8; }
-    .side-tile { background:linear-gradient(180deg,#2b449e,#172766); border:3px solid #000; border-radius:12px; padding:4px 1px; text-align:center; box-shadow:0 3px 0 #000; cursor:pointer; }
+    /* Orta Sahne */
+    .center-stage { position:relative; z-index:5; display:flex; align-items:center; justify-content:space-between; padding:16px 4px 0; gap:4px; }
+    .side-col { width:62px; display:flex; flex-direction:column; gap:7px; z-index:8; }
+    .side-tile { background:linear-gradient(180deg,#2b449e,#172766); border:3px solid #000; border-radius:14px; padding:5px 2px; text-align:center; box-shadow:0 4px 0 #000; cursor:pointer; }
     .side-tile:active { transform:scale(0.92); }
-    .side-tile span { font-size:20px; display:block; line-height:1.1; }
-    .side-tile small { font-size:8px; display:block; color:#ffe600; text-shadow:0 1px 0 #000; }
+    .side-tile span { font-size:24px; display:block; line-height:1.1; }
+    .side-tile small { font-size:11px; display:block; color:#ffe600; text-shadow:0 2px 0 #000; }
 
+    /* Dev Arcade Makinesi & Kazanma Animasyonu */
     .arcade-wrap { position:relative; flex:1; display:flex; flex-direction:column; align-items:center; }
-    .mascot { position:absolute; top:-22px; left:14px; font-size:34px; z-index:12; filter:drop-shadow(0 3px 0 #000); animation:bob 1.5s infinite alternate; }
-    @keyframes bob { from{transform:translateY(0)} to{transform:translateY(-4px)} }
+    .mascot { position:absolute; top:-28px; left:12px; font-size:40px; z-index:12; filter:drop-shadow(0 4px 0 #000); animation:bob 1s infinite alternate; }
+    @keyframes bob { from{transform:translateY(0) rotate(-5deg)} to{transform:translateY(-7px) rotate(5deg)} }
 
-    .arcade-box { width:100%; background:linear-gradient(180deg,#70f05b,var(--machine)); border:4px solid #000; border-radius:22px; padding:8px 6px; box-shadow:0 7px 0 var(--machine-dark), 0 10px 0 #000; display:flex; flex-direction:column; align-items:center; gap:6px; }
-    .machine-header { background:#162252; border:3px solid #000; border-radius:10px; width:100%; padding:3px 6px; text-align:center; font-size:11px; color:var(--gold); text-shadow:0 1px 0 #000; }
-    .reels-frame { background:#0e1638; border:4px solid #000; border-radius:14px; padding:5px; width:100%; display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
-    .reel { background:linear-gradient(180deg,#eef4ff,#ffffff 50%,#cedbf5); border:3px solid #000; border-radius:10px; height:102px; display:flex; align-items:center; justify-content:center; font-size:46px; box-shadow:inset 0 -4px 0 rgba(0,0,0,0.18); }
-    .reel.spin-anim { animation: reelBounce 0.12s infinite alternate; }
-    @keyframes reelBounce { from{transform:translateY(-5px) scale(0.95)} to{transform:translateY(5px) scale(1.04)} }
+    .arcade-box {
+      width:100%; background:linear-gradient(180deg,#70f05b,var(--machine));
+      border:4px solid #000; border-radius:24px; padding:8px 6px;
+      box-shadow:0 8px 0 var(--machine-dark), 0 11px 0 #000;
+      display:flex; flex-direction:column; align-items:center; gap:7px;
+    }
+    .arcade-box.win-shake { animation: machineWin 0.45s ease-in-out 2; box-shadow:0 0 35px #ffe600, 0 8px 0 var(--machine-dark); }
+    @keyframes machineWin {
+      0%,100% { transform:scale(1) rotate(0deg); }
+      25% { transform:scale(1.05) rotate(-2deg); }
+      75% { transform:scale(1.05) rotate(2deg); }
+    }
 
-    .prog-wrap { width:100%; height:20px; background:#0e1638; border:3px solid #000; border-radius:99px; overflow:hidden; position:relative; }
+    .machine-header {
+      background:#162252; border:3px solid #000; border-radius:12px; width:100%;
+      padding:4px 6px; text-align:center; font-size:14px; color:var(--gold);
+      text-shadow:0 2px 0 #000; animation:blinkHeader 1.2s infinite alternate;
+    }
+    @keyframes blinkHeader { from{color:#ffd000} to{color:#ffffff} }
+
+    .reels-frame { background:#0e1638; border:4px solid #000; border-radius:16px; padding:5px; width:100%; display:grid; grid-template-columns:repeat(3,1fr); gap:5px; }
+    .reel { background:linear-gradient(180deg,#eef4ff,#ffffff 50%,#cedbf5); border:3px solid #000; border-radius:12px; height:108px; display:flex; align-items:center; justify-content:center; font-size:52px; box-shadow:inset 0 -5px 0 rgba(0,0,0,0.2); }
+    .reel.spin-anim { animation: reelBounce 0.1s infinite alternate; }
+    @keyframes reelBounce { from{transform:translateY(-6px) scale(0.92)} to{transform:translateY(6px) scale(1.06)} }
+
+    .prog-wrap { width:100%; height:24px; background:#0e1638; border:3px solid #000; border-radius:99px; overflow:hidden; position:relative; }
     .prog-fill { height:100%; width:0%; background:linear-gradient(90deg,#ffd000,#ff7b00); transition:width 0.25s; }
-    .prog-lbl { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:10px; text-shadow:0 1px 0 #000; }
+    .prog-lbl { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:12px; text-shadow:0 2px 0 #000; }
 
-    .mini-strip { position:relative; z-index:8; display:grid; grid-template-columns:repeat(5,1fr); gap:4px; padding:2px 8px; }
-    .mini-ev { background:rgba(15,25,66,0.85); border:2px solid #000; border-radius:10px; padding:3px 2px; text-align:center; cursor:pointer; }
-    .mini-ev span { font-size:18px; display:block; }
-    .mini-ev small { font-size:8px; color:#7df9ff; display:block; }
+    /* Makine Altı Şerit */
+    .mini-strip { position:relative; z-index:8; display:grid; grid-template-columns:repeat(5,1fr); gap:5px; padding:2px 8px; }
+    .mini-ev { background:rgba(15,25,66,0.9); border:3px solid #000; border-radius:12px; padding:4px 2px; text-align:center; cursor:pointer; box-shadow:0 3px 0 #000; }
+    .mini-ev span { font-size:20px; display:block; }
+    .mini-ev small { font-size:10px; color:#7df9ff; display:block; }
 
-    .bottom-controls { position:relative; z-index:10; padding:2px 10px 8px; display:flex; flex-direction:column; gap:6px; }
+    /* Alt Dev Nabız Atan SPIN Butonu */
+    .bottom-controls { position:relative; z-index:10; padding:2px 10px 8px; display:flex; flex-direction:column; gap:7px; }
     .spin-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-    .spin-big { flex:1; height:66px; border-radius:26px; border:4px solid #000; background:radial-gradient(circle at 50% 25%, #fff37a, #ffc800 65%, #e09600); box-shadow:0 7px 0 #a86b00, 0 10px 0 #000; color:#2b1600; font-size:23px; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; }
-    .spin-big:active { transform:translateY(5px); box-shadow:0 2px 0 #a86b00, 0 5px 0 #000; }
-    .spin-big small { font-size:9px; color:#5c3400; }
+    .spin-big {
+      flex:1; height:72px; border-radius:28px; border:4px solid #000;
+      background:radial-gradient(circle at 50% 25%, #fff37a, #ffc800 65%, #e09600);
+      box-shadow:0 8px 0 #a86b00, 0 11px 0 #000;
+      color:#2b1600; font-size:30px; cursor:pointer;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      animation:pulseSpin 1.4s infinite ease-in-out;
+    }
+    @keyframes pulseSpin { 0%,100%{transform:scale(1)} 50%{transform:scale(1.03)} }
+    .spin-big:active { animation:none; transform:translateY(5px); box-shadow:0 2px 0 #a86b00, 0 5px 0 #000; }
+    .spin-big small { font-size:11px; color:#4a2900; }
 
     .nav-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; }
-    .nav-btn { background:#182766; border:3px solid #000; border-radius:13px; padding:5px 2px; text-align:center; color:#fff; font-size:10px; box-shadow:0 4px 0 #000; cursor:pointer; }
+    .nav-btn { background:#182766; border:3px solid #000; border-radius:14px; padding:6px 2px; text-align:center; color:#fff; font-size:12px; box-shadow:0 4px 0 #000; cursor:pointer; text-shadow:0 1px 0 #000; }
     .nav-btn:active { transform:translateY(3px); box-shadow:0 1px 0 #000; }
-    .nav-btn span { display:block; font-size:18px; margin-bottom:1px; }
+    .nav-btn span { display:block; font-size:20px; margin-bottom:2px; }
 
+    /* Uçan Kazanç Yazısı ve Konfeti */
+    .win-pop {
+      position:fixed; top:42%; left:50%; transform:translate(-50%,-50%);
+      font-size:32px; color:#ffe600; z-index:95; pointer-events:none; text-align:center;
+      text-shadow:-3px -3px 0 #000, 3px -3px 0 #000, -3px 3px 0 #000, 3px 3px 0 #000, 0 6px 0 #000;
+      animation:popFly 1.1s ease-out forwards;
+    }
+    @keyframes popFly {
+      0% { opacity:0; transform:translate(-50%,-30%) scale(0.4); }
+      25% { opacity:1; transform:translate(-50%,-50%) scale(1.2); }
+      100% { opacity:0; transform:translate(-50%,-130%) scale(1); }
+    }
+    .confetti {
+      position:fixed; font-size:24px; pointer-events:none; z-index:90;
+      animation:confettiBurst 1s ease-out forwards;
+    }
+    @keyframes confettiBurst {
+      0% { opacity:1; transform:translate(0,0) scale(1) rotate(0deg); }
+      100% { opacity:0; transform:translate(var(--dx), var(--dy)) scale(0.6) rotate(360deg); }
+    }
+
+    /* Modallar */
     .modal-backdrop { position:fixed; inset:0; background:rgba(6,10,30,0.88); z-index:50; display:none; align-items:flex-end; justify-content:center; }
     .modal-backdrop.open { display:flex; }
-    .modal-box { width:100%; max-width:480px; max-height:85vh; background:#16245e; border-top:4px solid #000; border-left:4px solid #000; border-right:4px solid #000; border-radius:24px 24px 0 0; padding:16px; overflow-y:auto; }
-    .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:8px; border-bottom:3px solid #000; }
-    .item-card { background:#223585; border:3px solid #000; border-radius:16px; padding:10px 12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 4px 0 #000; }
+    .modal-box { width:100%; max-width:480px; max-height:85vh; background:#16245e; border-top:4px solid #000; border-left:4px solid #000; border-right:4px solid #000; border-radius:24px 24px 0 0; padding:16px; overflow-y:auto; font-size:15px; }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:8px; border-bottom:3px solid #000; font-size:17px; }
+    .item-card { background:#223585; border:3px solid #000; border-radius:16px; padding:12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 4px 0 #000; }
     .stat-mini { background:#0f1942; border:2px solid #000; border-radius:12px; padding:8px; text-align:center; }
     .sticker-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-    .sticker-card { background:#0f1942; border:3px solid #000; border-radius:14px; padding:10px 6px; text-align:center; opacity:0.45; }
+    .sticker-card { background:#0f1942; border:3px solid #000; border-radius:14px; padding:12px 6px; text-align:center; opacity:0.45; }
     .sticker-card.unlocked { opacity:1; background:linear-gradient(180deg,#3752bd,#1f317a); box-shadow:0 4px 0 #000; }
-    input.b-input { width:100%; background:#0c1438; border:3px solid #000; border-radius:12px; padding:9px; color:#fff; font-size:13px; margin:5px 0 8px; }
-    .toast { position:fixed; top:70px; left:50%; transform:translateX(-50%); background:var(--gold); color:#000; border:3px solid #000; border-radius:14px; padding:8px 16px; font-size:13px; box-shadow:0 4px 0 #000; z-index:100; display:none; text-align:center; }
+    input.b-input { width:100%; background:#0c1438; border:3px solid #000; border-radius:12px; padding:10px; color:#fff; font-size:14px; margin:5px 0 8px; }
+    .toast { position:fixed; top:72px; left:50%; transform:translateX(-50%); background:var(--gold); color:#000; border:3px solid #000; border-radius:16px; padding:10px 18px; font-size:15px; box-shadow:0 5px 0 #000; z-index:100; display:none; text-align:center; }
   </style>
 </head>
 <body>
@@ -98,10 +153,10 @@
 
 <div class="top-hud">
   <div class="top-row">
-    <div class="rank-badge" id="rankBadge">🏆 #1 UZAY ÇAYLAĞI</div>
-    <div style="display:flex; gap:4px; align-items:center;">
-      <div class="res-pill" style="font-size:11px;"><span id="fbDot" style="width:8px;height:8px;border-radius:50%;background:#ff3b5c;display:inline-block;"></span> Evren <span id="universeLvl">1</span></div>
-      <button id="adminOpenBtn" class="b-btn btn-red" style="padding:3px 8px; font-size:11px; display:none;" onclick="openModal('adminModal')">⚙ Admin</button>
+    <div class="rank-badge" id="rankBadge">🏆 #1 GALAKTİK LİG</div>
+    <div style="display:flex; gap:5px; align-items:center;">
+      <div class="res-pill" style="font-size:13px;"><span id="fbDot" style="width:9px;height:9px;border-radius:50%;background:#ff3b5c;display:inline-block;"></span> Evren <span id="universeLvl">1</span></div>
+      <button id="adminOpenBtn" class="b-btn btn-red" style="padding:4px 10px; font-size:13px; display:none;" onclick="openModal('adminModal')">⚙ Admin</button>
     </div>
   </div>
   <div class="top-row">
@@ -124,7 +179,7 @@
 
   <div class="arcade-wrap">
     <div class="mascot">👾</div>
-    <div class="arcade-box">
+    <div class="arcade-box" id="arcadeMachine">
       <div class="machine-header">🎰 GALACTIC JACKPOT x<span id="multDisplay">1</span></div>
       <div class="reels-frame">
         <div class="reel" id="reel0">🪙</div>
@@ -149,22 +204,22 @@
   <div class="mini-ev" onclick="claimDaily()"><span>🎡</span><small>ÇARK</small></div>
   <div class="mini-ev" onclick="openModal('stickerModal')"><span>🤖</span><small>ROBOT</small></div>
   <div class="mini-ev" onclick="openModal('buildModal')"><span>🚀</span><small>ÜS KUR</small></div>
-  <div class="mini-ev" onclick="openModal('shopModal')"><span>💎</span><small>USDT PAKET</small></div>
+  <div class="mini-ev" onclick="openModal('shopModal')"><span>💎</span><small>PAKET</small></div>
   <div class="mini-ev" onclick="openModal('inviteModal')"><span>👥</span><small>+25 ⚡</small></div>
 </div>
 
 <div class="bottom-controls">
   <div class="spin-row">
-    <button class="b-btn btn-purple" style="width:66px; height:60px; flex-direction:column; font-size:13px;" onclick="toggleMult()">
+    <button class="b-btn btn-purple" style="width:74px; height:66px; flex-direction:column; font-size:16px;" onclick="toggleMult()">
       <span>⚡ x<span id="betMult">1</span></span>
-      <small style="font-size:9px;">ÇARPAN</small>
+      <small style="font-size:10px;">ÇARPAN</small>
     </button>
     <button class="spin-big" id="spinBtn" onmousedown="startAutoSpin()" onmouseup="stopAutoSpin()" ontouchstart="startAutoSpin()" ontouchend="stopAutoSpin()" onclick="doSpin()">
       <span>SPIN!</span>
-      <small>BASILI TUT: OTOMATİK SPIN (⚡<span id="spinCost">1</span>)</small>
+      <small>BASILI TUT: OTO SPIN (⚡<span id="spinCost">1</span>)</small>
     </button>
-    <button class="b-btn btn-green" style="width:66px; height:60px; flex-direction:column; font-size:11px;" onclick="openModal('inviteModal')">
-      <span style="font-size:18px;">🎁</span>
+    <button class="b-btn btn-green" style="width:74px; height:66px; flex-direction:column; font-size:14px;" onclick="openModal('inviteModal')">
+      <span style="font-size:20px;">🎁</span>
       <span>+25 ⚡</span>
     </button>
   </div>
@@ -172,100 +227,96 @@
   <div class="nav-grid">
     <div class="nav-btn" onclick="openModal('buildModal')"><span>🚀</span>Yükselt</div>
     <div class="nav-btn" onclick="openModal('leagueModal')"><span>🏆</span>Sıralama</div>
-    <div class="nav-btn" onclick="openModal('stickerModal')"><span>🃏</span>Çıkartmalar</div>
+    <div class="nav-btn" onclick="openModal('stickerModal')"><span>🃏</span>Kartlar</div>
     <div class="nav-btn" onclick="openModal('shopModal')"><span>🛒</span>Mağaza</div>
     <div class="nav-btn" onclick="openModal('inviteModal')"><span>👥</span>Davet Et</div>
   </div>
 </div>
 
 <!-- MODALLAR -->
-<div id="buildModal" class="modal-backdrop" onclick="closeOnBg(event,'buildModal')"><div class="modal-box"><div class="modal-head"><h3>🚀 Evren İnşa & Filo Yükselt</h3><button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('buildModal')">✖</button></div><div id="buildList"></div></div></div>
-<div id="leagueModal" class="modal-backdrop" onclick="closeOnBg(event,'leagueModal')"><div class="modal-box"><div class="modal-head"><h3>🏆 Canlı Galaktik Sıralama</h3><button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('leagueModal')">✖</button></div><div id="leaderboardList"></div></div></div>
-<div id="stickerModal" class="modal-backdrop" onclick="closeOnBg(event,'stickerModal')"><div class="modal-box"><div class="modal-head"><h3>🃏 Uzay Çıkartma Albümü</h3><button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('stickerModal')">✖</button></div><p style="font-size:12px;color:#cfe0ff;margin-bottom:10px;">Seti tamamla <strong>+5,000 💎</strong> kazan!</p><div class="sticker-grid" id="stickerGrid"></div></div></div>
+<div id="buildModal" class="modal-backdrop" onclick="closeOnBg(event,'buildModal')"><div class="modal-box"><div class="modal-head"><h3>🚀 Evren İnşa & Filo Yükselt</h3><button class="b-btn btn-red" style="padding:5px 12px;" onclick="closeModal('buildModal')">✖</button></div><div id="buildList"></div></div></div>
+<div id="leagueModal" class="modal-backdrop" onclick="closeOnBg(event,'leagueModal')"><div class="modal-box"><div class="modal-head"><h3>🏆 Canlı Galaktik Sıralama</h3><button class="b-btn btn-red" style="padding:5px 12px;" onclick="closeModal('leagueModal')">✖</button></div><div id="leaderboardList"></div></div></div>
+<div id="stickerModal" class="modal-backdrop" onclick="closeOnBg(event,'stickerModal')"><div class="modal-box"><div class="modal-head"><h3>🃏 Uzay Çıkartma Albümü</h3><button class="b-btn btn-red" style="padding:5px 12px;" onclick="closeModal('stickerModal')">✖</button></div><p style="font-size:14px;color:#cfe0ff;margin-bottom:10px;">Seti tamamla <strong>+5,000 💎</strong> kazan!</p><div class="sticker-grid" id="stickerGrid"></div></div></div>
 
 <div id="shopModal" class="modal-backdrop" onclick="closeOnBg(event,'shopModal')">
   <div class="modal-box">
-    <div class="modal-head"><h3>🛒 Galaktik Paket Mağazası (USDT TRC20)</h3><button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('shopModal')">✖</button></div>
+    <div class="modal-head"><h3>🛒 Galaktik Paket Mağazası (USDT)</h3><button class="b-btn btn-red" style="padding:5px 12px;" onclick="closeModal('shopModal')">✖</button></div>
     <div class="item-card" style="flex-direction:column; align-items:stretch; gap:6px;">
-      <div style="font-size:12px; color:var(--gold);">1️⃣ Resmi TRON (TRC20) Mağaza Adresi:</div>
+      <div style="font-size:14px; color:var(--gold);">1️⃣ Resmi TRON (TRC20) Mağaza Adresi:</div>
       <input id="shopTrcAddress" class="b-input" readonly />
-      <button class="b-btn btn-blue" style="padding:9px; font-size:12px;" onclick="copyTrc()">📋 TRON (TRC20) Adresini Kopyala</button>
+      <button class="b-btn btn-blue" style="padding:10px; font-size:14px;" onclick="copyTrc()">📋 TRON (TRC20) Adresini Kopyala</button>
     </div>
     <div class="item-card">
-      <div><strong>⚡ Başlangıç Enerji Paketi</strong><div style="font-size:11px; color:#6ae4ff;">+150 Spin Enerjisi & +1,000 💎</div></div>
-      <button class="b-btn btn-gold" style="padding:8px 12px; font-size:12px;" onclick="selectPack('Başlangıç Paketi (5 USDT)')">5 USDT</button>
+      <div><strong>⚡ Başlangıç Enerji Paketi</strong><div style="font-size:12px; color:#6ae4ff;">+150 Spin Enerjisi & +1,000 💎</div></div>
+      <button class="b-btn btn-gold" style="padding:10px 14px; font-size:14px;" onclick="selectPack('Başlangıç Paketi (5 USDT)')">5 USDT</button>
     </div>
     <div class="item-card">
-      <div><strong>🃏 Efsanevi Kart & Mega Enerji</strong><div style="font-size:11px; color:#e299ff;">+500 Spin Enerjisi + 3,500 💎 + 2 Kart</div></div>
-      <button class="b-btn btn-purple" style="padding:8px 12px; font-size:12px;" onclick="selectPack('Mega Paket (15 USDT)')">15 USDT</button>
+      <div><strong>🃏 Efsanevi Kart & Mega Enerji</strong><div style="font-size:12px; color:#e299ff;">+500 Spin Enerjisi + 3,500 💎 + 2 Kart</div></div>
+      <button class="b-btn btn-purple" style="padding:10px 14px; font-size:14px;" onclick="selectPack('Mega Paket (15 USDT)')">15 USDT</button>
     </div>
     <div class="item-card" style="flex-direction:column; align-items:stretch; gap:6px;">
-      <div style="font-size:12px; color:#6ef55b;">2️⃣ Ödeme Sonrası TXID / Paket Bildirimi:</div>
+      <div style="font-size:14px; color:#6ef55b;">2️⃣ Ödeme Sonrası TXID / Paket Bildirimi:</div>
       <input id="shopPackInput" class="b-input" placeholder="Seçilen Paket (örn: 5 USDT)" />
       <input id="shopTxInput" class="b-input" placeholder="TRON TXID İşlem Kodunu Yapıştır" />
-      <button class="b-btn btn-green" style="padding:10px; font-size:12px;" onclick="submitShopOrder()">✅ Siparişi Onaya Gönder</button>
+      <button class="b-btn btn-green" style="padding:11px; font-size:14px;" onclick="submitShopOrder()">✅ Siparişi Onaya Gönder</button>
     </div>
   </div>
 </div>
 
 <div id="inviteModal" class="modal-backdrop" onclick="closeOnBg(event,'inviteModal')">
   <div class="modal-box">
-    <div class="modal-head"><h3>🎁 Arkadaşını Davet Et, Enerji & Kart Kazan!</h3><button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('inviteModal')">✖</button></div>
+    <div class="modal-head"><h3>🎁 Arkadaşını Davet Et, Enerji Kazan!</h3><button class="b-btn btn-red" style="padding:5px 12px;" onclick="closeModal('inviteModal')">✖</button></div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">
-      <div class="stat-mini"><div style="font-size:10px;">1. Seviye Davet</div><div style="font-size:16px;color:var(--gold);" id="refL1Count">0</div></div>
-      <div class="stat-mini"><div style="font-size:10px;">2. Seviye Davet</div><div style="font-size:16px;color:#6ae4ff;" id="refL2Count">0</div></div>
-      <div class="stat-mini"><div style="font-size:10px;">Kazanılan Enerji</div><div style="font-size:15px;color:#6ef55b;" id="refEarnedEnergy">0 ⚡</div></div>
+      <div class="stat-mini"><div style="font-size:12px;">1. Seviye</div><div style="font-size:18px;color:var(--gold);" id="refL1Count">0</div></div>
+      <div class="stat-mini"><div style="font-size:12px;">2. Seviye</div><div style="font-size:18px;color:#6ae4ff;" id="refL2Count">0</div></div>
+      <div class="stat-mini"><div style="font-size:12px;">Kazanç</div><div style="font-size:17px;color:#6ef55b;" id="refEarnedEnergy">0 ⚡</div></div>
     </div>
     <div class="item-card" style="flex-direction:column;align-items:stretch;gap:6px;">
-      <div style="font-size:11px;">• <strong>1. Seviye Davet:</strong> Her arkadaş için <strong>+25 ⚡ Spin + 500 💎 + 1 Kart</strong></div>
-      <div style="font-size:11px;">• <strong>2. Seviye (Alt Davet):</strong> Arkadaşının davetinden <strong>+10 ⚡ Spin + 150 💎</strong></div>
-      <div style="font-size:11px;color:#6ef55b;">• <strong>Katılan Arkadaşına:</strong> Linkle girene anında <strong>+30 ⚡ Spin + 500 💎</strong></div>
+      <div style="font-size:13px;">• <strong>1. Seviye:</strong> Her arkadaş için <strong>+25 ⚡ Spin + 500 💎 + 1 Kart</strong></div>
+      <div style="font-size:13px;">• <strong>2. Seviye:</strong> Alt davetten <strong>+10 ⚡ Spin + 150 💎</strong></div>
+      <div style="font-size:13px;color:#6ef55b;">• <strong>Katılana:</strong> Anında <strong>+30 ⚡ Spin + 500 💎</strong></div>
       <input id="refLinkBox" class="b-input" readonly />
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-        <button class="b-btn btn-gold" style="padding:10px;font-size:12px;" onclick="copyRef()">📋 Linki Kopyala</button>
-        <button class="b-btn btn-blue" style="padding:10px;font-size:12px;" onclick="shareRefTg()">✈️ Telegram'da Paylaş</button>
+        <button class="b-btn btn-gold" style="padding:11px;font-size:14px;" onclick="copyRef()">📋 Kopyala</button>
+        <button class="b-btn btn-blue" style="padding:11px;font-size:14px;" onclick="shareRefTg()">✈️ Paylaş</button>
       </div>
     </div>
     <div class="item-card" style="justify-content:space-between;">
-      <span style="font-size:12px;">🏆 3 Arkadaş Mega Sandığı (<span id="milestoneProgress">0</span>/3)</span>
-      <button id="claimMilestoneBtn" class="b-btn btn-green" style="padding:6px 10px;font-size:11px;" onclick="claimRefMilestone()">+100 ⚡ Al</button>
+      <span style="font-size:14px;">🏆 3 Arkadaş Sandığı (<span id="milestoneProgress">0</span>/3)</span>
+      <button id="claimMilestoneBtn" class="b-btn btn-green" style="padding:8px 12px;font-size:13px;" onclick="claimRefMilestone()">+100 ⚡ Al</button>
     </div>
-    <div style="font-size:12px;color:var(--gold);margin:8px 0 6px;">👥 Davet Ettiğin Oyuncular:</div>
-    <div id="refFriendsList" style="font-size:12px;">Henüz davet edilen oyuncu yok.</div>
+    <div style="font-size:14px;color:var(--gold);margin:8px 0 6px;">👥 Davet Ettiğin Oyuncular:</div>
+    <div id="refFriendsList" style="font-size:13px;">Henüz davet edilen oyuncu yok.</div>
   </div>
 </div>
 
 <div id="adminModal" class="modal-backdrop" onclick="closeOnBg(event,'adminModal')">
   <div class="modal-box">
-    <div class="modal-head"><h3>⚙ Admin Kontrol Merkezi</h3><button class="b-btn btn-red" style="padding:4px 10px;" onclick="closeModal('adminModal')">✖</button></div>
+    <div class="modal-head"><h3>⚙ Admin Kontrol Merkezi</h3><button class="b-btn btn-red" style="padding:5px 12px;" onclick="closeModal('adminModal')">✖</button></div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">
-      <div class="stat-mini"><div style="font-size:10px;">Toplam Oyuncu</div><div style="font-size:15px;color:var(--gold);" id="admTotalUsers">0</div></div>
-      <div class="stat-mini"><div style="font-size:10px;">Toplam Davet</div><div style="font-size:15px;color:#6ef55b;" id="admTotalRefs">0</div></div>
-      <div class="stat-mini"><div style="font-size:10px;">Bekleyen Sipariş</div><div style="font-size:15px;color:#6ae4ff;" id="admPendOrders">0</div></div>
+      <div class="stat-mini"><div style="font-size:12px;">Oyuncu</div><div style="font-size:18px;color:var(--gold);" id="admTotalUsers">0</div></div>
+      <div class="stat-mini"><div style="font-size:12px;">Davet</div><div style="font-size:18px;color:#6ef55b;" id="admTotalRefs">0</div></div>
+      <div class="stat-mini"><div style="font-size:12px;">Sipariş</div><div style="font-size:18px;color:#6ae4ff;" id="admPendOrders">0</div></div>
     </div>
-
     <div class="item-card" style="flex-direction:column;align-items:stretch;">
-      <div style="font-size:12px;color:var(--gold);">🤖 Bot Referans Linki & Cüzdan Ayarları</div>
-      <input id="cfgBotInput" class="b-input" placeholder="Bot Kullanıcı Adı (@ olmadan, örn: NexaStar_bot)" />
+      <div style="font-size:14px;color:var(--gold);">🤖 Bot & Cüzdan Ayarları</div>
+      <input id="cfgBotInput" class="b-input" placeholder="Bot Kullanıcı Adı (@ olmadan)" />
       <input id="cfgAppInput" class="b-input" placeholder="Mini App Kısa Adı (örn: app)" />
-      <input id="cfgTrcInput" class="b-input" placeholder="TRON (TRC20) Cüzdan Adresiniz (T...)" />
-      <button class="b-btn btn-green" style="padding:9px;font-size:12px;" onclick="saveAdminSettings()">💾 Tüm Ayarları Kaydet</button>
+      <input id="cfgTrcInput" class="b-input" placeholder="TRON (TRC20) Cüzdan Adresiniz" />
+      <button class="b-btn btn-green" style="padding:10px;font-size:14px;" onclick="saveAdminSettings()">💾 Ayarları Kaydet</button>
     </div>
-
     <div class="item-card" style="flex-direction:column;align-items:stretch;">
-      <div style="font-size:12px;color:var(--gold);">🎁 Oyuncuya Enerji / Gem Gönder</div>
+      <div style="font-size:14px;color:var(--gold);">🎁 Oyuncuya Enerji / Gem Gönder</div>
       <input id="admTargetUid" class="b-input" placeholder="Kullanıcı Telegram ID" />
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
         <input id="admAddEnergy" class="b-input" type="number" placeholder="+ Enerji (⚡)" />
         <input id="admAddGem" class="b-input" type="number" placeholder="+ Gem (💎)" />
       </div>
-      <button class="b-btn btn-purple" style="padding:9px;font-size:12px;" onclick="adminSendBonus()">🚀 Paketi Tanımla</button>
+      <button class="b-btn btn-purple" style="padding:10px;font-size:14px;" onclick="adminSendBonus()">🚀 Paketi Tanımla</button>
     </div>
-
-    <div style="font-size:12px;color:#6ae4ff;margin:8px 0 4px;">🛒 Bekleyen USDT Paket Siparişleri:</div>
+    <div style="font-size:14px;color:#6ae4ff;margin:8px 0 4px;">🛒 Bekleyen USDT Paket Siparişleri:</div>
     <div id="adminOrdersList"></div>
-
-    <div style="font-size:12px;color:var(--gold);margin:8px 0 4px;">👥 Kayıtlı Oyuncular (Tıkla ID Seç):</div>
+    <div style="font-size:14px;color:var(--gold);margin:8px 0 4px;">👥 Kayıtlı Oyuncular (Tıkla ID Seç):</div>
     <div id="adminUsersList"></div>
   </div>
 </div>
@@ -309,18 +360,41 @@
     ]
   };
 
-  let appConfig = {
-    trcAddress: 'TYourTronTRC20AddressHere',
-    botUser: 'NexaStarArcade_bot',
-    appName: 'app'
-  };
-
+  let appConfig = { trcAddress: 'TYourTronTRC20AddressHere', botUser: 'NexaStarArcade_bot', appName: 'app' };
   let betMult = 1;
   let isSpinning = false;
   let autoTimer = null;
 
   function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._tTimer); window._tTimer = setTimeout(() => t.style.display = 'none', 2400); }
   function haptic(type = 'medium') { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type); }
+
+  function celebrateWin(label) {
+    const machine = document.getElementById('arcadeMachine');
+    machine.classList.remove('win-shake');
+    void machine.offsetWidth;
+    machine.classList.add('win-shake');
+
+    const pop = document.createElement('div');
+    pop.className = 'win-pop';
+    pop.textContent = label;
+    document.body.appendChild(pop);
+    setTimeout(() => pop.remove(), 1100);
+
+    const icons = ['🪙', '💎', '⚡', '🌟', '🎉'];
+    for (let i = 0; i < 16; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.textContent = icons[i % icons.length];
+      c.style.left = '50%';
+      c.style.top = '45%';
+      const angle = (Math.PI * 2 * i) / 16;
+      const dist = 90 + Math.random() * 90;
+      c.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+      c.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 1000);
+    }
+  }
 
   function toggleMult() { const s = [1, 2, 3, 5]; betMult = s[(s.indexOf(betMult) + 1) % s.length]; renderUI(); }
   function startAutoSpin() { autoTimer = setInterval(() => { if (!isSpinning) doSpin(); }, 950); }
@@ -350,9 +424,7 @@
 
     const cleanBot = (appConfig.botUser || 'NexaStarArcade_bot').replace(/^@/, '');
     const cleanApp = (appConfig.appName || '').trim();
-    const refUrl = cleanApp
-      ? `https://${TG_HOST}/${cleanBot}/${cleanApp}?startapp=ref_${uid}`
-      : `https://${TG_HOST}/${cleanBot}?start=ref_${uid}`;
+    const refUrl = cleanApp ? `https://${TG_HOST}/${cleanBot}/${cleanApp}?startapp=ref_${uid}` : `https://${TG_HOST}/${cleanBot}?start=ref_${uid}`;
 
     document.getElementById('shopTrcAddress').value = appConfig.trcAddress;
     document.getElementById('refLinkBox').value = refUrl;
@@ -362,11 +434,11 @@
 
     const availM = Math.floor((state.refL1 || 0) / 3) - (state.refMilestonesClaimed || 0);
     document.getElementById('milestoneProgress').textContent = (state.refL1 || 0) % 3;
-    document.getElementById('claimMilestoneBtn').textContent = availM > 0 ? `🎁 Sandığı Aç (${availM}x)` : '+100 ⚡ Al';
+    document.getElementById('claimMilestoneBtn').textContent = availM > 0 ? `🎁 Aç (${availM}x)` : '+100 ⚡ Al';
 
     const fList = document.getElementById('refFriendsList');
     if (state.refList && state.refList.length > 0) {
-      fList.innerHTML = state.refList.map(f => `<div class="item-card" style="padding:7px 10px;margin-bottom:6px;"><span>👤 ${f.name}</span><span style="color:#6ef55b;">+25 ⚡ & +500 💎</span></div>`).join('');
+      fList.innerHTML = state.refList.map(f => `<div class="item-card" style="padding:8px 10px;margin-bottom:6px;"><span>👤 ${f.name}</span><span style="color:#6ef55b;">+25 ⚡ & +500 💎</span></div>`).join('');
     }
     renderLeftDock();
   }
@@ -380,53 +452,59 @@
     const reels = [document.getElementById('reel0'), document.getElementById('reel1'), document.getElementById('reel2')];
     reels.forEach(r => r.classList.add('spin-anim'));
 
+    const finalR = [symbols[Math.floor(Math.random() * symbols.length)], symbols[Math.floor(Math.random() * symbols.length)], symbols[Math.floor(Math.random() * symbols.length)]];
+    if (Math.random() < 0.36) { finalR[1] = finalR[0]; finalR[2] = finalR[0]; }
+
     let ticks = 0;
     const anim = setInterval(() => {
-      reels.forEach(r => r.textContent = symbols[Math.floor(Math.random() * symbols.length)]);
+      if (ticks < 6) reels[0].textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      else { reels[0].classList.remove('spin-anim'); reels[0].textContent = finalR[0]; }
+
+      if (ticks < 9) reels[1].textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      else { reels[1].classList.remove('spin-anim'); reels[1].textContent = finalR[1]; }
+
+      if (ticks < 12) reels[2].textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      else {
+        reels[2].classList.remove('spin-anim');
+        reels[2].textContent = finalR[2];
+        clearInterval(anim);
+        finishSpin(finalR);
+      }
       ticks++;
-      if (ticks > 9) { clearInterval(anim); reels.forEach(r => r.classList.remove('spin-anim')); finishSpin(reels, symbols); }
-    }, 60);
+    }, 55);
   }
 
-  function finishSpin(reels, symbols) {
-    const r = [symbols[Math.floor(Math.random() * symbols.length)], symbols[Math.floor(Math.random() * symbols.length)], symbols[Math.floor(Math.random() * symbols.length)]];
-    if (Math.random() < 0.36) { r[1] = r[0]; r[2] = r[0]; }
-    reels.forEach((el, i) => el.textContent = r[i]);
-
+  function finishSpin(r) {
     if (r[0] === r[1] && r[1] === r[2]) {
       haptic('heavy');
-      if (r[0] === '🪙') { const w = 1500 * betMult; state.nexaCoin += w; toast(`🎉 MEGA ALTIN! +${w.toLocaleString()} 🪙`); }
-      else if (r[0] === '💎') { const w = 120 * betMult; state.gems += w; toast(`💎 ELMAS YAĞMURU! +${w} 💎`); }
-      else if (r[0] === '⚡') { const w = 10 * betMult; state.energy += w; toast(`⚡ ENERJİ PATLAMASI! +${w} ⚡`); }
+      if (r[0] === '🪙') { const w = 1500 * betMult; state.nexaCoin += w; celebrateWin(`+${w.toLocaleString()} 🪙`); }
+      else if (r[0] === '💎') { const w = 120 * betMult; state.gems += w; celebrateWin(`+${w} 💎`); }
+      else if (r[0] === '⚡') { const w = 10 * betMult; state.energy += w; celebrateWin(`+${w} ⚡`); }
       else if (r[0] === '🃏') { unlockRandomSticker(); }
-      else { const w = 2500 * betMult; state.nexaCoin += w; toast(`🛸 UZAY BASKINI! +${w.toLocaleString()} 🪙`); }
+      else { const w = 2500 * betMult; state.nexaCoin += w; celebrateWin(`JACKPOT +${w.toLocaleString()} 🪙`); }
     } else { state.nexaCoin += 150 * betMult; }
 
-    if (state.spinCount % 10 === 0) { state.gems += 100; toast('🎁 10 Spin Sandığı Açıldı! +100 💎'); }
+    if (state.spinCount % 10 === 0) { state.gems += 100; celebrateWin('SANDIK +100 💎!'); }
     isSpinning = false; renderUI(); saveDB();
   }
 
   function unlockRandomSticker() {
     const unowned = ALL_STICKERS.filter(s => !state.stickers.includes(s.id));
-    if (unowned.length === 0) { state.gems += 300; return toast('🃏 Tüm kartlar tamam! +300 💎 bonus!'); }
+    if (unowned.length === 0) { state.gems += 300; return celebrateWin('+300 💎 BONUS!'); }
     const pick = unowned[Math.floor(Math.random() * unowned.length)];
-    state.stickers.push(pick.id); toast(`🃏 YENİ KART: ${pick.icon} ${pick.name}!`);
+    state.stickers.push(pick.id); celebrateWin(`YENİ KART ${pick.icon}!`);
   }
 
-  function claimDaily() { haptic('medium'); state.energy += 15; state.gems += 50; toast('🎁 +15 ⚡ Enerji & +50 💎 Eklendi!'); renderUI(); saveDB(); }
+  function claimDaily() { haptic('medium'); state.energy += 15; state.gems += 50; celebrateWin('+15 ⚡ & +50 💎!'); renderUI(); saveDB(); }
   function copyTrc() { navigator.clipboard.writeText(appConfig.trcAddress); toast('📋 TRON (TRC20) Adresi Kopyalandı!'); }
-  function selectPack(pName) { document.getElementById('shopPackInput').value = pName; toast(`✅ ${pName} seçildi! Ödeme sonrası TXID girin.`); }
+  function selectPack(pName) { document.getElementById('shopPackInput').value = pName; toast(`✅ ${pName} seçildi!`); }
 
   async function submitShopOrder() {
     const pack = document.getElementById('shopPackInput').value.trim();
     const tx = document.getElementById('shopTxInput').value.trim();
     if (!pack || !tx) return toast('Paket seçin ve TXID kodunu girin!');
-    await fetch(`${FIREBASE_URL}/tycoon_game/shop_orders.json`, {
-      method: 'POST',
-      body: JSON.stringify({ uid, name: state.name, pack, tx, status: 'pending', time: Date.now() })
-    });
-    toast('✅ Paket siparişiniz onaya gönderildi!');
-    document.getElementById('shopTxInput').value = '';
+    await fetch(`${FIREBASE_URL}/tycoon_game/shop_orders.json`, { method: 'POST', body: JSON.stringify({ uid, name: state.name, pack, tx, status: 'pending', time: Date.now() }) });
+    toast('✅ Siparişiniz onaya gönderildi!'); document.getElementById('shopTxInput').value = '';
   }
 
   function openModal(id) {
@@ -443,7 +521,7 @@
     const list = document.getElementById('buildList'); list.innerHTML = '';
     state.buildings.forEach((b, i) => {
       const cost = Math.round(b.cost * Math.pow(1.4, b.lvl));
-      list.innerHTML += `<div class="item-card"><div><strong>${b.icon} ${b.name} (Lv.${b.lvl})</strong></div><button class="b-btn btn-gold" style="padding:8px 12px;font-size:12px;" onclick="upgradeBuilding(${i},${cost})">İnşa Et (${cost} 🪙)</button></div>`;
+      list.innerHTML += `<div class="item-card"><div><strong>${b.icon} ${b.name} (Lv.${b.lvl})</strong></div><button class="b-btn btn-gold" style="padding:9px 14px;font-size:13px;" onclick="upgradeBuilding(${i},${cost})">İnşa (${cost} 🪙)</button></div>`;
     });
   }
 
@@ -452,7 +530,7 @@
     state.nexaCoin -= cost; state.buildings[i].lvl += 1; haptic('medium');
     if (state.buildings.every(b => b.lvl >= state.universe * 3)) {
       state.universe += 1; state.energy += 100; state.gems += 1000; unlockRandomSticker();
-      toast(`🌌 YENİ EVRENE GEÇTİN! Evren ${state.universe} (+100 ⚡ & +1,000 💎)`);
+      celebrateWin(`EVREN ${state.universe}! +100 ⚡`);
     } else { toast(`🚀 ${state.buildings[i].name} Lv.${state.buildings[i].lvl} oldu!`); }
     renderBuildModal(); renderUI(); saveDB();
   }
@@ -460,7 +538,7 @@
   function renderStickers() {
     document.getElementById('stickerGrid').innerHTML = ALL_STICKERS.map(s => {
       const has = state.stickers.includes(s.id);
-      return `<div class="sticker-card ${has ? 'unlocked' : ''}"><div style="font-size:34px;">${has ? s.icon : '❓'}</div><div style="font-size:11px;margin-top:4px;">${s.name}</div></div>`;
+      return `<div class="sticker-card ${has ? 'unlocked' : ''}"><div style="font-size:38px;">${has ? s.icon : '❓'}</div><div style="font-size:12px;margin-top:4px;">${s.name}</div></div>`;
     }).join('');
   }
 
@@ -472,7 +550,7 @@
       const sorted = Object.values(data).sort((a, b) => (b.nexaCoin || 0) - (a.nexaCoin || 0));
       const myRank = sorted.findIndex(u => String(u.uid) === uid) + 1;
       if (myRank > 0) document.getElementById('rankBadge').textContent = `🏆 #${myRank} GALAKTİK LİG`;
-      box.innerHTML = sorted.slice(0, 20).map((u, idx) => `<div class="item-card" style="padding:8px 10px;"><span><strong>#${idx + 1}</strong> ${u.name || 'Oyuncu'}</span><span style="color:var(--gold);">🪙 ${Math.floor(u.nexaCoin || 0).toLocaleString()}</span></div>`).join('');
+      box.innerHTML = sorted.slice(0, 20).map((u, idx) => `<div class="item-card" style="padding:10px;"><span><strong>#${idx + 1}</strong> ${u.name || 'Oyuncu'}</span><span style="color:var(--gold);">🪙 ${Math.floor(u.nexaCoin || 0).toLocaleString()}</span></div>`).join('');
     } catch (e) { box.innerHTML = 'Sıralama yüklenemedi.'; }
   }
 
@@ -488,7 +566,7 @@
     if (avail <= 0) return toast('Sandık için 3 yeni arkadaş davet et!');
     state.refMilestonesClaimed = (state.refMilestonesClaimed || 0) + avail;
     state.energy += avail * 100; state.gems += avail * 1000; unlockRandomSticker();
-    toast(`🎉 ${avail}x Süper Sandık Açıldı (+100 ⚡)!`); renderUI(); saveDB();
+    celebrateWin(`+${avail * 100} ⚡ SANDIK!`); renderUI(); saveDB();
   }
 
   async function processReferral(inviterId) {
@@ -498,7 +576,7 @@
       const inv = await res.json();
       if (!inv) return;
       state.referredBy = inviterId; state.energy += 30; state.gems += 500;
-      toast('🎁 Davet Bonusu: +30 ⚡ Enerji & +500 💎 Eklendi!');
+      celebrateWin('DAVET +30 ⚡ & +500 💎!');
       const list = Array.isArray(inv.refList) ? inv.refList : [];
       list.unshift({ uid, name: state.name, time: Date.now() });
       await fetch(`${FIREBASE_URL}/tycoon_game/players/${inviterId}.json`, {
@@ -521,8 +599,7 @@
     appConfig.appName = aVal;
     if (tVal) appConfig.trcAddress = tVal;
     await fetch(`${FIREBASE_URL}/tycoon_game/config.json`, { method: 'PATCH', body: JSON.stringify(appConfig) });
-    toast('💾 Bot ve Cüzdan Ayarları Kaydedildi!');
-    renderUI();
+    toast('💾 Bot ve Cüzdan Ayarları Kaydedildi!'); renderUI();
   }
 
   async function adminSendBonus() {
@@ -541,50 +618,24 @@
     await fetch(`${FIREBASE_URL}/tycoon_game/shop_orders/${key}.json`, { method: 'PATCH', body: JSON.stringify({ status: 'approved' }) });
     const r = await fetch(`${FIREBASE_URL}/tycoon_game/players/${targetUid}.json`);
     const u = await r.json();
-    if (u) {
-      await fetch(`${FIREBASE_URL}/tycoon_game/players/${targetUid}.json`, {
-        method: 'PATCH',
-        body: JSON.stringify({ energy: (u.energy || 0) + 150, gems: (u.gems || 0) + 1000 })
-      });
-    }
-    toast('✅ Sipariş onaylandı ve enerji yüklendi!');
-    loadAdminData();
+    if (u) await fetch(`${FIREBASE_URL}/tycoon_game/players/${targetUid}.json`, { method: 'PATCH', body: JSON.stringify({ energy: (u.energy || 0) + 150, gems: (u.gems || 0) + 1000 }) });
+    toast('✅ Sipariş onaylandı!'); loadAdminData();
   }
 
   async function loadAdminData() {
     document.getElementById('cfgBotInput').value = appConfig.botUser || '';
     document.getElementById('cfgAppInput').value = appConfig.appName || '';
     document.getElementById('cfgTrcInput').value = appConfig.trcAddress || '';
-
-    const [r, oR] = await Promise.all([
-      fetch(`${FIREBASE_URL}/tycoon_game/players.json`),
-      fetch(`${FIREBASE_URL}/tycoon_game/shop_orders.json`)
-    ]);
-    const users = (await r.json()) || {};
-    const orders = (await oR.json()) || {};
-
-    const keys = Object.keys(users);
-    document.getElementById('admTotalUsers').textContent = keys.length;
-    let totRefs = 0; keys.forEach(k => totRefs += (users[k].refL1 || 0));
-    document.getElementById('admTotalRefs').textContent = totRefs;
-
-    const ordBox = document.getElementById('adminOrdersList'); ordBox.innerHTML = '';
-    let pCount = 0;
+    const [r, oR] = await Promise.all([fetch(`${FIREBASE_URL}/tycoon_game/players.json`), fetch(`${FIREBASE_URL}/tycoon_game/shop_orders.json`)]);
+    const users = (await r.json()) || {}; const orders = (await oR.json()) || {};
+    const keys = Object.keys(users); document.getElementById('admTotalUsers').textContent = keys.length;
+    let totRefs = 0; keys.forEach(k => totRefs += (users[k].refL1 || 0)); document.getElementById('admTotalRefs').textContent = totRefs;
+    const ordBox = document.getElementById('adminOrdersList'); ordBox.innerHTML = ''; let pCount = 0;
     Object.entries(orders).forEach(([k, o]) => {
-      if (o && o.status === 'pending') {
-        pCount++;
-        ordBox.innerHTML += `<div class="item-card" style="font-size:11px;">
-          <div><strong>${o.name} (${o.uid})</strong><div>${o.pack} • TX: ${o.tx}</div></div>
-          <button class="b-btn btn-green" style="padding:5px 8px;" onclick="approveShopOrder('${k}','${o.uid}')">Teslim Et</button>
-        </div>`;
-      }
+      if (o && o.status === 'pending') { pCount++; ordBox.innerHTML += `<div class="item-card" style="font-size:12px;"><div><strong>${o.name} (${o.uid})</strong><div>${o.pack} • TX: ${o.tx}</div></div><button class="b-btn btn-green" style="padding:6px 10px;" onclick="approveShopOrder('${k}','${o.uid}')">Teslim Et</button></div>`; }
     });
     document.getElementById('admPendOrders').textContent = pCount;
-
-    document.getElementById('adminUsersList').innerHTML = keys.slice(0, 30).map(id => {
-      const u = users[id];
-      return `<div class="item-card" style="font-size:11px;padding:7px 10px;" onclick="document.getElementById('admTargetUid').value='${id}'"><span>👤 ${u.name || 'Oyuncu'} (${id})</span><span>⚡ ${Math.floor(u.energy || 0)} | 👥 ${u.refL1 || 0}</span></div>`;
-    }).join('');
+    document.getElementById('adminUsersList').innerHTML = keys.slice(0, 30).map(id => { const u = users[id]; return `<div class="item-card" style="font-size:12px;padding:8px 10px;" onclick="document.getElementById('admTargetUid').value='${id}'"><span>👤 ${u.name || 'Oyuncu'} (${id})</span><span>⚡ ${Math.floor(u.energy || 0)} | 👥 ${u.refL1 || 0}</span></div>`; }).join('');
   }
 
   async function loadDB() {
@@ -592,7 +643,6 @@
       const cR = await fetch(`${FIREBASE_URL}/tycoon_game/config.json`);
       const cD = await cR.json();
       if (cD) appConfig = { ...appConfig, ...cD };
-
       const r = await fetch(`${FIREBASE_URL}/tycoon_game/players/${uid}.json`);
       const d = await r.json();
       if (d) { state = { ...state, ...d }; } else { if (incomingRef) await processReferral(incomingRef); await saveDB(); }
