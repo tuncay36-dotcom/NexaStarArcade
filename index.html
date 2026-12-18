@@ -9,8 +9,6 @@
   <style>
     :root {
       --bg: #0b0f29;
-      --card: #151b42;
-      --card2: #1d2559;
       --gold: #ffd43b;
       --gold2: #f59f00;
       --machine: #4cd137;
@@ -22,11 +20,11 @@
       --red: #ff3b5c;
       --red2: #b80f2c;
       --sky1: #1e2761;
-      --sky2: #0b0f29;
+      --sky2: #070a1f;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
-      background: radial-gradient(circle at top, #3c6ee8, var(--sky1) 45%, var(--sky2) 95%);
+      background: radial-gradient(circle at 50% 15%, #3c6ee8 0%, var(--sky1) 42%, var(--sky2) 95%);
       color: #fff;
       min-height: 100vh;
       display: flex;
@@ -34,7 +32,57 @@
       justify-content: space-between;
       overflow-x: hidden;
       padding-bottom: 78px;
+      position: relative;
     }
+
+    /* Arka Plan Yıldızları & Uçan Uzay Şekilleri */
+    #spaceCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .floating-shapes {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .f-shape {
+      position: absolute;
+      bottom: -60px;
+      font-size: 26px;
+      opacity: 0.75;
+      filter: drop-shadow(0 0 10px rgba(255, 212, 59, 0.5));
+      animation: riseAndSpin linear infinite;
+    }
+    @keyframes riseAndSpin {
+      0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 0; }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.85; }
+      100% { transform: translateY(-115vh) rotate(360deg) scale(1.2); opacity: 0; }
+    }
+
+    /* Uçan Kazanç Metinleri (+100 🪙 vb.) */
+    .pop-reward {
+      position: fixed;
+      font-size: 20px;
+      color: var(--gold);
+      text-shadow: 0 3px 0 #000, 0 0 12px rgba(255, 212, 59, 0.9);
+      pointer-events: none;
+      z-index: 150;
+      animation: popUp 1.1s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+    @keyframes popUp {
+      0% { transform: translate(-50%, 0) scale(0.5); opacity: 0; }
+      25% { transform: translate(-50%, -25px) scale(1.2); opacity: 1; }
+      100% { transform: translate(-50%, -95px) scale(0.95); opacity: 0; }
+    }
+
+    .topbar, .stats-row, .weekly-banner, .stage { position: relative; z-index: 5; }
     .topbar {
       padding: 10px 12px 6px;
       display: flex;
@@ -52,8 +100,9 @@
       align-items: center;
       gap: 5px;
       cursor: pointer;
+      backdrop-filter: blur(4px);
     }
-    .badge.vip { border-color: var(--gold); color: var(--gold); }
+    .badge.vip { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 12px rgba(255, 212, 59, 0.4); }
     .stats-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -67,23 +116,21 @@
       padding: 7px 8px;
       text-align: center;
       font-size: 14px;
-      box-shadow: 0 4px 0 rgba(0,0,0,0.4);
+      box-shadow: 0 4px 0 rgba(0,0,0,0.45);
+      transition: transform 0.15s;
     }
+    .stat-box.bump { transform: scale(1.12); border-color: var(--gold); }
     .weekly-banner {
       margin: 6px 12px;
-      background: linear-gradient(180deg, #252e6e, #151b42);
+      background: linear-gradient(180deg, rgba(37, 46, 110, 0.9), rgba(21, 27, 66, 0.9));
       border: 2px solid #f59f00;
       border-radius: 14px;
       padding: 8px 10px;
       text-align: center;
       font-size: 11px;
+      box-shadow: 0 4px 14px rgba(245, 159, 0, 0.2);
     }
-    .weekly-prizes {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 5px;
-    }
+    .weekly-prizes { display: flex; justify-content: center; gap: 6px; margin-top: 5px; }
     .prize-pill {
       background: #0b0f29;
       border: 1px solid #4857b0;
@@ -98,15 +145,39 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 8px 14px;
+      padding: 6px 14px;
+    }
+    .ufo-wrap {
       position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 2px;
     }
     .ufo {
-      font-size: 56px;
-      filter: drop-shadow(0 8px 14px rgba(0,0,0,0.5));
-      animation: float 2.6s ease-in-out infinite;
+      font-size: 62px;
+      filter: drop-shadow(0 10px 18px rgba(106, 228, 255, 0.55));
+      animation: ufoHover 2.4s ease-in-out infinite;
     }
-    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .ufo-beam {
+      position: absolute;
+      top: 48px;
+      width: 90px;
+      height: 55px;
+      background: linear-gradient(180deg, rgba(106, 228, 255, 0.35), transparent);
+      clip-path: polygon(25% 0%, 75% 0%, 100% 100%, 0% 100%);
+      pointer-events: none;
+      animation: beamPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes ufoHover {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-10px) rotate(3deg); }
+    }
+    @keyframes beamPulse {
+      0%, 100% { opacity: 0.45; transform: scaleX(0.95); }
+      50% { opacity: 0.9; transform: scaleX(1.08); }
+    }
+
     .slot-machine {
       width: 100%;
       max-width: 360px;
@@ -114,8 +185,16 @@
       border: 4px solid #ffd43b;
       border-radius: 24px;
       padding: 12px;
-      box-shadow: 0 10px 0 #0a0e26, 0 0 25px rgba(255, 212, 59, 0.25);
-      margin: 8px 0;
+      box-shadow: 0 10px 0 #0a0e26, 0 0 28px rgba(255, 212, 59, 0.32);
+      margin: 6px 0;
+      transition: transform 0.1s;
+    }
+    .slot-machine.shake { animation: machineShake 0.35s ease-in-out; }
+    @keyframes machineShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px) rotate(-1deg); }
+      50% { transform: translateX(6px) rotate(1deg); }
+      75% { transform: translateX(-4px); }
     }
     .slot-header {
       text-align: center;
@@ -132,18 +211,35 @@
       padding: 10px;
       border-radius: 16px;
       border: 3px solid #4252ad;
+      overflow: hidden;
     }
     .reel {
       background: linear-gradient(180deg, #1b2354, #101538);
       border: 2px solid #354396;
       border-radius: 12px;
-      height: 76px;
+      height: 78px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 38px;
-      text-shadow: 0 3px 6px rgba(0,0,0,0.6);
+      font-size: 40px;
+      text-shadow: 0 3px 8px rgba(0,0,0,0.7);
+      transition: transform 0.15s;
     }
+    .reel.spinning {
+      animation: reelBlur 0.12s linear infinite;
+      border-color: var(--gold);
+    }
+    .reel.win-glow {
+      border-color: #6ef55b;
+      box-shadow: 0 0 18px rgba(110, 245, 91, 0.8);
+      transform: scale(1.06);
+    }
+    @keyframes reelBlur {
+      0% { transform: translateY(-10px) scaleY(1.15); filter: blur(1.5px); }
+      50% { transform: translateY(10px) scaleY(1.15); filter: blur(1.5px); }
+      100% { transform: translateY(0) scaleY(1); filter: blur(0); }
+    }
+
     .chest-bar {
       margin-top: 10px;
       background: #0b0f29;
@@ -187,17 +283,22 @@
       max-width: 360px;
       margin-top: 8px;
     }
-    .spin-btn { flex: 1; padding: 15px; font-size: 18px; border-radius: 18px; }
+    .spin-btn { flex: 1; padding: 15px; font-size: 18px; border-radius: 18px; animation: pulseSpin 2s infinite; }
+    @keyframes pulseSpin {
+      0%, 100% { box-shadow: 0 5px 0 var(--machine-dark), 0 0 12px rgba(76, 209, 55, 0.35); }
+      50% { box-shadow: 0 5px 0 var(--machine-dark), 0 0 24px rgba(110, 245, 91, 0.8); }
+    }
     .mult-btn { width: 82px; font-size: 15px; border-radius: 18px; }
     .bottom-nav {
       position: fixed;
       bottom: 0; left: 0; right: 0;
-      background: #0d1233;
+      background: rgba(13, 18, 51, 0.95);
       border-top: 2px solid #2f3b82;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       padding: 6px 4px;
       z-index: 50;
+      backdrop-filter: blur(6px);
     }
     .nav-item {
       background: none;
@@ -233,21 +334,17 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      animation: slideUp 0.22s ease-out;
     }
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     .modal-head { display: flex; justify-content: space-between; align-items: center; font-size: 17px; }
     .close-btn { background: var(--red); border: none; color: #fff; width: 30px; height: 30px; border-radius: 50%; font-size: 16px; cursor: pointer; }
-    .card-box {
-      background: #0c102b;
-      border: 2px solid #2c387d;
-      border-radius: 14px;
-      padding: 10px;
-      font-size: 13px;
-    }
+    .card-box { background: #0c102b; border: 2px solid #2c387d; border-radius: 14px; padding: 10px; font-size: 13px; }
     .ref-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
     .ref-stat { background: #0c102b; border: 2px solid #2e3b85; border-radius: 12px; padding: 8px 4px; }
     .ref-stat.green { border-color: var(--machine); color: #6ef55b; }
     .ref-stat b { display: block; font-size: 18px; margin-top: 2px; }
-    input.field {
+    input.field, select.field {
       width: 100%;
       background: #080b1f;
       border: 2px solid #3c4ca8;
@@ -276,6 +373,8 @@
   </style>
 </head>
 <body>
+  <canvas id="spaceCanvas"></canvas>
+  <div id="floatingShapes" class="floating-shapes"></div>
   <div id="toast" class="toast"></div>
 
   <div>
@@ -289,9 +388,9 @@
     </div>
 
     <div class="stats-row">
-      <div class="stat-box">🪙 <span id="coinsVal">1,000</span></div>
-      <div class="stat-box">💎 <span id="gemsVal">250</span></div>
-      <div class="stat-box">⚡ <span id="energyVal">50</span>/50</div>
+      <div id="boxCoins" class="stat-box">🪙 <span id="coinsVal">1,000</span></div>
+      <div id="boxGems" class="stat-box">💎 <span id="gemsVal">250</span></div>
+      <div id="boxEnergy" class="stat-box">⚡ <span id="energyVal">50</span>/50</div>
     </div>
 
     <div class="weekly-banner">
@@ -305,8 +404,11 @@
   </div>
 
   <div class="stage">
-    <div class="ufo">🛸</div>
-    <div class="slot-machine">
+    <div class="ufo-wrap">
+      <div class="ufo">🛸</div>
+      <div class="ufo-beam"></div>
+    </div>
+    <div id="slotMachineBox" class="slot-machine">
       <div class="slot-header">🎰 GALACTIC JACKPOT x<span id="multLabel">1</span></div>
       <div class="reels">
         <div id="r1" class="reel">🪙</div>
@@ -460,7 +562,80 @@
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
 
-    // 1. Hem initDataUnsafe hem de URL Hash (#tgWebAppData) üzerinden start_param yakalama
+    // 1. Arka Plan Kayan Yıldız Animasyonu (Canvas)
+    (function initStarfield() {
+      const canvas = document.getElementById('spaceCanvas');
+      const ctx = canvas.getContext('2d');
+      let w, h, stars = [];
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        stars = Array.from({ length: 65 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2 + 0.6,
+          s: Math.random() * 0.7 + 0.25,
+          a: Math.random() * 0.7 + 0.3
+        }));
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (const st of stars) {
+          st.y -= st.s;
+          if (st.y < -5) { st.y = h + 5; st.x = Math.random() * w; }
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${st.a})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // 2. Ekranda Süzülen Uçan Şekiller (Gezegen, Yıldız, Coin, Elmas, Roket)
+    (function startFloatingShapes() {
+      const box = document.getElementById('floatingShapes');
+      const icons = ["🪐", "⭐", "💎", "🪙", "🚀", "☄️", "✨", "🛸"];
+      function spawnShape() {
+        const el = document.createElement('div');
+        el.className = 'f-shape';
+        el.innerText = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left = (Math.random() * 92 + 2) + '%';
+        const dur = (Math.random() * 6 + 7).toFixed(1);
+        el.style.animationDuration = dur + 's';
+        el.style.fontSize = (Math.floor(Math.random() * 14) + 20) + 'px';
+        box.appendChild(el);
+        setTimeout(() => el.remove(), dur * 1000);
+      }
+      for (let i = 0; i < 8; i++) setTimeout(spawnShape, i * 650);
+      setInterval(spawnShape, 1300);
+    })();
+
+    // Ekrana Fırlayan Kazanç Efekti
+    function spawnPopReward(text, color) {
+      const el = document.createElement('div');
+      el.className = 'pop-reward';
+      el.innerText = text;
+      if (color) el.style.color = color;
+      el.style.left = (45 + Math.random() * 10) + '%';
+      el.style.top = '48%';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1150);
+    }
+
+    function bumpStat(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('bump');
+      void el.offsetWidth;
+      el.classList.add('bump');
+      setTimeout(() => el.classList.remove('bump'), 220);
+    }
+
+    // Referans Parametresi Okuma
     function getStartParam() {
       try {
         if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
@@ -562,7 +737,6 @@
       document.getElementById('p3Val').innerText = appConfig.p3 || 100;
       document.getElementById('trcAddrInput').value = appConfig.trc20 || "";
 
-      // Referans ekranı güncellemeleri
       const baseBot = (appConfig.botUrl || DEFAULT_BOT_URL).split('?')[0].replace(/\/$/, '');
       document.getElementById('refLinkInput').value = `${baseBot}?startapp=ref_${uid}`;
       document.getElementById('refL1').innerText = player.refL1 || 0;
@@ -575,7 +749,6 @@
         ? names.map(n => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #1e2759;"><span>👤 ${n}</span><span style="color:#6ef55b;">+25 ⚡ & %10 VIP</span></div>`).join('')
         : "Henüz davet edilen üye yok.";
 
-      // Build maliyetleri
       const b1Lv = player.b1 || 1;
       const b2Lv = player.b2 || 0;
       document.getElementById('b1Lv').innerText = b1Lv;
@@ -593,7 +766,6 @@
       });
     }
 
-    // 2. Yeni Kullanıcı Kaydı ve Level 1 / Level 2 Referans Ödül Dağıtımı
     async function initGame() {
       try {
         const cfgRes = await fetch(`${FIREBASE_URL}/tycoon_game/config.json`);
@@ -609,7 +781,6 @@
             await savePlayer({ username: uname });
           }
         } else {
-          // İlk kez giriş yapan yeni oyuncu
           const validRef = (incomingRef && incomingRef !== uid && /^\d+$/.test(incomingRef)) ? incomingRef : "";
           player.referredBy = validRef;
 
@@ -618,7 +789,6 @@
             body: JSON.stringify(player)
           });
 
-          // Davet eden kişiye (Level 1) ödül yaz
           if (validRef) {
             const invRes = await fetch(`${FIREBASE_URL}/tycoon_game/players/${validRef}.json`);
             const inviter = await invRes.json();
@@ -638,7 +808,6 @@
                 })
               });
 
-              // Level 2 üst davetçi varsa ona da ödül yaz
               if (inviter.referredBy && inviter.referredBy !== uid) {
                 const l2Res = await fetch(`${FIREBASE_URL}/tycoon_game/players/${inviter.referredBy}.json`);
                 const l2User = await l2Res.json();
@@ -662,7 +831,7 @@
       updateUI();
     }
 
-    // Slot Spin Motoru
+    // Animasyonlu Slot Spin Motoru
     const SYMBOLS = ["🪙", "💎", "⚡", "🛸", "🃏"];
     function toggleMult() {
       mult = mult === 1 ? 2 : (mult === 2 ? 5 : 1);
@@ -678,15 +847,37 @@
         return;
       }
       spinning = true;
-      let newEnergy = (player.energy || 0) - mult;
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+
+      const reels = [document.getElementById('r1'), document.getElementById('r2'), document.getElementById('r3')];
+      reels.forEach(r => { r.classList.remove('win-glow'); r.classList.add('spinning'); });
+
+      const spinInterval = setInterval(() => {
+        reels.forEach(r => {
+          if (r.classList.contains('spinning')) {
+            r.innerText = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+          }
+        });
+      }, 75);
+
       const s1 = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
       const s2 = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
       const s3 = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
 
-      document.getElementById('r1').innerText = s1;
-      document.getElementById('r2').innerText = s2;
-      document.getElementById('r3').innerText = s3;
+      await new Promise(res => setTimeout(res, 320));
+      reels[0].classList.remove('spinning');
+      reels[0].innerText = s1;
 
+      await new Promise(res => setTimeout(res, 180));
+      reels[1].classList.remove('spinning');
+      reels[1].innerText = s2;
+
+      await new Promise(res => setTimeout(res, 180));
+      clearInterval(spinInterval);
+      reels[2].classList.remove('spinning');
+      reels[2].innerText = s3;
+
+      let newEnergy = (player.energy || 0) - mult;
       let winCoins = 100 * mult;
       let winGems = 0;
       let winCards = 0;
@@ -695,13 +886,27 @@
         winCoins += 1000 * mult;
         winGems += 50 * mult;
         if (s1 === "🃏") winCards += 1;
+        reels.forEach(r => r.classList.add('win-glow'));
+        const machine = document.getElementById('slotMachineBox');
+        machine.classList.remove('shake');
+        void machine.offsetWidth;
+        machine.classList.add('shake');
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        spawnPopReward(`🎉 JACKPOT! +${winCoins} 🪙`, "#6ef55b");
         showToast(`🎉 JACKPOT! +${winCoins} 🪙 +${winGems} 💎`);
+      } else {
+        spawnPopReward(`+${winCoins} 🪙`, "#ffd43b");
       }
+
+      bumpStat('boxCoins');
+      if (winGems > 0) bumpStat('boxGems');
+      bumpStat('boxEnergy');
 
       let newChest = (player.chest || 0) + 1;
       if (newChest >= 10) {
         newChest = 0;
         winGems += 500;
+        spawnPopReward(`🎁 +500 💎`, "#d98aff");
         showToast("🎁 Super Chest Açıldı! +500 💎");
       }
 
@@ -728,6 +933,7 @@
         gems: (player.gems || 0) + 200,
         lastDaily: now
       });
+      spawnPopReward("+25 ⚡ +200 💎", "#6ef55b");
       showToast("🎁 Günlük Ödül: +25 ⚡ +200 💎");
     }
 
@@ -748,6 +954,7 @@
     async function claimCardSet() {
       if ((player.cards || 0) < 10) return showToast("🃏 En az 10 kart biriktirmelisin!");
       await savePlayer({ cards: player.cards - 10, gems: (player.gems || 0) + 5000 });
+      spawnPopReward("+5,000 💎", "#d98aff");
       showToast("🎉 Albüm Tamamlandı! +5,000 💎");
     }
 
@@ -771,6 +978,7 @@
         chest3Claimed: (player.chest3Claimed || 0) + 1,
         energy: (player.energy || 0) + 100
       });
+      spawnPopReward("+100 ⚡", "#6ef55b");
       showToast("🏆 3-Friend Chest Açıldı! +100 ⚡");
     }
 
@@ -801,7 +1009,6 @@
         : "Henüz VIP yarışmacı yok.";
     }
 
-    // Admin Paneli
     async function loadAdminData() {
       document.getElementById('cfgBotInput').value = appConfig.botUrl || DEFAULT_BOT_URL;
       document.getElementById('cfgP1Input').value = appConfig.p1 || 250;
