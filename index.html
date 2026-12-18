@@ -3,106 +3,102 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NexaStar Galactic Arcade</title>
+  <title>NexaStar Galactic Jackpot</title>
   <script src="https://telegram.org"></script>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
-      --bg: #0b0f29;
-      --gold: #ffd43b;
-      --gold2: #f59f00;
-      --machine: #4cd137;
-      --machine-dark: #218c14;
-      --blue: #3867d6;
-      --blue2: #1e3799;
-      --gem: #c56cf0;
-      --gem2: #7a18b8;
-      --red: #ff3b5c;
-      --red2: #b80f2c;
-      --sky1: #1e2761;
-      --sky2: #070a1f;
+      --gold1: #fff3a1;
+      --gold2: #ffd43b;
+      --gold3: #d98200;
+      --gold4: #7a4200;
+      --purple1: #2a0e4a;
+      --purple2: #120624;
+      --green1: #7dff6b;
+      --green2: #38b000;
+      --green3: #1b5e00;
+      --red1: #ff4d6d;
+      --red2: #a4133c;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
-      background: radial-gradient(circle at 50% 15%, #3c6ee8 0%, var(--sky1) 42%, var(--sky2) 95%);
+      background: radial-gradient(circle at 50% 18%, #351c75 0%, #160c38 48%, #070414 100%);
       color: #fff;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow-x: hidden;
-      padding-bottom: 78px;
+      padding-bottom: 76px;
       position: relative;
     }
 
-    /* Arka Plan Yıldızları & Uçan Uzay Şekilleri */
-    #spaceCanvas {
+    #fxCanvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 0;
+      z-index: 1;
     }
     .floating-shapes {
       position: fixed;
       inset: 0;
       pointer-events: none;
       overflow: hidden;
-      z-index: 1;
+      z-index: 2;
     }
     .f-shape {
       position: absolute;
-      bottom: -60px;
-      font-size: 26px;
+      bottom: -50px;
       opacity: 0.75;
-      filter: drop-shadow(0 0 10px rgba(255, 212, 59, 0.5));
-      animation: riseAndSpin linear infinite;
+      filter: drop-shadow(0 0 8px rgba(255, 212, 59, 0.6));
+      animation: floatUp linear infinite;
     }
-    @keyframes riseAndSpin {
+    @keyframes floatUp {
       0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 0; }
       15% { opacity: 0.85; }
       85% { opacity: 0.85; }
-      100% { transform: translateY(-115vh) rotate(360deg) scale(1.2); opacity: 0; }
+      100% { transform: translateY(-112vh) rotate(360deg) scale(1.15); opacity: 0; }
     }
 
-    /* Uçan Kazanç Metinleri (+100 🪙 vb.) */
     .pop-reward {
       position: fixed;
-      font-size: 20px;
-      color: var(--gold);
-      text-shadow: 0 3px 0 #000, 0 0 12px rgba(255, 212, 59, 0.9);
+      font-size: 22px;
+      color: var(--gold2);
+      text-shadow: 0 3px 0 #000, 0 0 14px rgba(255, 212, 59, 0.95);
       pointer-events: none;
-      z-index: 150;
-      animation: popUp 1.1s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+      z-index: 160;
+      animation: popFloat 1.15s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
     }
-    @keyframes popUp {
+    @keyframes popFloat {
       0% { transform: translate(-50%, 0) scale(0.5); opacity: 0; }
-      25% { transform: translate(-50%, -25px) scale(1.2); opacity: 1; }
-      100% { transform: translate(-50%, -95px) scale(0.95); opacity: 0; }
+      25% { transform: translate(-50%, -28px) scale(1.25); opacity: 1; }
+      100% { transform: translate(-50%, -100px) scale(0.95); opacity: 0; }
     }
 
-    .topbar, .stats-row, .weekly-banner, .stage { position: relative; z-index: 5; }
+    .topbar, .stats-row, .stage { position: relative; z-index: 5; }
     .topbar {
-      padding: 10px 12px 6px;
+      padding: 8px 12px 4px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
     }
     .badge {
-      background: rgba(11, 15, 41, 0.85);
-      border: 2px solid #2f3b82;
+      background: linear-gradient(180deg, #281754, #140a30);
+      border: 2px solid #6b46c1;
       border-radius: 12px;
-      padding: 5px 10px;
+      padding: 4px 10px;
       font-size: 12px;
       display: inline-flex;
       align-items: center;
       gap: 5px;
       cursor: pointer;
-      backdrop-filter: blur(4px);
+      box-shadow: 0 3px 0 #090417;
     }
-    .badge.vip { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 12px rgba(255, 212, 59, 0.4); }
+    .badge.vip { border-color: var(--gold2); color: var(--gold2); box-shadow: 0 0 12px rgba(255, 212, 59, 0.45); }
+
     .stats-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -110,160 +106,252 @@
       padding: 4px 12px;
     }
     .stat-box {
-      background: rgba(11, 15, 41, 0.85);
-      border: 2px solid #303d8a;
+      background: linear-gradient(180deg, #25144d, #110829);
+      border: 2px solid #d98200;
       border-radius: 14px;
-      padding: 7px 8px;
+      padding: 6px 8px;
       text-align: center;
       font-size: 14px;
-      box-shadow: 0 4px 0 rgba(0,0,0,0.45);
+      box-shadow: 0 4px 0 #090417, inset 0 1px 0 rgba(255,255,255,0.2);
       transition: transform 0.15s;
     }
-    .stat-box.bump { transform: scale(1.12); border-color: var(--gold); }
-    .weekly-banner {
-      margin: 6px 12px;
-      background: linear-gradient(180deg, rgba(37, 46, 110, 0.9), rgba(21, 27, 66, 0.9));
-      border: 2px solid #f59f00;
-      border-radius: 14px;
-      padding: 8px 10px;
-      text-align: center;
-      font-size: 11px;
-      box-shadow: 0 4px 14px rgba(245, 159, 0, 0.2);
-    }
-    .weekly-prizes { display: flex; justify-content: center; gap: 6px; margin-top: 5px; }
-    .prize-pill {
-      background: #0b0f29;
-      border: 1px solid #4857b0;
-      border-radius: 10px;
-      padding: 3px 8px;
-      font-size: 11px;
-      color: var(--gold);
-    }
+    .stat-box.bump { transform: scale(1.14); border-color: #fff3a1; }
+
+    /* 3D ALTIN SLOT MAKİNESİ */
     .stage {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 6px 14px;
+      padding: 4px 10px;
     }
-    .ufo-wrap {
+    .arcade-wrap {
       position: relative;
+      width: 100%;
+      max-width: 345px;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      margin-bottom: 2px;
+      margin: 2px 0 6px;
     }
-    .ufo {
-      font-size: 62px;
-      filter: drop-shadow(0 10px 18px rgba(106, 228, 255, 0.55));
-      animation: ufoHover 2.4s ease-in-out infinite;
-    }
-    .ufo-beam {
-      position: absolute;
-      top: 48px;
-      width: 90px;
-      height: 55px;
-      background: linear-gradient(180deg, rgba(106, 228, 255, 0.35), transparent);
-      clip-path: polygon(25% 0%, 75% 0%, 100% 100%, 0% 100%);
-      pointer-events: none;
-      animation: beamPulse 2.4s ease-in-out infinite;
-    }
-    @keyframes ufoHover {
-      0%, 100% { transform: translateY(0) rotate(-3deg); }
-      50% { transform: translateY(-10px) rotate(3deg); }
-    }
-    @keyframes beamPulse {
-      0%, 100% { opacity: 0.45; transform: scaleX(0.95); }
-      50% { opacity: 0.9; transform: scaleX(1.08); }
+    .arcade-wrap.shake { animation: cabShake 0.38s ease-in-out; }
+    @keyframes cabShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px) rotate(-1.2deg); }
+      40% { transform: translateX(7px) rotate(1.2deg); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
     }
 
-    .slot-machine {
-      width: 100%;
-      max-width: 360px;
-      background: linear-gradient(180deg, #2b357a, #171e4d);
-      border: 4px solid #ffd43b;
-      border-radius: 24px;
-      padding: 12px;
-      box-shadow: 0 10px 0 #0a0e26, 0 0 28px rgba(255, 212, 59, 0.32);
-      margin: 6px 0;
-      transition: transform 0.1s;
-    }
-    .slot-machine.shake { animation: machineShake 0.35s ease-in-out; }
-    @keyframes machineShake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px) rotate(-1deg); }
-      50% { transform: translateX(6px) rotate(1deg); }
-      75% { transform: translateX(-4px); }
-    }
-    .slot-header {
+    /* Üst Kubbe (Jackpot Crown) */
+    .cabinet-dome {
+      width: 82%;
+      background: radial-gradient(circle at 50% 25%, #38b6ff 0%, #0d47a1 70%, #062152 100%);
+      border: 5px solid var(--gold2);
+      border-bottom: none;
+      border-radius: 140px 140px 0 0;
+      padding: 10px 14px 8px;
       text-align: center;
-      color: var(--gold);
-      font-size: 14px;
-      margin-bottom: 8px;
-      text-shadow: 0 2px 0 #000;
+      box-shadow: 0 -4px 20px rgba(255, 212, 59, 0.35), inset 0 4px 10px rgba(255,255,255,0.45);
+      position: relative;
     }
-    .reels {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      background: #090d24;
+    .dome-title {
+      font-size: 18px;
+      letter-spacing: 1px;
+      color: #ff2a55;
+      text-shadow: -1.5px -1.5px 0 #fff, 1.5px -1.5px 0 #fff, -1.5px 1.5px 0 #fff, 1.5px 1.5px 0 #fff, 0 3px 6px #000;
+      line-height: 1.05;
+    }
+    .dome-sub {
+      font-size: 10px;
+      color: var(--gold1);
+      text-shadow: 0 1px 2px #000;
+      margin-bottom: 4px;
+    }
+    .jackpot-led {
+      background: #070b14;
+      border: 2.5px solid #b8860b;
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-family: 'Orbitron', monospace;
+      font-size: 14px;
+      color: #7dff6b;
+      text-shadow: 0 0 8px rgba(125, 255, 107, 0.85);
+      letter-spacing: 1px;
+    }
+
+    /* Orta Ekran Gövdesi + Yan Kol */
+    .cabinet-body {
+      width: 92%;
+      background: linear-gradient(180deg, #ffe066 0%, #d98200 50%, #995800 100%);
+      border: 4px solid #fff3a1;
+      border-radius: 18px;
       padding: 10px;
-      border-radius: 16px;
-      border: 3px solid #4252ad;
-      overflow: hidden;
+      box-shadow: 0 8px 0 #5c3300, 0 12px 24px rgba(0,0,0,0.65);
+      position: relative;
+    }
+    .screen-bezel {
+      background: linear-gradient(180deg, #240b36, #11041c);
+      border: 4px solid #5c3300;
+      border-radius: 14px;
+      padding: 8px;
+      box-shadow: inset 0 4px 12px rgba(0,0,0,0.9);
+    }
+    .payline-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: var(--gold2);
+      margin-bottom: 6px;
+      padding: 0 4px;
+    }
+    .reels-frame {
+      display: grid;
+      grid-template-columns: 20px 1fr 1fr 1fr 24px;
+      gap: 5px;
+      align-items: center;
+    }
+    .side-nums {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10px;
+      text-align: center;
+    }
+    .side-nums span {
+      background: #3c1863;
+      border: 1px solid var(--gold2);
+      border-radius: 4px;
+      padding: 2px 0;
+      color: #fff;
     }
     .reel {
-      background: linear-gradient(180deg, #1b2354, #101538);
-      border: 2px solid #354396;
-      border-radius: 12px;
-      height: 78px;
+      height: 82px;
+      background: linear-gradient(180deg, #ffffff 0%, #f3e8ff 45%, #d8b4fe 100%);
+      border: 3px solid var(--gold2);
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 40px;
-      text-shadow: 0 3px 8px rgba(0,0,0,0.7);
-      transition: transform 0.15s;
+      box-shadow: inset 0 6px 10px rgba(0,0,0,0.35), inset 0 -6px 10px rgba(0,0,0,0.35);
+      position: relative;
+      overflow: hidden;
     }
     .reel.spinning {
-      animation: reelBlur 0.12s linear infinite;
-      border-color: var(--gold);
+      animation: reelSpinAnim 0.1s linear infinite;
+      border-color: #ff2a55;
     }
     .reel.win-glow {
-      border-color: #6ef55b;
-      box-shadow: 0 0 18px rgba(110, 245, 91, 0.8);
-      transform: scale(1.06);
+      background: linear-gradient(180deg, #fff9c4, #ffd54f);
+      border-color: #7dff6b;
+      box-shadow: 0 0 18px #7dff6b, inset 0 0 10px #fff;
+      transform: scale(1.05);
     }
-    @keyframes reelBlur {
-      0% { transform: translateY(-10px) scaleY(1.15); filter: blur(1.5px); }
-      50% { transform: translateY(10px) scaleY(1.15); filter: blur(1.5px); }
+    @keyframes reelSpinAnim {
+      0% { transform: translateY(-8px) scaleY(1.12); filter: blur(1.2px); }
+      50% { transform: translateY(8px) scaleY(1.12); filter: blur(1.2px); }
       100% { transform: translateY(0) scaleY(1); filter: blur(0); }
     }
 
-    .chest-bar {
-      margin-top: 10px;
-      background: #0b0f29;
-      border: 2px solid #3a499e;
-      border-radius: 12px;
-      padding: 6px 10px;
-      font-size: 12px;
+    .chest-strip {
+      margin-top: 7px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1.5px solid #8c52ff;
+      border-radius: 8px;
+      padding: 4px 8px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      font-size: 11px;
     }
+
+    /* Sağ Yan Kol (Slot Lever) */
+    .lever-base {
+      position: absolute;
+      right: -20px;
+      top: 42px;
+      width: 18px;
+      height: 36px;
+      background: linear-gradient(180deg, #ffd43b, #8f5300);
+      border: 2px solid #fff3a1;
+      border-radius: 0 8px 8px 0;
+      cursor: pointer;
+    }
+    .lever-arm {
+      position: absolute;
+      right: -13px;
+      top: -12px;
+      width: 7px;
+      height: 62px;
+      background: linear-gradient(90deg, #fff3a1, #b87300);
+      border-radius: 4px;
+      transform-origin: bottom center;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+    .lever-knob {
+      position: absolute;
+      top: -12px;
+      left: -6px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ff8fa3, #d90429 70%, #590d22 100%);
+      box-shadow: 0 3px 6px rgba(0,0,0,0.6);
+    }
+    .lever-arm.pulled { transform: rotateX(155deg) scaleY(0.85); }
+
+    /* Alt Sunburst Taban & Sikke Haznesi */
+    .cabinet-base {
+      width: 96%;
+      background: repeating-conic-gradient(from 0deg at 50% 50%, #3b0d5e 0deg 15deg, #ffd43b 15deg 30deg);
+      border: 4px solid #fff3a1;
+      border-top: none;
+      border-radius: 0 0 18px 18px;
+      padding: 8px 10px 10px;
+      text-align: center;
+      box-shadow: 0 8px 0 #4d2800;
+      position: relative;
+    }
+    .base-logo {
+      font-size: 16px;
+      color: #ff2a9d;
+      text-shadow: -1.5px -1.5px 0 #fff, 1.5px -1.5px 0 #fff, -1.5px 1.5px 0 #fff, 1.5px 1.5px 0 #fff, 0 3px 5px #000;
+      letter-spacing: 1px;
+    }
+    .coin-slot-tray {
+      margin: 4px auto 0;
+      width: 130px;
+      height: 14px;
+      background: #0d0d12;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 6px;
+      box-shadow: inset 0 3px 6px #000;
+      position: relative;
+    }
+    .tray-coins {
+      font-size: 14px;
+      margin-top: -6px;
+      letter-spacing: -2px;
+      filter: drop-shadow(0 2px 3px #000);
+    }
+
+    /* Butonlar */
     .side-actions {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       width: 100%;
-      max-width: 360px;
-      margin: 6px 0;
+      max-width: 345px;
+      margin: 4px 0;
     }
     .btn {
       border: none;
       border-radius: 14px;
-      padding: 10px 12px;
-      font-size: 14px;
+      padding: 9px 10px;
+      font-size: 13px;
       color: #fff;
       text-shadow: 0 2px 0 #000;
       cursor: pointer;
@@ -271,39 +359,40 @@
       text-align: center;
     }
     .btn:active { transform: translateY(3px); }
-    .btn-gold { background: linear-gradient(180deg, #ffe853, var(--gold)); color: #2b1600; text-shadow: none; box-shadow: 0 5px 0 var(--gold2), 0 6px 0 #000; }
-    .btn-green { background: linear-gradient(180deg, #6ef55b, var(--machine)); box-shadow: 0 5px 0 var(--machine-dark), 0 6px 0 #000; }
-    .btn-blue { background: linear-gradient(180deg, #6ae4ff, var(--blue)); box-shadow: 0 5px 0 var(--blue2), 0 6px 0 #000; }
-    .btn-gem { background: linear-gradient(180deg, #d98aff, var(--gem)); box-shadow: 0 5px 0 var(--gem2), 0 6px 0 #000; }
-    .btn-red { background: linear-gradient(180deg, #f70888, var(--red)); box-shadow: 0 5px 0 var(--red2), 0 6px 0 #000; }
+    .btn-gold { background: linear-gradient(180deg, #fff3a1, var(--gold2)); color: #2b1600; text-shadow: none; box-shadow: 0 4px 0 var(--gold3), 0 5px 0 #000; }
+    .btn-green { background: linear-gradient(180deg, var(--green1), var(--green2)); box-shadow: 0 5px 0 var(--green3), 0 6px 0 #000; }
+    .btn-blue { background: linear-gradient(180deg, #6ae4ff, #2563eb); box-shadow: 0 4px 0 #1e3a8a, 0 5px 0 #000; }
+    .btn-gem { background: linear-gradient(180deg, #e879f9, #9333ea); box-shadow: 0 4px 0 #581c87, 0 5px 0 #000; }
+    .btn-red { background: linear-gradient(180deg, var(--red1), var(--red2)); box-shadow: 0 4px 0 #590d22, 0 5px 0 #000; }
+
     .spin-controls {
       display: flex;
       gap: 10px;
       width: 100%;
-      max-width: 360px;
-      margin-top: 8px;
+      max-width: 345px;
+      margin-top: 4px;
     }
-    .spin-btn { flex: 1; padding: 15px; font-size: 18px; border-radius: 18px; animation: pulseSpin 2s infinite; }
-    @keyframes pulseSpin {
-      0%, 100% { box-shadow: 0 5px 0 var(--machine-dark), 0 0 12px rgba(76, 209, 55, 0.35); }
-      50% { box-shadow: 0 5px 0 var(--machine-dark), 0 0 24px rgba(110, 245, 91, 0.8); }
+    .spin-btn { flex: 1; padding: 13px; font-size: 17px; border-radius: 16px; animation: spinGlow 2s infinite; }
+    @keyframes spinGlow {
+      0%, 100% { box-shadow: 0 5px 0 var(--green3), 0 0 12px rgba(125, 255, 107, 0.4); }
+      50% { box-shadow: 0 5px 0 var(--green3), 0 0 24px rgba(125, 255, 107, 0.9); }
     }
-    .mult-btn { width: 82px; font-size: 15px; border-radius: 18px; }
+    .mult-btn { width: 78px; font-size: 15px; border-radius: 16px; }
+
     .bottom-nav {
       position: fixed;
       bottom: 0; left: 0; right: 0;
-      background: rgba(13, 18, 51, 0.95);
-      border-top: 2px solid #2f3b82;
+      background: rgba(14, 7, 34, 0.96);
+      border-top: 2px solid #d98200;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       padding: 6px 4px;
       z-index: 50;
-      backdrop-filter: blur(6px);
     }
     .nav-item {
       background: none;
       border: none;
-      color: #b8c2ff;
+      color: #e9d5ff;
       font-size: 11px;
       display: flex;
       flex-direction: column;
@@ -312,10 +401,12 @@
       cursor: pointer;
     }
     .nav-item span:first-child { font-size: 20px; }
+
+    /* Modallar */
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 22, 0.85);
+      background: rgba(5, 2, 15, 0.86);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -327,27 +418,27 @@
       max-width: 440px;
       max-height: 86vh;
       overflow-y: auto;
-      background: #141a40;
-      border-top: 3px solid #4c62d4;
+      background: #190d3d;
+      border-top: 3px solid var(--gold2);
       border-radius: 24px 24px 0 0;
       padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      animation: slideUp 0.22s ease-out;
+      animation: modalRise 0.22s ease-out;
     }
-    @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; font-size: 17px; }
-    .close-btn { background: var(--red); border: none; color: #fff; width: 30px; height: 30px; border-radius: 50%; font-size: 16px; cursor: pointer; }
-    .card-box { background: #0c102b; border: 2px solid #2c387d; border-radius: 14px; padding: 10px; font-size: 13px; }
+    @keyframes modalRise { from { transform: translateY(35px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; font-size: 17px; color: var(--gold2); }
+    .close-btn { background: var(--red1); border: none; color: #fff; width: 30px; height: 30px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+    .card-box { background: #0f0726; border: 2px solid #4c2889; border-radius: 14px; padding: 10px; font-size: 13px; }
     .ref-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
-    .ref-stat { background: #0c102b; border: 2px solid #2e3b85; border-radius: 12px; padding: 8px 4px; }
-    .ref-stat.green { border-color: var(--machine); color: #6ef55b; }
+    .ref-stat { background: #0f0726; border: 2px solid #4c2889; border-radius: 12px; padding: 8px 4px; }
+    .ref-stat.green { border-color: var(--green2); color: var(--green1); }
     .ref-stat b { display: block; font-size: 18px; margin-top: 2px; }
     input.field, select.field {
       width: 100%;
-      background: #080b1f;
-      border: 2px solid #3c4ca8;
+      background: #080417;
+      border: 2px solid #6b46c1;
       border-radius: 12px;
       padding: 10px;
       color: #fff;
@@ -356,13 +447,13 @@
     }
     .toast {
       position: fixed;
-      top: 16px;
+      top: 14px;
       left: 50%;
       transform: translateX(-50%);
-      background: #111638;
-      border: 2px solid var(--gold);
+      background: #160a38;
+      border: 2px solid var(--gold2);
       color: #fff;
-      padding: 10px 16px;
+      padding: 9px 16px;
       border-radius: 14px;
       font-size: 13px;
       z-index: 200;
@@ -373,7 +464,7 @@
   </style>
 </head>
 <body>
-  <canvas id="spaceCanvas"></canvas>
+  <canvas id="fxCanvas"></canvas>
   <div id="floatingShapes" class="floating-shapes"></div>
   <div id="toast" class="toast"></div>
 
@@ -383,7 +474,7 @@
       <div style="display:flex;gap:5px;">
         <div id="langBtn" class="badge" onclick="cycleLang()">🌐 TR</div>
         <div id="uidBadge" class="badge">U ...</div>
-        <div id="adminOpenBtn" class="badge" style="display:none;border-color:#ff3b5c;" onclick="openModal('modalAdmin')">⚙ Admin</div>
+        <div id="adminOpenBtn" class="badge" style="display:none;border-color:#ff4d6d;" onclick="openModal('modalAdmin')">⚙ Admin</div>
       </div>
     </div>
 
@@ -392,32 +483,46 @@
       <div id="boxGems" class="stat-box">💎 <span id="gemsVal">250</span></div>
       <div id="boxEnergy" class="stat-box">⚡ <span id="energyVal">50</span>/50</div>
     </div>
-
-    <div class="weekly-banner">
-      <div>🏆 HAFTALIK VIP ÖDÜLLERİ (1., 2. VE 3. VIP)</div>
-      <div class="weekly-prizes">
-        <div class="prize-pill">🥇 <span id="p1Val">250</span> USDT</div>
-        <div class="prize-pill">🥈 <span id="p2Val">150</span> USDT</div>
-        <div class="prize-pill">🥉 <span id="p3Val">100</span> USDT</div>
-      </div>
-    </div>
   </div>
 
   <div class="stage">
-    <div class="ufo-wrap">
-      <div class="ufo">🛸</div>
-      <div class="ufo-beam"></div>
-    </div>
-    <div id="slotMachineBox" class="slot-machine">
-      <div class="slot-header">🎰 GALACTIC JACKPOT x<span id="multLabel">1</span></div>
-      <div class="reels">
-        <div id="r1" class="reel">🪙</div>
-        <div id="r2" class="reel">⚡</div>
-        <div id="r3" class="reel">🛸</div>
+    <div id="arcadeMachine" class="arcade-wrap">
+      <!-- ÜST KUBBE -->
+      <div class="cabinet-dome">
+        <div class="dome-title">JACKPOT</div>
+        <div class="dome-sub">🥇 <span id="p1Val">250</span> • 🥈 <span id="p2Val">150</span> • 🥉 <span id="p3Val">100</span> USDT</div>
+        <div class="jackpot-led">$ <span id="jackpotCounter">77,777,777</span></div>
       </div>
-      <div class="chest-bar">
-        <span>🎁 Super Chest: <b id="chestVal">0</b> / 10</span>
-        <span style="color:var(--gold);">+500 💎</span>
+
+      <!-- ORTA MAKARA GÖVDESİ & YAN KOL -->
+      <div class="cabinet-body">
+        <div class="lever-base" onclick="spin()">
+          <div id="slotLever" class="lever-arm"><div class="lever-knob"></div></div>
+        </div>
+        <div class="screen-bezel">
+          <div class="payline-bar">
+            <span>🎰 GALACTIC x<span id="multLabel">1</span></span>
+            <span>WIN 777</span>
+          </div>
+          <div class="reels-frame">
+            <div class="side-nums"><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
+            <div id="r1" class="reel">🔔</div>
+            <div id="r2" class="reel">7️⃣</div>
+            <div id="r3" class="reel">💎</div>
+            <div class="side-nums"><span>$7</span><span>$6</span><span>$5</span><span>$4</span><span>$3</span></div>
+          </div>
+          <div class="chest-strip">
+            <span>🎁 Super Chest: <b id="chestVal">0</b> / 10</span>
+            <span style="color:var(--gold2);">+500 💎</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALT SUNBURST TABAN & SİKKE HAZNESİ -->
+      <div class="cabinet-base">
+        <div class="base-logo">JACKPOT SLOT</div>
+        <div class="coin-slot-tray"></div>
+        <div class="tray-coins">🪙🪙🪙🪙🪙🪙🪙</div>
       </div>
     </div>
 
@@ -454,7 +559,7 @@
         <div class="ref-stat green">10% VIP Income<b><span id="refUsdt">0.00</span> USDT</b></div>
       </div>
       <div class="card-box" style="line-height:1.45;">
-        <div style="color:var(--gold);margin-bottom:4px;">👑 %10 VIP Referans Geliri: Davet ettiğin üye VIP aldığında %10 komisyon (10 USDT pakette 1 USDT, 20 USDT pakette 2 USDT) + 100⚡ / 250⚡ kazan!</div>
+        <div style="color:var(--gold2);margin-bottom:4px;">👑 %10 VIP Referans Geliri: Davet ettiğin üye VIP aldığında %10 komisyon (10 USDT pakette 1 USDT, 20 USDT pakette 2 USDT) + 100⚡ / 250⚡ kazan!</div>
         <div>• <b>Level 1 Join:</b> +25 ⚡ Spin + 500 💎 + 1 Card</div>
         <div>• <b>Level 2 Join:</b> +10 ⚡ Spin + 150 💎</div>
       </div>
@@ -476,11 +581,11 @@
     <div class="modal">
       <div class="modal-head"><span>🚀 Build & Upgrade Fleet</span><button class="close-btn" onclick="closeModal('modalBuild')">✕</button></div>
       <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;">
-        <div>🛸 Scout Ship (Lv.<span id="b1Lv">1</span>)<br><small style="color:#9aa7ff;">+50 VIP Pts</small></div>
+        <div>🛸 Scout Ship (Lv.<span id="b1Lv">1</span>)<br><small style="color:#c4b5fd;">+50 VIP Pts</small></div>
         <button class="btn btn-gold" style="font-size:12px;" onclick="upgradeShip(1)">🪙 <span id="b1Cost">500</span></button>
       </div>
       <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;">
-        <div>🚀 Star Cruiser (Lv.<span id="b2Lv">0</span>)<br><small style="color:#9aa7ff;">+150 VIP Pts</small></div>
+        <div>🚀 Star Cruiser (Lv.<span id="b2Lv">0</span>)<br><small style="color:#c4b5fd;">+150 VIP Pts</small></div>
         <button class="btn btn-gold" style="font-size:12px;" onclick="upgradeShip(2)">🪙 <span id="b2Cost">1,500</span></button>
       </div>
     </div>
@@ -562,43 +667,88 @@
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
 
-    // 1. Arka Plan Kayan Yıldız Animasyonu (Canvas)
-    (function initStarfield() {
-      const canvas = document.getElementById('spaceCanvas');
-      const ctx = canvas.getContext('2d');
-      let w, h, stars = [];
-      function resize() {
-        w = canvas.width = window.innerWidth;
-        h = canvas.height = window.innerHeight;
-        stars = Array.from({ length: 65 }, () => ({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          r: Math.random() * 2 + 0.6,
-          s: Math.random() * 0.7 + 0.25,
-          a: Math.random() * 0.7 + 0.3
-        }));
+    // 1. Canvas: Arka Plan Yıldızları + Alt Hazneden Fırlayan Altın Sikke Yağmuru
+    const fxCanvas = document.getElementById('fxCanvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let cw, ch, stars = [], coins = [];
+
+    function resizeFx() {
+      cw = fxCanvas.width = window.innerWidth;
+      ch = fxCanvas.height = window.innerHeight;
+      stars = Array.from({ length: 70 }, () => ({
+        x: Math.random() * cw,
+        y: Math.random() * ch,
+        r: Math.random() * 2 + 0.6,
+        s: Math.random() * 0.6 + 0.2,
+        a: Math.random() * 0.7 + 0.3
+      }));
+    }
+    window.addEventListener('resize', resizeFx);
+    resizeFx();
+
+    function burstCoins(count = 18) {
+      const originX = cw / 2;
+      const originY = ch * 0.56;
+      for (let i = 0; i < count; i++) {
+        coins.push({
+          x: originX + (Math.random() * 60 - 30),
+          y: originY,
+          vx: (Math.random() - 0.5) * 9,
+          vy: -(Math.random() * 8 + 4),
+          r: Math.random() * 5 + 7,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.3,
+          life: 1
+        });
       }
-      window.addEventListener('resize', resize);
-      resize();
-      function draw() {
-        ctx.clearRect(0, 0, w, h);
-        for (const st of stars) {
-          st.y -= st.s;
-          if (st.y < -5) { st.y = h + 5; st.x = Math.random() * w; }
-          ctx.beginPath();
-          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${st.a})`;
-          ctx.fill();
-        }
-        requestAnimationFrame(draw);
+    }
+
+    (function renderFxLoop() {
+      fxCtx.clearRect(0, 0, cw, ch);
+
+      // Yıldızlar
+      for (const st of stars) {
+        st.y -= st.s;
+        if (st.y < -5) { st.y = ch + 5; st.x = Math.random() * cw; }
+        fxCtx.beginPath();
+        fxCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        fxCtx.fillStyle = `rgba(255, 255, 255, ${st.a})`;
+        fxCtx.fill();
       }
-      draw();
+
+      // Fırlayan Altın Sikkeler
+      for (let i = coins.length - 1; i >= 0; i--) {
+        const c = coins[i];
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += 0.42; // Yerçekimi
+        c.rot += c.vrot;
+        if (c.y > ch + 30) { coins.splice(i, 1); continue; }
+
+        fxCtx.save();
+        fxCtx.translate(c.x, c.y);
+        fxCtx.scale(Math.abs(Math.cos(c.rot)) * 0.8 + 0.2, 1);
+        fxCtx.beginPath();
+        fxCtx.arc(0, 0, c.r, 0, Math.PI * 2);
+        const grad = fxCtx.createRadialGradient(-2, -2, 1, 0, 0, c.r);
+        grad.addColorStop(0, "#fff9c4");
+        grad.addColorStop(0.5, "#ffd43b");
+        grad.addColorStop(1, "#b87300");
+        fxCtx.fillStyle = grad;
+        fxCtx.fill();
+        fxCtx.lineWidth = 1.5;
+        fxCtx.strokeStyle = "#7a4200";
+        fxCtx.stroke();
+        fxCtx.restore();
+      }
+
+      requestAnimationFrame(renderFxLoop);
     })();
 
-    // 2. Ekranda Süzülen Uçan Şekiller (Gezegen, Yıldız, Coin, Elmas, Roket)
+    // 2. Ekranda Süzülen Uçan Şekiller
     (function startFloatingShapes() {
       const box = document.getElementById('floatingShapes');
-      const icons = ["🪐", "⭐", "💎", "🪙", "🚀", "☄️", "✨", "🛸"];
+      const icons = ["🪙", "💎", "⭐", "🪐", "🔔", "7️⃣", "✨", "🛸"];
       function spawnShape() {
         const el = document.createElement('div');
         el.className = 'f-shape';
@@ -606,7 +756,7 @@
         el.style.left = (Math.random() * 92 + 2) + '%';
         const dur = (Math.random() * 6 + 7).toFixed(1);
         el.style.animationDuration = dur + 's';
-        el.style.fontSize = (Math.floor(Math.random() * 14) + 20) + 'px';
+        el.style.fontSize = (Math.floor(Math.random() * 14) + 19) + 'px';
         box.appendChild(el);
         setTimeout(() => el.remove(), dur * 1000);
       }
@@ -614,14 +764,21 @@
       setInterval(spawnShape, 1300);
     })();
 
-    // Ekrana Fırlayan Kazanç Efekti
+    // Üst Kubbe Canlı Jackpot Sayacı
+    let jpBase = 77777777;
+    setInterval(() => {
+      jpBase += Math.floor(Math.random() * 19) + 3;
+      const el = document.getElementById('jackpotCounter');
+      if (el) el.innerText = jpBase.toLocaleString();
+    }, 900);
+
     function spawnPopReward(text, color) {
       const el = document.createElement('div');
       el.className = 'pop-reward';
       el.innerText = text;
       if (color) el.style.color = color;
-      el.style.left = (45 + Math.random() * 10) + '%';
-      el.style.top = '48%';
+      el.style.left = (46 + Math.random() * 8) + '%';
+      el.style.top = '46%';
       document.body.appendChild(el);
       setTimeout(() => el.remove(), 1150);
     }
@@ -746,7 +903,7 @@
 
       const names = Array.isArray(player.refNames) ? player.refNames : Object.values(player.refNames || {});
       document.getElementById('refListBox').innerHTML = names.length
-        ? names.map(n => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #1e2759;"><span>👤 ${n}</span><span style="color:#6ef55b;">+25 ⚡ & %10 VIP</span></div>`).join('')
+        ? names.map(n => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #2b1554;"><span>👤 ${n}</span><span style="color:#7dff6b;">+25 ⚡ & %10 VIP</span></div>`).join('')
         : "Henüz davet edilen üye yok.";
 
       const b1Lv = player.b1 || 1;
@@ -831,8 +988,8 @@
       updateUI();
     }
 
-    // Animasyonlu Slot Spin Motoru
-    const SYMBOLS = ["🪙", "💎", "⚡", "🛸", "🃏"];
+    // Slot Spin + Yan Kol + Sikke Fırlatma Motoru
+    const SYMBOLS = ["7️⃣", "🔔", "💎", "🍒", "🛸"];
     function toggleMult() {
       mult = mult === 1 ? 2 : (mult === 2 ? 5 : 1);
       document.getElementById('multLabel').innerText = mult;
@@ -849,6 +1006,13 @@
       spinning = true;
       if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
 
+      // Sağ Yan Kolu Çek
+      const lever = document.getElementById('slotLever');
+      if (lever) {
+        lever.classList.add('pulled');
+        setTimeout(() => lever.classList.remove('pulled'), 380);
+      }
+
       const reels = [document.getElementById('r1'), document.getElementById('r2'), document.getElementById('r3')];
       reels.forEach(r => { r.classList.remove('win-glow'); r.classList.add('spinning'); });
 
@@ -858,7 +1022,7 @@
             r.innerText = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
           }
         });
-      }, 75);
+      }, 70);
 
       const s1 = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
       const s2 = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
@@ -883,18 +1047,20 @@
       let winCards = 0;
 
       if (s1 === s2 && s2 === s3) {
-        winCoins += 1000 * mult;
-        winGems += 50 * mult;
-        if (s1 === "🃏") winCards += 1;
+        winCoins += 1500 * mult;
+        winGems += 75 * mult;
+        if (s1 === "🛸" || s1 === "7️⃣") winCards += 1;
         reels.forEach(r => r.classList.add('win-glow'));
-        const machine = document.getElementById('slotMachineBox');
+        const machine = document.getElementById('arcadeMachine');
         machine.classList.remove('shake');
         void machine.offsetWidth;
         machine.classList.add('shake');
         if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-        spawnPopReward(`🎉 JACKPOT! +${winCoins} 🪙`, "#6ef55b");
+        burstCoins(45);
+        spawnPopReward(`🎉 777 JACKPOT! +${winCoins} 🪙`, "#7dff6b");
         showToast(`🎉 JACKPOT! +${winCoins} 🪙 +${winGems} 💎`);
       } else {
+        burstCoins(12);
         spawnPopReward(`+${winCoins} 🪙`, "#ffd43b");
       }
 
@@ -906,7 +1072,8 @@
       if (newChest >= 10) {
         newChest = 0;
         winGems += 500;
-        spawnPopReward(`🎁 +500 💎`, "#d98aff");
+        burstCoins(30);
+        spawnPopReward(`🎁 +500 💎`, "#e879f9");
         showToast("🎁 Super Chest Açıldı! +500 💎");
       }
 
@@ -933,7 +1100,8 @@
         gems: (player.gems || 0) + 200,
         lastDaily: now
       });
-      spawnPopReward("+25 ⚡ +200 💎", "#6ef55b");
+      burstCoins(20);
+      spawnPopReward("+25 ⚡ +200 💎", "#7dff6b");
       showToast("🎁 Günlük Ödül: +25 ⚡ +200 💎");
     }
 
@@ -954,7 +1122,8 @@
     async function claimCardSet() {
       if ((player.cards || 0) < 10) return showToast("🃏 En az 10 kart biriktirmelisin!");
       await savePlayer({ cards: player.cards - 10, gems: (player.gems || 0) + 5000 });
-      spawnPopReward("+5,000 💎", "#d98aff");
+      burstCoins(35);
+      spawnPopReward("+5,000 💎", "#e879f9");
       showToast("🎉 Albüm Tamamlandı! +5,000 💎");
     }
 
@@ -966,7 +1135,7 @@
 
     function shareRefLink() {
       const val = document.getElementById('refLinkInput').value;
-      const text = encodeURIComponent("🚀 NexaStar Galactic Arcade'e katıl, ücretsiz enerji ve USDT ödülleri kazan!");
+      const text = encodeURIComponent("🚀 NexaStar Galactic Jackpot'a katıl, ücretsiz enerji ve USDT ödülleri kazan!");
       const url = `https://t.me{encodeURIComponent(val)}&text=${text}`;
       if (tg) tg.openTelegramLink(url); else window.open(url, '_blank');
     }
@@ -978,7 +1147,8 @@
         chest3Claimed: (player.chest3Claimed || 0) + 1,
         energy: (player.energy || 0) + 100
       });
-      spawnPopReward("+100 ⚡", "#6ef55b");
+      burstCoins(25);
+      spawnPopReward("+100 ⚡", "#7dff6b");
       showToast("🏆 3-Friend Chest Açıldı! +100 ⚡");
     }
 
@@ -1005,7 +1175,7 @@
       const data = await res.json() || {};
       const vips = Object.values(data).filter(u => u.isVip).sort((a, b) => (b.vipPts || 0) - (a.vipPts || 0)).slice(0, 10);
       document.getElementById('leaderboardBox').innerHTML = vips.length
-        ? vips.map((u, i) => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #25306e;"><span>#${i + 1} 👑 ${u.username || u.id}</span><b>${u.vipPts || 0} pts</b></div>`).join('')
+        ? vips.map((u, i) => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #351c66;"><span>#${i + 1} 👑 ${u.username || u.id}</span><b>${u.vipPts || 0} pts</b></div>`).join('')
         : "Henüz VIP yarışmacı yok.";
     }
 
@@ -1028,9 +1198,9 @@
       document.getElementById('admOrders').innerText = orders.length;
 
       document.getElementById('admPendingOrders').innerHTML = orders.length
-        ? orders.map(o => `<div style="padding:6px 0;border-bottom:1px solid #2b377a;">
+        ? orders.map(o => `<div style="padding:6px 0;border-bottom:1px solid #3b1e73;">
             <div>👤 <b>${o.username}</b> (${o.uid}) — <b>${o.pack} USDT</b></div>
-            <div style="font-size:11px;color:#9aa7ff;word-break:break-all;">TXID: ${o.txid}</div>
+            <div style="font-size:11px;color:#c4b5fd;word-break:break-all;">TXID: ${o.txid}</div>
             <button class="btn btn-green" style="margin-top:4px;padding:5px 10px;font-size:12px;" onclick="approveVip('${o.id}','${o.uid}',${o.pack})">✅ Onayla (+%10 Ref)</button>
           </div>`).join('')
         : "Bekleyen sipariş yok.";
@@ -1038,9 +1208,9 @@
       document.getElementById('admPlayersList').innerHTML = players
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
         .slice(0, 30)
-        .map(p => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #232d66;font-size:12px;">
+        .map(p => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #2b1554;font-size:12px;">
           <span>${p.isVip ? '👑' : '👤'} ${p.username || p.id} (Ref:${p.refL1 || 0})</span>
-          <span style="color:#9aa7ff;">By: ${p.referredBy || '-'}</span>
+          <span style="color:#c4b5fd;">By: ${p.referredBy || '-'}</span>
         </div>`).join('');
     }
 
