@@ -97,10 +97,8 @@
     <button class="collect-btn" onclick="collectCargo()">💰 Collect Cargo (<span id="colAmt">0</span> 🪙)</button>
   </div>
 
-  <!-- 1. BASE TAB -->
   <div id="tab-base" class="tab active"><div class="title">🏭 Base Facilities</div><div id="bList"></div></div>
 
-  <!-- 2. MIGRATE TAB -->
   <div id="tab-mine" class="tab">
     <div class="title">🌌 Planet Migration</div>
     <div class="card">
@@ -111,10 +109,8 @@
     </div>
   </div>
 
-  <!-- 3. TECH TAB -->
   <div id="tab-tech" class="tab"><div class="title">🧬 R&D Center</div><div id="tList"></div></div>
 
-  <!-- 4. ARENA: LEADERBOARD & RAID -->
   <div id="tab-raid" class="tab">
     <div class="title">🏆 Galactic Leaderboard & Raids</div>
     <div class="card" style="padding:12px;">
@@ -126,7 +122,6 @@
     <div id="rList"></div>
   </div>
 
-  <!-- 5. WALLET: TRON TRC20 DEPOSIT & WITHDRAW -->
   <div id="tab-deposit" class="tab">
     <div class="title">💳 Deposit USDT <span class="net-tag">TRON TRC20</span></div>
     <div class="card">
@@ -160,7 +155,6 @@
     <div id="myDepList"></div>
   </div>
 
-  <!-- 6. INVITE TAB + 3-FRIEND MILESTONE -->
   <div id="tab-ref" class="tab">
     <div class="title">🎁 Galactic Referral Program</div>
 
@@ -192,7 +186,6 @@
     <div id="invList"></div>
   </div>
 
-  <!-- 7. ADMIN PANEL -->
   <div id="tab-admin" class="tab">
     <div class="title">⚙ Admin Control Panel</div>
     <div class="stats-grid" style="margin-bottom:12px;">
@@ -223,7 +216,6 @@
     <div id="admUsers"></div>
   </div>
 
-  <!-- BOTTOM NAVIGATION -->
   <nav class="nav">
     <button class="active" onclick="openTab('base',this)"><span style="font-size:20px;">🏭</span>Base</button>
     <button onclick="openTab('mine',this)"><span style="font-size:20px;">🌌</span>Migrate</button>
@@ -890,4 +882,18 @@
             tech: Object.assign({}, state.tech, saved.tech || {})
           });
           if (state.refCount1 !== Number(saved.refCount1 || 0)) {
-            await fb("PATCH", "players/" + PID, { ref
+            await fb("PATCH", "players/" + PID, { refCount1: state.refCount1 });
+          }
+          var secDiff = Math.max(0, Math.floor((Date.now() - (state.lastSync || Date.now())) / 1000));
+          if (secDiff > 10) {
+            var offEarn = Math.min(getMaxCargo() - state.cargoStored, getRate() * secDiff);
+            if (offEarn > 0) {
+              state.cargoStored += offEarn;
+              toast("🚀 Offline earnings: +" + fmt(offEarn) + " Coins!");
+            }
+          }
+          render();
+        } else {
+          var rid = getStartRef();
+          if (rid) {
+            state.referred
