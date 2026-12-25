@@ -61,8 +61,8 @@
       cursor: pointer;
     }
     .goblin-body {
-      width: 56px;
-      height: 56px;
+      width: 58px;
+      height: 58px;
       background: radial-gradient(circle at 30% 30%, #80ed99, #008000);
       border: 3px solid #ccff33;
       border-radius: 50% 50% 40% 40%;
@@ -70,7 +70,7 @@
       align-items: center;
       justify-content: center;
       font-size: 30px;
-      box-shadow: 0 0 18px rgba(112, 224, 0, 0.8);
+      box-shadow: 0 0 18px rgba(112, 224, 0, 0.85);
       animation: hoverBounce 0.35s ease-in-out infinite alternate;
     }
     .goblin-bag {
@@ -238,11 +238,13 @@
   </div>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
 
-    // Kayıtlı verileri yükle veya varsayılanları başlat
-    let gameData = JSON.parse(localStorage.getItem('nexaGoblinGame')) || {
+    let gameData = {
       wallet: 0,
       chestGold: 0,
       chestCapacity: 100,
@@ -250,12 +252,26 @@
       goblinCost: 50
     };
 
+    try {
+      const saved = localStorage.getItem('nexaGoblinGame');
+      if (saved) gameData = JSON.parse(saved);
+    } catch (e) {}
+
     const gameArea = document.getElementById('game-area');
     const goldFill = document.getElementById('gold-fill');
     const chestEl = document.getElementById('chest');
 
     function saveGame() {
-      localStorage.setItem('nexaGoblinGame', JSON.stringify(gameData));
+      try {
+        localStorage.setItem('nexaGoblinGame', JSON.stringify(gameData));
+      } catch (e) {}
+    }
+
+    function triggerHaptic(type) {
+      if (tg && tg.HapticFeedback) {
+        if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
+        else tg.HapticFeedback.impactOccurred(type);
+      }
     }
 
     function updateUI() {
@@ -286,7 +302,7 @@
       const goblin = document.createElement('div');
       goblin.className = 'goblin';
       
-      const topPos = Math.floor(Math.random() * 150) + 20;
+      const topPos = Math.floor(Math.random() * 140) + 20;
       goblin.style.top = topPos + 'px';
 
       const duration = (Math.random() * 1.4 + 3.4).toFixed(2);
@@ -297,17 +313,15 @@
         <div class="goblin-bag">🪙</div>
       `;
 
-      // Cine dokunulursa ekstra altın düşür
       goblin.onclick = () => {
         const rect = goblin.getBoundingClientRect();
         dropGold(rect.left + 20, topPos + 35, 5);
         showFloatingText(rect.left + 15, topPos, '+5 🪙');
-        if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+        triggerHaptic('light');
       };
 
       gameArea.appendChild(goblin);
 
-      // Ortadan geçerken sandığa altın bırak
       setTimeout(() => {
         if (document.body.contains(goblin)) {
           const rect = goblin.getBoundingClientRect();
@@ -344,7 +358,7 @@
       if (gameData.chestGold <= 0) return;
       gameData.wallet += gameData.chestGold;
       gameData.chestGold = 0;
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      triggerHaptic('success');
       saveGame();
       updateUI();
     }
@@ -355,15 +369,14 @@
         gameData.goblinCount++;
         gameData.goblinCost = Math.floor(gameData.goblinCost * 1.6);
         gameData.chestCapacity += 50;
-        if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+        triggerHaptic('medium');
         saveGame();
         updateUI();
       }
     }
 
-    // Düzenli cin uçuş döngüsü
     setInterval(() => {
-      const activeGoblins = Math.min(gameData.goblinCount, 12); // Ekranı aşırı doldurmamak için sınır
+      const activeGoblins = Math.min(gameData.goblinCount, 12);
       for (let i = 0; i < activeGoblins; i++) {
         setTimeout(spawnGoblin, i * 500);
       }
