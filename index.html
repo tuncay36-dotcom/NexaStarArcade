@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>NexaStar 3D</title>
+<title>NexaStar</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;font-family:'Segoe UI',sans-serif}
 body,html{width:100%;height:100%;overflow:hidden;background:#4facfe}
@@ -92,22 +92,13 @@ body,html{width:100%;height:100%;overflow:hidden;background:#4facfe}
 </div>
 
 <script>
-// Kütüphaneleri kesilmeden dinamik yükleme
-function loadLib(url, cb){
-  const s = document.createElement('script');
-  s.src = url;
-  s.onload = cb;
-  document.head.appendChild(s);
-}
+const tg = window.Telegram && window.Telegram.WebApp;
+if(tg){ tg.ready(); tg.expand(); }
 
-const tgUrl = ['https:/','/telegram.org','/js/telegram-web-app.js'].join('');
-const threeUrl = ['https:/','/cloudflare.com','/ajax/libs/three.js/r128/three.min.js'].join('');
-const botBaseUrl = ['https:/','/t.me/','NexaStar_bot?start='].join('');
-
-let st = JSON.parse(localStorage.getItem('nexa_cat3d')) || {
+let st = JSON.parse(localStorage.getItem('nexa_cat_v3')) || {
   gold: 0, jar: 0, cats: 1, maxJar: 100, spdLvl: 1, capLvl: 1, lastBonus: 0
 };
-function save(){ localStorage.setItem('nexa_cat3d', JSON.stringify(st)); updateUI(); }
+function save(){ localStorage.setItem('nexa_cat_v3', JSON.stringify(st)); updateUI(); }
 
 function catPrice(){ return Math.floor(50 * Math.pow(1.45, st.cats - 1)); }
 function capPrice(){ return Math.floor(50 * Math.pow(1.6, st.capLvl - 1)); }
@@ -125,9 +116,8 @@ function updateUI(){
   document.getElementById('mSpdCost').innerText = spdPrice();
   document.getElementById('lvlCap').innerText = st.capLvl;
   document.getElementById('lvlSpd').innerText = st.spdLvl;
-  const tg = window.Telegram && window.Telegram.WebApp;
   const uid = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : 'oyuncu';
-  document.getElementById('refLink').innerText = botBaseUrl + uid;
+  document.getElementById('refLink').innerText = ['https:/','/t.me/','NexaStar_bot?start=', uid].join('');
 }
 
 function sellGold(){
@@ -137,13 +127,12 @@ function sellGold(){
   save();
 }
 
-let syncCatsFn = null;
 function buyCat(){
   const p = catPrice();
   if(st.gold >= p){
     st.gold -= p;
     st.cats++;
-    if(syncCatsFn) syncCatsFn();
+    syncCats();
     save();
   }
 }
@@ -182,207 +171,317 @@ function copyRef(){
   alert('Davet bağlantısı kopyalandı!');
 }
 
-loadLib(tgUrl, () => {
-  const tg = window.Telegram && window.Telegram.WebApp;
-  if(tg){ tg.ready(); tg.expand(); }
-  updateUI();
-});
+// --- SIFIR BAĞIMLILIKLI 2.5D DERİNLİKLİ KEDİ & SAHNE MOTORU ---
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resize(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
 
-loadLib(threeUrl, init3D);
+// Kedi sürüsü
+let catList = [];
+function syncCats(){
+  const visible = Math.min(st.cats, 20);
+  while(catList.length < visible){
+    const idx = catList.length;
+    catList.push({
+      p: -(idx * 0.25),
+      lane: (idx % 3) - 1,
+      phase: idx * 1.4
+    });
+  }
+}
+syncCats();
+updateUI();
 
-function init3D(){
-  const canvas = document.getElementById('c');
-  const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
+// Gölgeli 2.5D Meowtakeover Tarzı Kedi Çizimi
+function drawCat(x, y, scale, phase, hasCoin){
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
 
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x56ccf2);
-  scene.fog = new THREE.Fog(0x56ccf2, 12, 28);
+  // Zemin gölgesi
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.beginPath();
+  ctx.ellipse(0, 36, 22, 7, 0, 0, Math.PI*2);
+  ctx.fill();
 
-  const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
-  camera.position.set(0, 4.2, 8.5);
-  camera.lookAt(0, 1.1, 0);
+  const walk = Math.sin(phase);
+  const tilt = Math.sin(phase * 0.5) * 0.12;
+  ctx.rotate(tilt);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.72));
-  const dirLight = new THREE.DirectionalLight(0xfff5e4, 0.95);
-  dirLight.position.set(5, 10, 6);
-  dirLight.castShadow = true;
-  scene.add(dirLight);
+  // Arka Bacaklar (3D gölgeli)
+  ctx.fillStyle = '#dfe6e9';
+  ctx.beginPath();
+  ctx.roundRect(-13, 14 + walk * 4, 9, 20, 5);
+  ctx.roundRect(4, 14 - walk * 4, 9, 20, 5);
+  ctx.fill();
+  // Pembe pati altları
+  ctx.fillStyle = '#ff8fa3';
+  ctx.beginPath();
+  ctx.arc(-8.5, 32 + walk * 4, 3, 0, Math.PI*2);
+  ctx.arc(8.5, 32 - walk * 4, 3, 0, Math.PI*2);
+  ctx.fill();
 
-  const ground = new THREE.Mesh(
-    new THREE.CylinderGeometry(16, 16, 1, 32),
-    new THREE.MeshStandardMaterial({color:0x6ab04c, roughness:0.85})
-  );
-  ground.position.y = -0.5;
-  ground.receiveShadow = true;
-  scene.add(ground);
+  // Gövde (Beyaz-gri tüylü 3D hacim)
+  const bodyGrad = ctx.createRadialGradient(-5, 0, 4, 0, 5, 24);
+  bodyGrad.addColorStop(0, '#ffffff');
+  bodyGrad.addColorStop(0.75, '#f1f2f6');
+  bodyGrad.addColorStop(1, '#b2bec3');
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.ellipse(0, 4, 18, 22, 0, 0, Math.PI*2);
+  ctx.fill();
 
-  const jarGroup = new THREE.Group();
-  jarGroup.position.set(0, 0, 1.2);
-  scene.add(jarGroup);
+  // Göbek pembe-beyaz tüy detayı
+  ctx.fillStyle = 'rgba(255, 218, 224, 0.45)';
+  ctx.beginPath();
+  ctx.ellipse(2, 6, 10, 14, 0, 0, Math.PI*2);
+  ctx.fill();
 
-  const glassMat = new THREE.MeshPhysicalMaterial({
-    color:0xffffff, transparent:true, opacity:0.35, roughness:0.1, metalness:0.1
+  // Sol Kol (Meowtakeover havaya kalkık dans kolu!)
+  ctx.save();
+  ctx.translate(-14, -6);
+  ctx.rotate(-0.9 + Math.sin(phase) * 0.25);
+  ctx.fillStyle = '#f8f9fa';
+  ctx.beginPath();
+  ctx.roundRect(-5, -24, 9, 24, 5);
+  ctx.fill();
+  ctx.fillStyle = '#ff8fa3';
+  ctx.beginPath();
+  ctx.arc(-0.5, -21, 3, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+
+  // Sağ Kol (Altını tutan kol)
+  ctx.save();
+  ctx.translate(14, -2);
+  ctx.rotate(0.5);
+  ctx.fillStyle = '#dfe6e9';
+  ctx.beginPath();
+  ctx.roundRect(-4, 0, 9, 20, 5);
+  ctx.fill();
+  ctx.restore();
+
+  // Kafa (3D Küre Gölgelendirme)
+  const headGrad = ctx.createRadialGradient(-6, -32, 5, 0, -26, 26);
+  headGrad.addColorStop(0, '#ffffff');
+  headGrad.addColorStop(0.7, '#f1f2f6');
+  headGrad.addColorStop(1, '#95a5a6');
+  ctx.fillStyle = headGrad;
+  ctx.beginPath();
+  ctx.arc(0, -26, 23, 0, Math.PI*2);
+  ctx.fill();
+
+  // Kafa üstü gri tüyler (Meowtakeover perçemi)
+  ctx.fillStyle = '#636e72';
+  ctx.beginPath();
+  ctx.arc(-11, -41, 11, Math.PI*0.8, Math.PI*1.95);
+  ctx.arc(11, -41, 11, Math.PI*1.05, Math.PI*2.2);
+  ctx.fill();
+
+  // Kulaklar
+  ctx.fillStyle = '#636e72';
+  ctx.beginPath();
+  ctx.moveTo(-21, -34); ctx.lineTo(-17, -52); ctx.lineTo(-6, -42);
+  ctx.moveTo(21, -34); ctx.lineTo(17, -52); ctx.lineTo(6, -42);
+  ctx.fill();
+  ctx.fillStyle = '#ffb3c1';
+  ctx.beginPath();
+  ctx.moveTo(-18, -36); ctx.lineTo(-16, -47); ctx.lineTo(-9, -41);
+  ctx.moveTo(18, -36); ctx.lineTo(16, -47); ctx.lineTo(9, -41);
+  ctx.fill();
+
+  // Yüz Hatları: Büyük Parlak Gözler
+  [-8, 9].forEach(ex => {
+    ctx.fillStyle = '#1e272e';
+    ctx.beginPath();
+    ctx.arc(ex, -25, 4.2, 0, Math.PI*2);
+    ctx.fill();
+    // Göz ışığı
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(ex - 1.3, -26.5, 1.5, 0, Math.PI*2);
+    ctx.fill();
   });
-  const jarBody = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 2.0, 24), glassMat);
-  jarBody.position.y = 1.0;
-  jarBody.castShadow = true;
-  jarGroup.add(jarBody);
 
-  const lid = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.82, 0.85, 0.28, 24),
-    new THREE.MeshStandardMaterial({color:0xd1d8e0, metalness:0.5, roughness:0.3})
-  );
-  lid.position.y = 2.1;
-  jarGroup.add(lid);
+  // Pembe Minik Burun ve Ağız
+  ctx.fillStyle = '#ff758f';
+  ctx.beginPath();
+  ctx.arc(1, -19, 2.6, 0, Math.PI*2);
+  ctx.fill();
 
-  const goldFill = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.86, 0.86, 1.8, 24),
-    new THREE.MeshStandardMaterial({color:0xffbe0b, emissive:0xfb8500, emissiveIntensity:0.25, roughness:0.3})
-  );
-  goldFill.position.y = 0.1;
-  jarGroup.add(goldFill);
+  ctx.strokeStyle = '#636e72';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(1, -16.5);
+  ctx.quadraticCurveTo(-2, -13, -5, -15);
+  ctx.moveTo(1, -16.5);
+  ctx.quadraticCurveTo(4, -13, 7, -15);
+  ctx.stroke();
 
-  const whiteFur = new THREE.MeshStandardMaterial({color:0xf8f9fa, roughness:0.9});
-  const grayFur = new THREE.MeshStandardMaterial({color:0x636e72, roughness:0.9});
-  const pinkMat = new THREE.MeshStandardMaterial({color:0xff8fa3, roughness:0.5});
-  const eyeMat = new THREE.MeshStandardMaterial({color:0x111111, roughness:0.1});
-  const coinMat = new THREE.MeshStandardMaterial({color:0xffd166, metalness:0.7, roughness:0.2});
+  // Yanak beni (Meowtakeover ikonik detayı)
+  ctx.fillStyle = '#2d3436';
+  ctx.beginPath();
+  ctx.arc(-13, -20, 1.6, 0, Math.PI*2);
+  ctx.fill();
 
-  function createCat(){
-    const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), whiteFur);
-    body.scale.set(0.95, 1.25, 0.85);
-    body.position.y = 0.55;
-    body.castShadow = true;
-    g.add(body);
-
-    const backSpot = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), grayFur);
-    backSpot.position.set(0, 0.58, -0.1);
-    g.add(backSpot);
-
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 18, 18), whiteFur);
-    head.position.set(0, 1.05, 0.04);
-    head.castShadow = true;
-    g.add(head);
-
-    const hairL = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), grayFur);
-    hairL.position.set(-0.14, 1.24, 0.02);
-    g.add(hairL);
-    const hairR = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), grayFur);
-    hairR.position.set(0.14, 1.24, 0.02);
-    g.add(hairR);
-
-    [-0.22, 0.22].forEach(x=>{
-      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.22, 8), grayFur);
-      ear.position.set(x, 1.38, 0.02);
-      ear.rotation.z = x < 0 ? 0.3 : -0.3;
-      g.add(ear);
-    });
-
-    [-0.12, 0.12].forEach(x=>{
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), eyeMat);
-      eye.position.set(x, 1.08, 0.34);
-      g.add(eye);
-    });
-
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), pinkMat);
-    nose.position.set(0, 1.01, 0.37);
-    g.add(nose);
-
-    const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.35, 8), whiteFur);
-    armL.position.set(-0.34, 0.85, 0.08);
-    armL.rotation.z = 0.9;
-    g.add(armL);
-
-    const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.35, 8), whiteFur);
-    armR.position.set(0.34, 0.72, 0.15);
-    armR.rotation.z = -0.6;
-    g.add(armR);
-
-    const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.05, 16), coinMat);
-    coin.rotation.x = Math.PI / 2;
-    coin.position.set(0.38, 0.62, 0.25);
-    g.add(coin);
-
-    const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.32, 8), whiteFur);
-    legL.position.set(-0.14, 0.18, 0);
-    g.add(legL);
-
-    const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.32, 8), whiteFur);
-    legR.position.set(0.14, 0.18, 0);
-    g.add(legR);
-
-    return {mesh: g, armL, armR, legL, legR, coin, progress: 0, laneZ: 0};
+  // Taşıdığı Parlak 3D Altın Sikke
+  if(hasCoin){
+    const cg = ctx.createRadialGradient(20, 6, 2, 22, 8, 12);
+    cg.addColorStop(0, '#fff3b0');
+    cg.addColorStop(0.5, '#ffbe0b');
+    cg.addColorStop(1, '#d97706');
+    ctx.fillStyle = cg;
+    ctx.beginPath();
+    ctx.arc(22, 8, 11, 0, Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#92400e';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('$', 22, 12);
   }
 
-  let catEntities = [];
-  syncCatsFn = function(){
-    const visibleCount = Math.min(st.cats, 18);
-    while(catEntities.length < visibleCount){
-      const c = createCat();
-      const idx = catEntities.length;
-      c.progress = -(idx * 0.28);
-      c.laneZ = ((idx % 3) - 1) * 0.75;
-      scene.add(c.mesh);
-      catEntities.push(c);
-    }
-  };
-  syncCatsFn();
-  updateUI();
-
-  let lastTime = performance.now();
-  function animate(now){
-    requestAnimationFrame(animate);
-    const dt = Math.min((now - lastTime) / 1000, 0.1);
-    lastTime = now;
-
-    const speed = 0.28 + (st.spdLvl - 1) * 0.06;
-    const hiddenMultiplier = st.cats > 18 ? (st.cats / 18) : 1;
-
-    catEntities.forEach((c, i) => {
-      c.progress += dt * speed;
-      if(c.progress >= 1){
-        c.progress = 0;
-        const earn = 5 * hiddenMultiplier;
-        if(st.jar < st.maxJar){
-          st.jar = Math.min(st.maxJar, st.jar + earn);
-          updateUI();
-        }
-      }
-
-      const p = Math.max(0, c.progress);
-      const x = -5.5 + p * 4.6;
-      const bounce = Math.abs(Math.sin(p * 28 + i));
-
-      c.mesh.position.set(x, bounce * 0.22, c.laneZ);
-      c.mesh.rotation.y = Math.PI / 2.4;
-      c.mesh.rotation.z = Math.sin(p * 28 + i) * 0.12;
-
-      c.armL.rotation.z = 0.8 + Math.sin(p * 28) * 0.4;
-      c.legL.rotation.x = Math.sin(p * 28) * 0.5;
-      c.legR.rotation.x = -Math.sin(p * 28) * 0.5;
-      c.coin.visible = p < 0.92;
-    });
-
-    const fillRatio = Math.max(0.02, st.jar / st.maxJar);
-    goldFill.scale.y = fillRatio;
-    goldFill.position.y = fillRatio * 0.9;
-
-    renderer.render(scene, camera);
-  }
-  animate(performance.now());
-
-  window.addEventListener('resize', ()=>{
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
+  ctx.restore();
 }
 
-updateUI();
+// 3D Görünümlü Cam Kavanoz Çizimi
+function drawJar(cx, cy, fillRatio){
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  // Kavanoz zemin gölgesi
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.beginPath();
+  ctx.ellipse(0, 66, 56, 14, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // Kavanoz arka camı
+  ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(-48, -55, 96, 118, 22);
+  ctx.fill();
+  ctx.stroke();
+
+  // İçindeki yükselen altın dolgusu
+  if(fillRatio > 0.01){
+    const h = Math.max(10, 108 * fillRatio);
+    const gg = ctx.createLinearGradient(-44, 0, 44, 0);
+    gg.addColorStop(0, '#f59e0b');
+    gg.addColorStop(0.4, '#fde047');
+    gg.addColorStop(1, '#d97706');
+    ctx.fillStyle = gg;
+    ctx.beginPath();
+    ctx.roundRect(-44, 59 - h, 88, h, 16);
+    ctx.fill();
+  }
+
+  // Cam parlama yansıması
+  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  ctx.beginPath();
+  ctx.roundRect(-36, -42, 10, 90, 5);
+  ctx.fill();
+
+  // Metal Kapak
+  const lidGrad = ctx.createLinearGradient(-38, 0, 38, 0);
+  lidGrad.addColorStop(0, '#94a3b8');
+  lidGrad.addColorStop(0.5, '#f1f5f9');
+  lidGrad.addColorStop(1, '#64748b');
+  ctx.fillStyle = lidGrad;
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(-38, -68, 76, 16, 7);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+let last = performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt = Math.min((now - last) / 1000, 0.1);
+  last = now;
+
+  // Gökyüzü degrade
+  const sky = ctx.createLinearGradient(0, 0, 0, H * 0.55);
+  sky.addColorStop(0, '#38bdf8');
+  sky.addColorStop(1, '#bae6fd');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+
+  // Bulutlar
+  ctx.fillStyle = 'rgba(255,255,255,0.8)';
+  ctx.beginPath();
+  ctx.arc(W*0.2, H*0.18, 28, 0, Math.PI*2);
+  ctx.arc(W*0.26, H*0.18, 34, 0, Math.PI*2);
+  ctx.arc(W*0.32, H*0.19, 24, 0, Math.PI*2);
+  ctx.arc(W*0.78, H*0.22, 30, 0, Math.PI*2);
+  ctx.arc(W*0.85, H*0.22, 24, 0, Math.PI*2);
+  ctx.fill();
+
+  // Uzak tepeler
+  ctx.fillStyle = '#4d7c0f';
+  ctx.beginPath();
+  ctx.arc(W*0.18, H*0.44, 75, 0, Math.PI*2);
+  ctx.arc(W*0.85, H*0.42, 85, 0, Math.PI*2);
+  ctx.fill();
+
+  // Ön 3D derinlikli çimenlik zemin
+  const grass = ctx.createLinearGradient(0, H*0.42, 0, H);
+  grass.addColorStop(0, '#84cc16');
+  grass.addColorStop(0.5, '#65a30d');
+  grass.addColorStop(1, '#3f6212');
+  ctx.fillStyle = grass;
+  ctx.beginPath();
+  ctx.ellipse(W*0.5, H*0.78, W*0.95, H*0.38, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // Merkez Kavanoz Konumu
+  const jarX = W * 0.56;
+  const jarY = H * 0.62;
+  drawJar(jarX, jarY, st.jar / st.maxJar);
+
+  // Kedileri hareket ettir ve çiz
+  const speed = 0.26 + (st.spdLvl - 1) * 0.05;
+  const mult = st.cats > 20 ? (st.cats / 20) : 1;
+
+  catList.forEach((c, i) => {
+    c.p += dt * speed;
+    if(c.p >= 1){
+      c.p = 0;
+      if(st.jar < st.maxJar){
+        st.jar = Math.min(st.maxJar, st.jar + 5 * mult);
+        updateUI();
+      }
+    }
+    if(c.p >= 0){
+      const startX = -40;
+      const endX = jarX - 62;
+      const cx = startX + (endX - startX) * c.p;
+      const jump = Math.abs(Math.sin(c.p * 24 + c.phase)) * 14;
+      const cy = jarY + 12 + c.lane * 18 - jump;
+      const sc = 0.92 + c.lane * 0.08;
+      drawCat(cx, cy, sc, c.p * 24 + c.phase, c.p < 0.92);
+    }
+  });
+}
+requestAnimationFrame(loop);
+
 setInterval(save, 5000);
 </script>
 </body>
