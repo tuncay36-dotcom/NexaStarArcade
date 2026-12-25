@@ -3,91 +3,118 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>NexaStar</title>
+<title>NexaStar Cat Tycoon</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;font-family:'Segoe UI',sans-serif}
-body,html{width:100%;height:100%;overflow:hidden;background:#4facfe}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1}
-.ui{position:fixed;inset:0;z-index:2;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:12px 12px 76px}
-.top{display:flex;justify-content:space-between;align-items:flex-start}
-.wood{background:linear-gradient(#7c4722,#532c12);border:3px solid #381b08;border-radius:14px;padding:8px 12px;color:#fff;box-shadow:0 5px 0 #2b1405;pointer-events:auto}
-.stat{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;background:rgba(0,0,0,.28);padding:5px 10px;border-radius:9px;margin-bottom:5px}
-.stat:last-child{margin-bottom:0}
-.gift{background:linear-gradient(#ffbe0b,#fb8500);border:3px solid #9e4700;border-radius:14px;padding:8px 12px;color:#fff;font-weight:800;font-size:13px;box-shadow:0 5px 0 #7a3500;pointer-events:auto;cursor:pointer;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-.gift:active,.btn:active,.side:active{transform:translateY(3px);box-shadow:0 2px 0 #2b1405}
-.mid-btns{display:flex;justify-content:space-between;align-items:center;padding:0 6px;margin-top:auto;margin-bottom:10px}
-.side{width:52px;height:52px;border-radius:50%;border:3px solid #fff;color:#fff;font-size:22px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;box-shadow:0 5px 10px rgba(0,0,0,.35)}
-.side small{font-size:9px;font-weight:700;margin-top:-2px}
-.s-blue{background:linear-gradient(#4ea8de,#1d4ed8)}
-.s-green{background:linear-gradient(#52b788,#1b4332)}
-.panel{width:100%;max-width:420px;margin:0 auto}
-.cap{text-align:center;font-weight:800;font-size:15px;margin-bottom:6px;text-shadow:0 1px 2px #000}
-.btn{width:100%;padding:13px;border-radius:14px;border:2px solid #90e0ef;background:linear-gradient(#3a86ff,#1d4ed8);color:#fff;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #1e3a8a}
-.nav{position:fixed;bottom:0;left:0;right:0;height:66px;background:linear-gradient(#4a2511,#2c1508);border-top:3px solid #6f3b1e;display:flex;z-index:3}
-.nav button{flex:1;background:none;border:none;color:#d6ccc2;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;white-space:nowrap}
-.nav button.act{color:#ffd166;background:rgba(255,255,255,.08)}
-.nav span{font-size:20px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:10;display:none;align-items:center;justify-content:center;padding:16px}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;font-family:'Segoe UI',system-ui,sans-serif}
+body,html{width:100%;height:100%;overflow:hidden;background:#12161f;color:#fff}
+.app{display:flex;flex-direction:column;height:100%;max-width:500px;margin:0 auto;background:radial-gradient(circle at top,#1e2738,#0f131a)}
+
+/* Üst Yönetim Paneli */
+.header{padding:12px;background:linear-gradient(180deg,#252f42,#18202c);border-bottom:2px solid #334155;box-shadow:0 4px 15px rgba(0,0,0,.4);z-index:5}
+.top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.bal-box{background:rgba(0,0,0,.35);border:1px solid #475569;border-radius:12px;padding:6px 12px}
+.bal-title{font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase}
+.bal-val{font-size:20px;font-weight:900;color:#fbbf24;display:flex;align-items:center;gap:6px}
+.mult-badge{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-size:11px;padding:2px 7px;border-radius:8px;font-weight:800}
+
+.market-bar{display:flex;justify-content:space-between;align-items:center;background:rgba(15,23,42,.7);border:1px solid #334155;border-radius:12px;padding:7px 10px;gap:8px}
+.rate-info{font-size:12px;font-weight:700}
+.rate-up{color:#34d399}
+.rate-down{color:#f87171}
+.sell-all{background:linear-gradient(180deg,#10b981,#059669);border:none;border-bottom:3px solid #047857;color:#fff;font-weight:800;font-size:13px;padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.sell-all:active{transform:translateY(2px);border-bottom-width:1px}
+
+/* Katlar Alanı */
+.floors{flex:1;overflow-y:auto;padding:10px 10px 80px;display:flex;flex-direction:column;gap:12px}
+.floor{background:linear-gradient(180deg,#1e293b,#161f2e);border:2px solid #334155;border-radius:16px;overflow:hidden;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.floor.locked{opacity:.75;border-style:dashed}
+.f-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(0,0,0,.25);border-bottom:1px solid #2d3748}
+.f-name{font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px}
+.f-lvl{background:#3b82f6;font-size:11px;padding:2px 7px;border-radius:6px;font-weight:800}
+.f-vault{font-size:12px;font-weight:800;color:#fde047}
+
+/* Kat Sahnesi (Canvas) */
+.f-canvas{width:100%;height:105px;display:block;cursor:pointer}
+
+/* Kat Kontrol Butonları */
+.f-ctrls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:8px;background:rgba(15,23,42,.5)}
+.cbtn{background:#283548;border:1px solid #475569;border-bottom:3px solid #1e293b;border-radius:10px;padding:6px 4px;color:#fff;font-size:11px;font-weight:800;cursor:pointer;text-align:center}
+.cbtn:active{transform:translateY(2px)}
+.cbtn.can{background:linear-gradient(180deg,#3b82f6,#2563eb);border-color:#60a5fa;border-bottom-color:#1d4ed8}
+.cbtn span{display:block;color:#fde047;font-size:12px;margin-top:2px}
+
+.unlock-box{padding:20px;text-align:center}
+.ubtn{background:linear-gradient(180deg,#f59e0b,#d97706);border:none;border-bottom:4px solid #b45309;color:#fff;font-weight:900;font-size:15px;padding:12px 20px;border-radius:12px;cursor:pointer;margin-top:8px}
+
+/* Alt Navigasyon */
+.nav{position:fixed;bottom:0;left:0;right:0;max-width:500px;margin:0 auto;height:64px;background:#161d29;border-top:2px solid #334155;display:flex;z-index:10}
+.nav button{flex:1;background:none;border:none;color:#94a3b8;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+.nav button.act{color:#fbbf24;background:rgba(251,191,36,.08)}
+.nav span{font-size:19px}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:20;display:none;align-items:center;justify-content:center;padding:16px}
 .modal.open{display:flex}
-.mbox{width:100%;max-width:360px;background:#6b3e1f;border:4px solid #381b08;border-radius:18px;padding:16px;color:#fff;box-shadow:0 10px 25px rgba(0,0,0,.5)}
-.mhead{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:800;margin-bottom:12px;border-bottom:2px solid rgba(255,255,255,.15);padding-bottom:8px}
-.close{background:#e63946;border:none;color:#fff;width:28px;height:28px;border-radius:8px;font-weight:800;cursor:pointer}
-.item{background:rgba(0,0,0,.3);border-radius:12px;padding:10px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.ibtn{background:#fb8500;border:none;color:#fff;padding:8px 12px;border-radius:10px;font-weight:800;cursor:pointer}
+.mbox{width:100%;max-width:360px;background:#1e293b;border:2px solid #475569;border-radius:18px;padding:16px;color:#fff}
+.mhead{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:800;margin-bottom:12px;border-bottom:1px solid #334155;padding-bottom:8px}
+.close{background:#ef4444;border:none;color:#fff;width:28px;height:28px;border-radius:8px;font-weight:800;cursor:pointer}
+.mcard{background:rgba(0,0,0,.3);padding:12px;border-radius:12px;margin-bottom:10px;font-size:13px;line-height:1.4}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-
-<div class="ui">
-  <div class="top">
-    <div class="wood">
-      <div class="stat">🪙 <span id="gold">0</span></div>
-      <div class="stat">🐱 <span id="cats">1</span> Kedi</div>
+<div class="app">
+  <div class="header">
+    <div class="top-row">
+      <div class="bal-box">
+        <div class="bal-title">Şirket Serveti</div>
+        <div class="bal-val">🪙 <span id="cash">100</span> <span class="mult-badge" id="prestigeBadge">x1</span></div>
+      </div>
+      <div class="bal-box" style="text-align:right">
+        <div class="bal-title">Kasalardaki Altın</div>
+        <div class="bal-val" style="justify-content:flex-end;color:#38bdf8">📦 <span id="totalStored">0</span></div>
+      </div>
     </div>
-    <div class="gift" onclick="claimBonus()">🎁<br><span id="btxt">+500 Altın</span></div>
+
+    <div class="market-bar">
+      <div class="rate-info">
+        📈 Altın Kuru: <b id="rateVal" class="rate-up">x1.20</b>
+        <div style="font-size:10px;color:#94a3b8" id="rateHint">Kur yüksekken sat!</div>
+      </div>
+      <button class="sell-all" onclick="sellAll()">Sat (+<span id="sellPreview">0</span> 🪙)</button>
+    </div>
   </div>
 
-  <div class="mid-btns">
-    <button class="side s-blue" onclick="upgradeCap()">+<small id="capCost">50</small></button>
-    <button class="side s-green" onclick="upgradeSpd()">↑<small id="spdCost">80</small></button>
-  </div>
+  <div class="floors" id="floorsContainer"></div>
 
-  <div class="wood panel">
-    <div class="cap"><span id="jar">0</span> / <span id="maxJar">100</span></div>
-    <button class="btn" onclick="sellGold()">Altın sat</button>
+  <div class="nav">
+    <button class="act" onclick="closeM()"><span>🏭</span>Tesisler</button>
+    <button onclick="openM('prestigeM')"><span>👑</span>Prestij</button>
+    <button onclick="openM('refM')"><span>👥</span>Davet</button>
   </div>
 </div>
 
-<div class="nav">
-  <button onclick="openM('ref')"><span>👥</span>Arkadaşlar</button>
-  <button onclick="buyCat()"><span>🐱</span><div>Kedi Al (<b id="catCost">50</b>)</div></button>
-  <button class="act" onclick="closeM()"><span>🪙</span>Oyun</button>
-  <button onclick="openM('shop')"><span>🏪</span>Market</button>
-</div>
-
-<div class="modal" id="ref">
+<!-- Prestij Modalı -->
+<div class="modal" id="prestigeM">
   <div class="mbox">
-    <div class="mhead"><span>Arkadaş Davet Et</span><button class="close" onclick="closeM()">X</button></div>
-    <p style="font-size:13px;margin-bottom:10px">Arkadaşını davet et, her davet için <b>+250 Altın</b> kazan!</p>
-    <div class="item">
-      <span id="refLink" style="font-size:11px;word-break:break-all"></span>
-      <button class="ibtn" onclick="copyRef()">Kopyala</button>
+    <div class="mhead"><span>👑 Kedi İmparatorluğu Prestiji</span><button class="close" onclick="closeM()">X</button></div>
+    <div class="mcard">
+      Şirketini satarak tüm katları sıfırla, karşılığında kalıcı <b>Altın Pati Hissesi</b> kazan! Her hisse tüm gelirlerini kalıcı olarak <b>2 katına</b> çıkarır.
+      <br><br>Mevcut Çarpan: <b style="color:#fbbf24" id="curMult">x1</b>
+      <br>Gereken Servet: <b style="color:#38bdf8" id="reqPrestige">50.000</b> 🪙
     </div>
+    <button class="ubtn" style="width:100%" onclick="doPrestige()">Şirketi Sat ve Yüksel</button>
   </div>
 </div>
 
-<div class="modal" id="shop">
+<!-- Davet Modalı -->
+<div class="modal" id="refM">
   <div class="mbox">
-    <div class="mhead"><span>Kedi Marketi</span><button class="close" onclick="closeM()">X</button></div>
-    <div class="item">
-      <div><b>Kavanoz Kapasitesi (+100)</b><br><small>Seviye: <span id="lvlCap">1</span></small></div>
-      <button class="ibtn" onclick="upgradeCap()"><span id="mCapCost">50</span> 🪙</button>
+    <div class="mhead"><span>👥 Ortak Davet Et</span><button class="close" onclick="closeM()">X</button></div>
+    <div class="mcard">
+      Arkadaşını şirketine ortak et, her davet bağlantısı paylaşımında anında destek primi kazan!
+      <div id="refUrl" style="margin-top:8px;padding:8px;background:#0f172a;border-radius:8px;font-size:11px;word-break:break-all;color:#38bdf8"></div>
     </div>
-    <div class="item">
-      <div><b>Kedi Koşu Hızı (+20%)</b><br><small>Seviye: <span id="lvlSpd">1</span></small></div>
-      <button class="ibtn" onclick="upgradeSpd()"><span id="mSpdCost">80</span> 🪙</button>
-    </div>
+    <button class="sell-all" style="width:100%" onclick="copyRef()">Bağlantıyı Kopyala</button>
   </div>
 </div>
 
@@ -95,322 +122,418 @@ body,html{width:100%;height:100%;overflow:hidden;background:#4facfe}
 const tg = window.Telegram && window.Telegram.WebApp;
 if(tg){ tg.ready(); tg.expand(); }
 
-let st = JSON.parse(localStorage.getItem('nexa_cat_v3')) || {
-  gold: 0, jar: 0, cats: 1, maxJar: 100, spdLvl: 1, capLvl: 1, lastBonus: 0
-};
-function save(){ localStorage.setItem('nexa_cat_v3', JSON.stringify(st)); updateUI(); }
-
-function catPrice(){ return Math.floor(50 * Math.pow(1.45, st.cats - 1)); }
-function capPrice(){ return Math.floor(50 * Math.pow(1.6, st.capLvl - 1)); }
-function spdPrice(){ return Math.floor(80 * Math.pow(1.7, st.spdLvl - 1)); }
-
-function updateUI(){
-  document.getElementById('gold').innerText = Math.floor(st.gold);
-  document.getElementById('cats').innerText = st.cats;
-  document.getElementById('jar').innerText = Math.floor(st.jar);
-  document.getElementById('maxJar').innerText = st.maxJar;
-  document.getElementById('catCost').innerText = catPrice();
-  document.getElementById('capCost').innerText = capPrice();
-  document.getElementById('spdCost').innerText = spdPrice();
-  document.getElementById('mCapCost').innerText = capPrice();
-  document.getElementById('mSpdCost').innerText = spdPrice();
-  document.getElementById('lvlCap').innerText = st.capLvl;
-  document.getElementById('lvlSpd').innerText = st.spdLvl;
-  const uid = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : 'oyuncu';
-  document.getElementById('refLink').innerText = ['https:/','/t.me/','NexaStar_bot?start=', uid].join('');
+// Web Audio API ile gerçekçi sikke ve tıklama sesi
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playCoinSound(){
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(1400 + Math.random()*300, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(2200, audioCtx.currentTime + 0.08);
+  gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.09);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.09);
 }
 
-function sellGold(){
-  if(st.jar <= 0) return;
-  st.gold += Math.floor(st.jar);
-  st.jar = 0;
-  save();
-}
-
-function buyCat(){
-  const p = catPrice();
-  if(st.gold >= p){
-    st.gold -= p;
-    st.cats++;
-    syncCats();
-    save();
-  }
-}
-
-function upgradeCap(){
-  const p = capPrice();
-  if(st.gold >= p){
-    st.gold -= p;
-    st.capLvl++;
-    st.maxJar += 100;
-    save();
-  }
-}
-
-function upgradeSpd(){
-  const p = spdPrice();
-  if(st.gold >= p){
-    st.gold -= p;
-    st.spdLvl++;
-    save();
-  }
-}
-
-function claimBonus(){
-  const now = Date.now();
-  if(now - st.lastBonus < 60000){ alert('Yeni ödül için 1 dakika bekleyin!'); return; }
-  st.gold += 500;
-  st.lastBonus = now;
-  save();
-}
-
-function openM(id){ closeM(); document.getElementById(id).classList.add('open'); }
-function closeM(){ document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open')); }
-function copyRef(){
-  navigator.clipboard.writeText(document.getElementById('refLink').innerText);
-  alert('Davet bağlantısı kopyalandı!');
-}
-
-// Gerçekçi Kedi Fotoğrafı Yükleyici (kedi.png varsa onu kullanır)
+// Kedi Görseli Yükleyici (kedi.png veya kedi.png.png otomatik algılar)
 const catImg = new Image();
-let catImgReady = false;
-catImg.onload = () => { catImgReady = true; };
+let catReady = false;
+catImg.onload = () => { catReady = true; };
+catImg.onerror = () => {
+  if(!catImg.src.endsWith('.png.png')) catImg.src = 'kedi.png.png';
+};
 catImg.src = 'kedi.png';
 
-const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
-let W, H;
-function resize(){
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  W = window.innerWidth;
-  H = window.innerHeight;
-  canvas.width = W * dpr;
-  canvas.height = H * dpr;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-window.addEventListener('resize', resize);
-resize();
+const FLOOR_DEFS = [
+  { name: '1. Kat: Kavanoz Atölyesi', icon: '🏺', baseEarn: 5, unlockCost: 0, theme: '#2d3a4b' },
+  { name: '2. Kat: Kedi Kuyumcusu', icon: '💍', baseEarn: 25, unlockCost: 400, theme: '#312e4b' },
+  { name: '3. Kat: Altın Darphanesi', icon: '🏦', baseEarn: 120, unlockCost: 2500, theme: '#3b332b' },
+  { name: '4. Kat: Elmas Madeni', icon: '💎', baseEarn: 600, unlockCost: 15000, theme: '#1e3a4c' },
+  { name: '5. Kat: Kedi Merkez Bankası', icon: '🏛️', baseEarn: 3000, unlockCost: 80000, theme: '#3f2c38' }
+];
 
-let catList = [];
-let popups = [];
-function syncCats(){
-  const visible = Math.min(st.cats, 16);
-  while(catList.length < visible){
-    const idx = catList.length;
-    catList.push({
-      p: -(idx * 0.45),
-      lane: (idx % 3) - 1,
-      phase: idx * 1.7
-    });
-  }
-}
-syncCats();
-updateUI();
-
-function drawRealOrFallbackCat(x, y, scale, phase, hasCoin){
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-
-  // Zemin gölgesi
-  ctx.fillStyle = 'rgba(0,0,0,0.28)';
-  ctx.beginPath();
-  ctx.ellipse(0, 42, 26, 8, 0, 0, Math.PI*2);
-  ctx.fill();
-
-  const tilt = Math.sin(phase) * 0.14;
-  ctx.rotate(tilt);
-
-  if(catImgReady){
-    // Yüklenen gerçek kedi fotoğrafını oranını bozmadan çiz
-    const ratio = catImg.width / catImg.height;
-    const h = 155;
-    const w = h * ratio;
-    ctx.drawImage(catImg, -w/2, -h/2 - 4, w, h);
-  } else {
-    // kedi.png henüz yüklenmediyse yedek 2.5D kedi
-    ctx.fillStyle = '#f8f9fa';
-    ctx.beginPath();
-    ctx.ellipse(0, 4, 18, 22, 0, 0, Math.PI*2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(0, -26, 22, 0, Math.PI*2);
-    ctx.fill();
-    ctx.fillStyle = '#1e272e';
-    ctx.beginPath();
-    ctx.arc(-8, -25, 4, 0, Math.PI*2);
-    ctx.arc(8, -25, 4, 0, Math.PI*2);
-    ctx.fill();
-    ctx.fillStyle = '#ff758f';
-    ctx.beginPath();
-    ctx.arc(0, -19, 2.5, 0, Math.PI*2);
-    ctx.fill();
-  }
-
-  // Taşıdığı Parlak 3D Altın Sikke
-  if(hasCoin){
-    const cg = ctx.createRadialGradient(22, 6, 2, 24, 8, 13);
-    cg.addColorStop(0, '#fff3b0');
-    cg.addColorStop(0.5, '#ffbe0b');
-    cg.addColorStop(1, '#d97706');
-    ctx.fillStyle = cg;
-    ctx.beginPath();
-    ctx.arc(24, 8, 12, 0, Math.PI*2);
-    ctx.fill();
-    ctx.strokeStyle = '#b45309';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.fillStyle = '#92400e';
-    ctx.font = 'bold 13px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('$', 24, 12);
-  }
-
-  ctx.restore();
+function defaultState(){
+  return {
+    cash: 60,
+    prestige: 0,
+    floors: FLOOR_DEFS.map((f, idx) => ({
+      unlocked: idx === 0,
+      cats: idx === 0 ? 1 : 0,
+      spd: 1,
+      capLvl: 1,
+      stored: 0
+    }))
+  };
 }
 
-function drawJar(cx, cy, fillRatio){
-  ctx.save();
-  ctx.translate(cx, cy);
+let st = JSON.parse(localStorage.getItem('nexa_tycoon_v1')) || defaultState();
+function save(){ localStorage.setItem('nexa_tycoon_v1', JSON.stringify(st)); }
 
-  ctx.fillStyle = 'rgba(0,0,0,0.28)';
-  ctx.beginPath();
-  ctx.ellipse(0, 66, 56, 14, 0, 0, Math.PI*2);
-  ctx.fill();
+// Canlı Altın Borsası Kuru
+let marketRate = 1.20;
+setInterval(() => {
+  const delta = (Math.random() - 0.48) * 0.25;
+  marketRate = Math.max(0.75, Math.min(2.40, marketRate + delta));
+  const el = document.getElementById('rateVal');
+  el.innerText = 'x' + marketRate.toFixed(2);
+  el.className = marketRate >= 1.15 ? 'rate-up' : 'rate-down';
+  document.getElementById('rateHint').innerText = marketRate >= 1.5 ? '🔥 ZİRVE KUR! HEMEN SAT!' : (marketRate >= 1.0 ? 'Piyasa dengeli' : 'Kur düşük, bekle');
+}, 3500);
 
-  ctx.fillStyle = 'rgba(255,255,255,0.28)';
-  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.roundRect(-48, -55, 96, 118, 22);
-  ctx.fill();
-  ctx.stroke();
-
-  if(fillRatio > 0.01){
-    const h = Math.max(10, 108 * fillRatio);
-    const gg = ctx.createLinearGradient(-44, 0, 44, 0);
-    gg.addColorStop(0, '#f59e0b');
-    gg.addColorStop(0.4, '#fde047');
-    gg.addColorStop(1, '#d97706');
-    ctx.fillStyle = gg;
-    ctx.beginPath();
-    ctx.roundRect(-44, 59 - h, 88, h, 16);
-    ctx.fill();
-  }
-
-  ctx.fillStyle = 'rgba(255,255,255,0.45)';
-  ctx.beginPath();
-  ctx.roundRect(-36, -42, 10, 90, 5);
-  ctx.fill();
-
-  const lidGrad = ctx.createLinearGradient(-38, 0, 38, 0);
-  lidGrad.addColorStop(0, '#94a3b8');
-  lidGrad.addColorStop(0.5, '#f1f5f9');
-  lidGrad.addColorStop(1, '#64748b');
-  ctx.fillStyle = lidGrad;
-  ctx.strokeStyle = '#475569';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.roundRect(-38, -68, 76, 16, 7);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.restore();
+function fmt(n){
+  if(n >= 1e9) return (n/1e9).toFixed(2) + 'B';
+  if(n >= 1e6) return (n/1e6).toFixed(2) + 'M';
+  if(n >= 1e3) return (n/1e3).toFixed(1) + 'K';
+  return Math.floor(n);
 }
 
-let last = performance.now();
+function getPrestigeMult(){ return Math.pow(2, st.prestige); }
+function getFloorMaxCap(i){ return Math.floor((100 * Math.pow(4, i)) * Math.pow(1.6, st.floors[i].capLvl - 1)); }
+function getCatCost(i){ return Math.floor((50 * Math.pow(5, i)) * Math.pow(1.42, st.floors[i].cats)); }
+function getSpdCost(i){ return Math.floor((70 * Math.pow(5, i)) * Math.pow(1.55, st.floors[i].spd - 1)); }
+function getCapCost(i){ return Math.floor((60 * Math.pow(5, i)) * Math.pow(1.5, st.floors[i].capLvl - 1)); }
+
+// Kat Arayüzlerini Oluştur
+const container = document.getElementById('floorsContainer');
+const floorCanvases = [];
+const floorEntities = FLOOR_DEFS.map(() => ({ cats: [], coins: [], popups: [] }));
+
+function buildFloors(){
+  container.innerHTML = '';
+  floorCanvases.length = 0;
+
+  FLOOR_DEFS.forEach((def, i) => {
+    const f = st.floors[i];
+    const card = document.createElement('div');
+    card.className = 'floor' + (f.unlocked ? '' : ' locked');
+
+    if(!f.unlocked){
+      card.innerHTML = `
+        <div class="f-head"><div class="f-name">${def.icon} ${def.name}</div><span style="font-size:11px;color:#94a3b8">KİLİTLİ</span></div>
+        <div class="unlock-box">
+          <div style="font-size:13px;color:#cbd5e1">Kat Başı Üretim: <b>+${fmt(def.baseEarn * getPrestigeMult())}</b> 🪙</div>
+          <button class="ubtn" onclick="unlockFloor(${i})">Katı Aç (${fmt(def.unlockCost)} 🪙)</button>
+        </div>`;
+      container.appendChild(card);
+      floorCanvases.push(null);
+      return;
+    }
+
+    card.innerHTML = `
+      <div class="f-head">
+        <div class="f-name">${def.icon} ${def.name} <span class="f-lvl" id="fcat_${i}">${f.cats} Kedi</span></div>
+        <div class="f-vault" id="fvault_${i}">0 / 100</div>
+      </div>
+      <canvas class="f-canvas" id="cv_${i}"></canvas>
+      <div class="f-ctrls">
+        <button class="cbtn" id="btnCat_${i}" onclick="buyFloorCat(${i})">🐱 Kedi Al<span id="costCat_${i}">50</span></button>
+        <button class="cbtn" id="btnSpd_${i}" onclick="buyFloorSpd(${i})">⚡ Hız Lv.<b id="lvlSpd_${i}">${f.spd}</b><span id="costSpd_${i}">70</span></button>
+        <button class="cbtn" id="btnCap_${i}" onclick="buyFloorCap(${i})">📦 Kasa Lv.<b id="lvlCap_${i}">${f.capLvl}</b><span id="costCap_${i}">60</span></button>
+      </div>`;
+    container.appendChild(card);
+
+    const cv = document.getElementById(`cv_${i}`);
+    cv.addEventListener('pointerdown', () => boostFloor(i));
+    floorCanvases.push(cv);
+    syncFloorCats(i);
+  });
+}
+
+function syncFloorCats(i){
+  const f = st.floors[i];
+  const list = floorEntities[i].cats;
+  const vis = Math.min(f.cats, 10);
+  while(list.length < vis){
+    const idx = list.length;
+    list.push({ p: -(idx * 0.45), phase: idx * 1.5, boost: 0 });
+  }
+}
+
+function boostFloor(i){
+  if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+  playCoinSound();
+  floorEntities[i].cats.forEach(c => c.boost = 1.5);
+  const f = st.floors[i];
+  const maxC = getFloorMaxCap(i);
+  const tapGain = Math.max(1, Math.floor(FLOOR_DEFS[i].baseEarn * 0.5 * getPrestigeMult()));
+  if(f.stored < maxC){
+    f.stored = Math.min(maxC, f.stored + tapGain);
+    floorEntities[i].popups.push({ x: 260, y: 35, txt: '+' + fmt(tapGain), a: 1 });
+  }
+}
+
+function unlockFloor(i){
+  const cost = FLOOR_DEFS[i].unlockCost;
+  if(st.cash >= cost){
+    st.cash -= cost;
+    st.floors[i].unlocked = true;
+    st.floors[i].cats = 1;
+    buildFloors();
+    save();
+  }
+}
+
+function buyFloorCat(i){
+  const cost = getCatCost(i);
+  if(st.cash >= cost){
+    st.cash -= cost;
+    st.floors[i].cats++;
+    syncFloorCats(i);
+    save();
+  }
+}
+
+function buyFloorSpd(i){
+  const cost = getSpdCost(i);
+  if(st.cash >= cost){
+    st.cash -= cost;
+    st.floors[i].spd++;
+    save();
+  }
+}
+
+function buyFloorCap(i){
+  const cost = getCapCost(i);
+  if(st.cash >= cost){
+    st.cash -= cost;
+    st.floors[i].capLvl++;
+    save();
+  }
+}
+
+function sellAll(){
+  let total = 0;
+  st.floors.forEach(f => {
+    total += f.stored;
+    f.stored = 0;
+  });
+  if(total <= 0) return;
+  st.cash += Math.floor(total * marketRate);
+  playCoinSound();
+  if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+  save();
+}
+
+function doPrestige(){
+  const req = 50000 * Math.pow(5, st.prestige);
+  if(st.cash < req){ alert('Prestij için ' + fmt(req) + ' 🪙 servete ulaşmalısın!'); return; }
+  st.prestige++;
+  st.cash = 100 * getPrestigeMult();
+  st.floors = FLOOR_DEFS.map((f, idx) => ({
+    unlocked: idx === 0, cats: idx === 0 ? 1 : 0, spd: 1, capLvl: 1, stored: 0
+  }));
+  floorEntities.forEach(e => { e.cats = []; e.coins = []; e.popups = []; });
+  closeM();
+  buildFloors();
+  save();
+}
+
+function openM(id){
+  closeM();
+  document.getElementById('curMult').innerText = 'x' + getPrestigeMult();
+  document.getElementById('reqPrestige').innerText = fmt(50000 * Math.pow(5, st.prestige));
+  const uid = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : 'tycoon';
+  document.getElementById('refUrl').innerText = ['https:/','/t.me/','NexaStar_bot?start=', uid].join('');
+  document.getElementById(id).classList.add('open');
+}
+function closeM(){ document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open')); }
+function copyRef(){
+  navigator.clipboard.writeText(document.getElementById('refUrl').innerText);
+  alert('Ortaklık bağlantısı kopyalandı!');
+}
+
+function updateUI(){
+  document.getElementById('cash').innerText = fmt(st.cash);
+  document.getElementById('prestigeBadge').innerText = 'x' + getPrestigeMult();
+
+  let storedSum = 0;
+  st.floors.forEach((f, i) => {
+    if(!f.unlocked) return;
+    storedSum += f.stored;
+    const maxC = getFloorMaxCap(i);
+    document.getElementById(`fcat_${i}`).innerText = f.cats + ' Kedi';
+    document.getElementById(`fvault_${i}`).innerText = `${fmt(f.stored)} / ${fmt(maxC)}`;
+
+    const cCat = getCatCost(i), cSpd = getSpdCost(i), cCap = getCapCost(i);
+    document.getElementById(`costCat_${i}`).innerText = fmt(cCat);
+    document.getElementById(`costSpd_${i}`).innerText = fmt(cSpd);
+    document.getElementById(`costCap_${i}`).innerText = fmt(cCap);
+    document.getElementById(`lvlSpd_${i}`).innerText = f.spd;
+    document.getElementById(`lvlCap_${i}`).innerText = f.capLvl;
+
+    document.getElementById(`btnCat_${i}`).className = 'cbtn' + (st.cash >= cCat ? ' can' : '');
+    document.getElementById(`btnSpd_${i}`).className = 'cbtn' + (st.cash >= cSpd ? ' can' : '');
+    document.getElementById(`btnCap_${i}`).className = 'cbtn' + (st.cash >= cCap ? ' can' : '');
+  });
+
+  document.getElementById('totalStored').innerText = fmt(storedSum);
+  document.getElementById('sellPreview').innerText = fmt(Math.floor(storedSum * marketRate));
+}
+
+buildFloors();
+
+// --- GERÇEKÇİ FİZİKLİ KAT ANİMASYON DÖNGÜSÜ ---
+let lastTime = performance.now();
 function loop(now){
   requestAnimationFrame(loop);
-  const dt = Math.min((now - last) / 1000, 0.1);
-  last = now;
+  const dt = Math.min((now - lastTime) / 1000, 0.1);
+  lastTime = now;
 
-  const sky = ctx.createLinearGradient(0, 0, 0, H * 0.55);
-  sky.addColorStop(0, '#38bdf8');
-  sky.addColorStop(1, '#bae6fd');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, W, H);
+  FLOOR_DEFS.forEach((def, i) => {
+    const f = st.floors[i];
+    const cv = floorCanvases[i];
+    if(!f.unlocked || !cv) return;
 
-  // Bulutlar (çizgisiz ayrı yollar)
-  ctx.fillStyle = 'rgba(255,255,255,0.82)';
-  ctx.beginPath();
-  ctx.arc(W*0.20, H*0.18, 28, 0, Math.PI*2);
-  ctx.arc(W*0.26, H*0.18, 34, 0, Math.PI*2);
-  ctx.arc(W*0.32, H*0.19, 24, 0, Math.PI*2);
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.arc(W*0.76, H*0.22, 30, 0, Math.PI*2);
-  ctx.arc(W*0.83, H*0.22, 24, 0, Math.PI*2);
-  ctx.fill();
-
-  // Tepeler
-  ctx.fillStyle = '#4d7c0f';
-  ctx.beginPath();
-  ctx.arc(W*0.18, H*0.44, 75, 0, Math.PI*2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(W*0.85, H*0.42, 85, 0, Math.PI*2);
-  ctx.fill();
-
-  // Çimenlik
-  const grass = ctx.createLinearGradient(0, H*0.42, 0, H);
-  grass.addColorStop(0, '#84cc16');
-  grass.addColorStop(0.5, '#65a30d');
-  grass.addColorStop(1, '#3f6212');
-  ctx.fillStyle = grass;
-  ctx.beginPath();
-  ctx.ellipse(W*0.5, H*0.78, W*0.95, H*0.38, 0, 0, Math.PI*2);
-  ctx.fill();
-
-  const jarX = W * 0.58;
-  const jarY = H * 0.62;
-  drawJar(jarX, jarY, st.jar / st.maxJar);
-
-  const speed = 0.25 + (st.spdLvl - 1) * 0.05;
-  const mult = st.cats > 16 ? (st.cats / 16) : 1;
-
-  catList.forEach((c, i) => {
-    c.p += dt * speed;
-    if(c.p >= 1){
-      c.p = 0;
-      const gain = Math.round(5 * mult);
-      if(st.jar < st.maxJar){
-        st.jar = Math.min(st.maxJar, st.jar + gain);
-        popups.push({x: jarX, y: jarY - 70, txt: '+' + gain, alpha: 1});
-        updateUI();
-      }
+    const rect = cv.getBoundingClientRect();
+    if(cv.width !== Math.floor(rect.width)){
+      cv.width = Math.floor(rect.width);
+      cv.height = 105;
     }
-    if(c.p >= 0){
-      const startX = -50;
-      const endX = jarX - 66;
-      const cx = startX + (endX - startX) * c.p;
-      const jump = Math.abs(Math.sin(c.p * 22 + c.phase)) * 16;
-      const cy = jarY + 8 + c.lane * 22 - jump;
-      const sc = 0.92 + c.lane * 0.08;
-      drawRealOrFallbackCat(cx, cy, sc, c.p * 22 + c.phase, c.p < 0.92);
+    const W = cv.width, H = cv.height;
+    const ctx = cv.getContext('2d');
+
+    // Gerçekçi Zemin ve Ortam Işığı
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, def.theme);
+    bg.addColorStop(1, '#0f172a');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Ahşap/Metal Zemin Bandı
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillRect(0, H - 22, W, 22);
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.beginPath(); ctx.moveTo(0, H - 22); ctx.lineTo(W, H - 22); ctx.stroke();
+
+    // Sağdaki Gerçekçi Cam/Metal Kasa
+    const vaultX = W - 58;
+    const vaultY = H - 22;
+    const maxC = getFloorMaxCap(i);
+    const ratio = Math.min(1, f.stored / maxC);
+
+    // Kasa gölgesi ve gövdesi
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(vaultX - 24, vaultY - 62, 48, 60, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Kasa içindeki yığılan altın sikkeler
+    if(ratio > 0.01){
+      const fh = Math.max(6, 54 * ratio);
+      const gg = ctx.createLinearGradient(vaultX - 20, 0, vaultX + 20, 0);
+      gg.addColorStop(0, '#d97706');
+      gg.addColorStop(0.5, '#fde047');
+      gg.addColorStop(1, '#b45309');
+      ctx.fillStyle = gg;
+      ctx.beginPath();
+      ctx.roundRect(vaultX - 21, vaultY - 4 - fh, 42, fh, 5);
+      ctx.fill();
+    }
+
+    // Kasa metal üst kapağı
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(vaultX - 26, vaultY - 67, 52, 7);
+
+    // Düşen fiziksel sikke parçacıkları
+    const ent = floorEntities[i];
+    for(let k = ent.coins.length - 1; k >= 0; k--){
+      const cn = ent.coins[k];
+      cn.vy += 420 * dt; // Yerçekimi
+      cn.y += cn.vy * dt;
+      if(cn.y >= vaultY - 10){
+        ent.coins.splice(k, 1);
+        continue;
+      }
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(cn.x, cn.y, 4.5, 0, Math.PI*2);
+      ctx.fill();
+    }
+
+    // Kedilerin hareketi ve çizimi
+    const baseSpd = 0.28 + (f.spd - 1) * 0.06;
+    const hiddenMult = f.cats > 10 ? (f.cats / 10) : 1;
+
+    ent.cats.forEach((c) => {
+      if(c.boost > 0) c.boost = Math.max(0, c.boost - dt);
+      const curSpd = baseSpd * (c.boost > 0 ? 2.2 : 1);
+      c.p += dt * curSpd;
+
+      if(c.p >= 1){
+        c.p = 0;
+        const earn = Math.floor(def.baseEarn * hiddenMult * getPrestigeMult());
+        if(f.stored < maxC){
+          f.stored = Math.min(maxC, f.stored + earn);
+          ent.coins.push({ x: vaultX + (Math.random()*16 - 8), y: vaultY - 65, vy: 20 });
+          ent.popups.push({ x: vaultX, y: vaultY - 70, txt: '+' + fmt(earn), a: 1 });
+        }
+      }
+
+      if(c.p >= 0){
+        const cx = 25 + (vaultX - 65) * c.p;
+        const jump = Math.abs(Math.sin(c.p * 24 + c.phase)) * 8;
+        const cy = vaultY - 26 - jump;
+
+        // Zemin gölgesi
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        ctx.beginPath();
+        ctx.ellipse(cx, vaultY - 2, 16, 4, 0, 0, Math.PI*2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(Math.sin(c.p * 24 + c.phase) * 0.12);
+
+        if(catReady){
+          const r = catImg.width / catImg.height;
+          const ch = 64;
+          const cw = ch * r;
+          ctx.drawImage(catImg, -cw/2, -ch/2, cw, ch);
+        } else {
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI*2); ctx.fill();
+        }
+
+        // Taşınan parlak altın sikke
+        if(c.p < 0.92){
+          ctx.fillStyle = '#fbbf24';
+          ctx.strokeStyle = '#92400e';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(14, 4, 7, 0, Math.PI*2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    });
+
+    // Uçuşan kazanç yazıları
+    for(let pIdx = ent.popups.length - 1; pIdx >= 0; pIdx--){
+      const p = ent.popups[pIdx];
+      p.y -= dt * 28;
+      p.a -= dt * 1.2;
+      if(p.a <= 0){ ent.popups.splice(pIdx, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = p.a;
+      ctx.fillStyle = '#fde047';
+      ctx.font = '800 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(p.txt, p.x, p.y);
+      ctx.restore();
     }
   });
 
-  // +5 uçuşan altın yazıları
-  for(let i = popups.length - 1; i >= 0; i--){
-    const p = popups[i];
-    p.y -= dt * 38;
-    p.alpha -= dt * 1.1;
-    if(p.alpha <= 0){ popups.splice(i, 1); continue; }
-    ctx.save();
-    ctx.globalAlpha = p.alpha;
-    ctx.fillStyle = '#fde047';
-    ctx.strokeStyle = '#78350f';
-    ctx.lineWidth = 3;
-    ctx.font = '900 18px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.strokeText(p.txt, p.x, p.y);
-    ctx.fillText(p.txt, p.x, p.y);
-    ctx.restore();
-  }
+  updateUI();
 }
 requestAnimationFrame(loop);
-
 setInterval(save, 5000);
 </script>
 </body>
