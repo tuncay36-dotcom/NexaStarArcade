@@ -3,237 +3,447 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Nexa Star - Yeşil Cinler & Altın Sandığı</title>
+  <title>NexaStar - Altın Cinleri</title>
   <script src="https://telegram.org"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: linear-gradient(180deg, #0b251c 0%, #1b4332 45%, #2d6a4f 100%);
-      color: #fff;
+      font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
       height: 100vh;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      background: #87ceeb;
+      position: relative;
     }
 
-    /* Üst Bilgi Paneli */
+    /* Çizgi Film Doğa Arka Planı (SVG) */
+    .bg-scenery {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Üst Ahşap Bilgi Paneli */
     .top-bar {
+      position: relative;
+      z-index: 10;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      padding: 14px 16px;
-      background: rgba(0, 0, 0, 0.45);
-      border-bottom: 2px solid #52b788;
-      z-index: 10;
+      align-items: flex-start;
+      padding: 12px 14px;
     }
-    .stat-box {
-      background: #081c15;
-      border: 2px solid #ffd166;
+
+    .wood-board {
+      background: linear-gradient(180deg, #9c5a2b 0%, #7a4119 50%, #5c2e0e 100%);
+      border: 3px solid #3d1c06;
+      border-radius: 14px;
       padding: 8px 14px;
-      border-radius: 12px;
-      font-weight: bold;
-      font-size: 15px;
+      box-shadow: 0 5px 0 #3d1c06, 0 8px 15px rgba(0,0,0,0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 155px;
+    }
+
+    .stat-row {
       display: flex;
       align-items: center;
-      gap: 6px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      gap: 8px;
+      background: rgba(38, 17, 4, 0.55);
+      padding: 4px 10px;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 900;
+      font-size: 15px;
+      text-shadow: 1px 1px 0 #000;
     }
+
+    .wood-btn-top {
+      background: linear-gradient(180deg, #ffb703 0%, #fb8500 100%);
+      border: 3px solid #5c2e0e;
+      border-radius: 14px;
+      padding: 8px 12px;
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      text-shadow: 1px 1px 0 #3d1c06;
+      box-shadow: 0 4px 0 #3d1c06;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .wood-btn-top:active { transform: translateY(3px); box-shadow: 0 1px 0 #3d1c06; }
 
     /* Oyun Alanı */
     .game-area {
       position: relative;
       flex: 1;
       width: 100%;
-      overflow: hidden;
+      z-index: 5;
     }
 
-    /* Soldan Sağa Uçan Yeşil Cin */
+    /* Soldan Sağa Uçan Özel Çizim Yeşil Cin */
     .goblin {
       position: absolute;
-      left: -85px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      left: -95px;
+      width: 78px;
+      height: 85px;
       animation: flyLeftToRight linear forwards;
-      z-index: 5;
       cursor: pointer;
+      z-index: 6;
+      filter: drop-shadow(0 6px 6px rgba(0,0,0,0.35));
     }
-    .goblin-body {
-      width: 58px;
-      height: 58px;
-      background: radial-gradient(circle at 30% 30%, #80ed99, #008000);
-      border: 3px solid #ccff33;
-      border-radius: 50% 50% 40% 40%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 30px;
-      box-shadow: 0 0 18px rgba(112, 224, 0, 0.85);
+    .goblin-inner {
+      width: 100%;
+      height: 100%;
       animation: hoverBounce 0.35s ease-in-out infinite alternate;
     }
-    .goblin-bag {
-      margin-top: -8px;
-      background: #ffb703;
-      border: 2px solid #fb8500;
-      border-radius: 50%;
-      width: 26px;
-      height: 26px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      box-shadow: 0 3px 6px rgba(0,0,0,0.6);
+    .wing-anim {
+      transform-origin: 28px 36px;
+      animation: flapWing 0.14s ease-in-out infinite alternate;
     }
 
     @keyframes flyLeftToRight {
       0% { transform: translateX(0); }
-      100% { transform: translateX(calc(100vw + 170px)); }
+      100% { transform: translateX(calc(100vw + 190px)); }
     }
     @keyframes hoverBounce {
-      0% { transform: translateY(0px) rotate(-5deg); }
-      100% { transform: translateY(-9px) rotate(5deg); }
+      0% { transform: translateY(0px) rotate(-3deg); }
+      100% { transform: translateY(-9px) rotate(4deg); }
+    }
+    @keyframes flapWing {
+      0% { transform: rotate(-18deg) scaleY(1); }
+      100% { transform: rotate(22deg) scaleY(0.75); }
     }
 
-    /* Düşen Altın Sikke Animasyonu */
+    /* Düşen Altın Damlası / Sikke */
     .dropping-coin {
       position: absolute;
-      font-size: 24px;
-      z-index: 4;
+      width: 26px;
+      height: 26px;
+      z-index: 5;
       pointer-events: none;
-      animation: dropToChest 0.65s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards;
+      animation: dropToJar 0.65s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards;
     }
-    @keyframes dropToChest {
+    @keyframes dropToJar {
       0% { transform: translateY(0) scale(1); opacity: 1; }
-      100% { transform: translateY(230px) scale(0.6); opacity: 0; }
+      100% { transform: translateY(190px) scale(0.75); opacity: 0.2; }
     }
 
     /* Tıklama Bonusu Uçan Yazı */
     .floating-text {
       position: absolute;
       color: #ffea00;
-      font-weight: bold;
-      font-size: 18px;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+      font-weight: 900;
+      font-size: 20px;
+      -webkit-text-stroke: 1px #5c2e0e;
+      text-shadow: 0 3px 4px rgba(0,0,0,0.6);
       pointer-events: none;
-      z-index: 8;
+      z-index: 12;
       animation: floatUp 0.8s ease-out forwards;
     }
     @keyframes floatUp {
-      0% { transform: translateY(0); opacity: 1; }
-      100% { transform: translateY(-45px); opacity: 0; }
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-50px) scale(1.15); opacity: 0; }
     }
 
-    /* Ortadaki Hazine Sandığı */
-    .chest-container {
+    /* Ortadaki Şeffaf Dolan Altın Kavanozu */
+    .jar-wrapper {
       position: absolute;
-      bottom: 24px;
+      bottom: 8px;
       left: 50%;
       transform: translateX(-50%);
+      width: 150px;
+      height: 175px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 7;
+      transition: transform 0.1s;
+    }
+    .jar-wrapper.pulse { transform: translateX(-50%) scale(1.06); }
+
+    /* Yan Yuvarlak Aksiyon Butonları (+ Cin Ekle ve Hızlandır) */
+    .side-circle-btn {
+      position: absolute;
+      bottom: 28px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.4), 0 8px 14px rgba(0,0,0,0.4);
       display: flex;
       flex-direction: column;
       align-items: center;
-      z-index: 6;
-    }
-    .chest {
-      width: 140px;
-      height: 105px;
-      background: linear-gradient(180deg, #9c6644 0%, #6f4518 100%);
-      border: 4px solid #ffd166;
-      border-radius: 18px 18px 10px 10px;
-      position: relative;
-      display: flex;
-      align-items: flex-end;
       justify-content: center;
-      overflow: hidden;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.65);
-      transition: transform 0.1s;
+      color: #fff;
+      font-weight: 900;
+      cursor: pointer;
+      z-index: 9;
     }
-    .chest.pulse {
-      transform: scale(1.07);
+    .side-circle-btn:active { transform: translateY(3px); }
+    .btn-left-add {
+      left: 18px;
+      background: linear-gradient(180deg, #4cc9f0 0%, #3a86ff 100%);
+      font-size: 26px;
     }
-    .gold-fill {
-      width: 100%;
-      height: 0%;
-      background: linear-gradient(180deg, #ffea00 0%, #ffb703 100%);
-      transition: height 0.25s ease;
-      box-shadow: 0 -4px 16px #ffd166;
-    }
-    .chest-icon {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 44px;
-      z-index: 2;
-      text-shadow: 0 3px 6px rgba(0,0,0,0.75);
+    .btn-right-boost {
+      right: 18px;
+      background: linear-gradient(180deg, #80ed99 0%, #38b000 100%);
+      font-size: 22px;
     }
 
-    /* Alt Kontrol Paneli */
-    .bottom-panel {
-      background: rgba(8, 28, 21, 0.96);
-      padding: 16px;
-      border-top: 2px solid #52b788;
+    /* Alt Ahşap Kontrol Paneli ve Navigasyon */
+    .bottom-section {
+      position: relative;
+      z-index: 10;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      z-index: 10;
     }
-    .progress-text {
-      text-align: center;
-      font-size: 15px;
-      color: #ffd166;
-      font-weight: bold;
-    }
-    .btn-group {
+
+    .wood-sell-box {
+      margin: 0 14px 8px 14px;
+      background: linear-gradient(180deg, #8c4a1c 0%, #63310e 100%);
+      border: 3px solid #3d1c06;
+      border-radius: 16px;
+      padding: 10px 14px;
+      box-shadow: 0 5px 0 #3d1c06, 0 8px 16px rgba(0,0,0,0.5);
       display: flex;
-      gap: 10px;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
     }
-    button {
+
+    .jar-counter {
+      color: #fff;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      text-shadow: 1px 2px 0 #2b1202;
+    }
+
+    .blue-sell-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 24px;
+      border: 3px solid #1d4ed8;
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 55%, #1d4ed8 100%);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 900;
+      text-shadow: 0 2px 2px rgba(0,0,0,0.6);
+      box-shadow: inset 0 3px 2px rgba(255,255,255,0.5), 0 4px 0 #1e3a8a;
+      cursor: pointer;
+    }
+    .blue-sell-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #1e3a8a; }
+    .blue-sell-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    /* Alt Menü Çubuğu (Arkadaşlar, Kovan/Cin, Oyun, Market) */
+    .nav-bar {
+      background: linear-gradient(180deg, #2b4c1e 0%, #182e10 100%);
+      border-top: 3px solid #52b788;
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 4px 10px 4px;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      text-shadow: 1px 1px 0 #000;
+      cursor: pointer;
+      gap: 2px;
       flex: 1;
-      padding: 14px 10px;
-      border: none;
+    }
+    .nav-item.active { color: #ffd166; transform: scale(1.06); }
+    .nav-icon { font-size: 22px; }
+
+    /* Modal (Mağaza / Davet Penceresi) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-card {
+      background: linear-gradient(180deg, #9c5a2b 0%, #63310e 100%);
+      border: 4px solid #ffd166;
+      border-radius: 20px;
+      padding: 20px;
+      width: 100%;
+      max-width: 340px;
+      color: #fff;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    }
+    .modal-title { font-size: 20px; font-weight: 900; color: #ffd166; margin-bottom: 10px; text-shadow: 1px 2px 0 #000; }
+    .modal-desc { font-size: 14px; margin-bottom: 16px; line-height: 1.4; }
+    .modal-action-btn {
+      width: 100%;
+      padding: 12px;
       border-radius: 12px;
+      border: none;
+      background: linear-gradient(180deg, #80ed99 0%, #38b000 100%);
+      color: #fff;
+      font-weight: 900;
       font-size: 15px;
+      text-shadow: 1px 1px 0 #1b4332;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .modal-close-btn {
+      background: #3d1c06;
+      color: #ffd166;
+      border: 1px solid #ffd166;
+      padding: 8px 16px;
+      border-radius: 10px;
       font-weight: bold;
       cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s;
-    }
-    button:active { transform: scale(0.95); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-sell {
-      background: linear-gradient(180deg, #ffd166 0%, #f77f00 100%);
-      color: #081c15;
-      box-shadow: 0 4px 12px rgba(247, 127, 0, 0.4);
-    }
-    .btn-upgrade {
-      background: linear-gradient(180deg, #52b788 0%, #2d6a4f 100%);
-      color: #fff;
-      border: 1px solid #95d5b2;
     }
   </style>
 </head>
 <body>
 
+  <!-- Çizgi Film Doğa Arka Planı -->
+  <svg class="bg-scenery" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#56ccf2"/>
+        <stop offset="100%" stop-color="#bce6ff"/>
+      </linearGradient>
+      <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#6ab04c"/>
+        <stop offset="100%" stop-color="#487eb0"/>
+      </linearGradient>
+      <linearGradient id="meadowGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#9be15d"/>
+        <stop offset="50%" stop-color="#76c843"/>
+        <stop offset="100%" stop-color="#4ea822"/>
+      </linearGradient>
+    </defs>
+    <!-- Gökyüzü -->
+    <rect width="400" height="800" fill="url(#skyGrad)"/>
+    <!-- Bulutlar -->
+    <g fill="#ffffff" opacity="0.85">
+      <circle cx="70" cy="95" r="24"/><circle cx="95" cy="90" r="30"/><circle cx="122" cy="98" r="22"/>
+      <circle cx="290" cy="70" r="20"/><circle cx="315" cy="65" r="28"/><circle cx="342" cy="72" r="20"/>
+    </g>
+    <!-- Uzak Tepeler ve Ağaçlar -->
+    <path d="M-20,310 Q100,240 220,295 T430,275 L430,450 L-20,450 Z" fill="#63b33b"/>
+    <g fill="#3b7a24">
+      <circle cx="30" cy="285" r="32"/><circle cx="70" cy="275" r="38"/><circle cx="115" cy="288" r="30"/>
+      <circle cx="310" cy="270" r="35"/><circle cx="355" cy="260" r="42"/><circle cx="390" cy="280" r="32"/>
+    </g>
+    <!-- Ana Yeşil Çayır -->
+    <path d="M-20,340 Q200,295 420,345 L420,800 L-20,800 Z" fill="url(#meadowGrad)"/>
+    <!-- Çimen Detayları ve Küçük Çiçekler -->
+    <g stroke="#3d8c18" stroke-width="3" stroke-linecap="round" fill="none">
+      <path d="M60,420 L55,410 M60,420 L65,411"/>
+      <path d="M180,380 L176,370 M180,380 L185,371"/>
+      <path d="M320,450 L315,440 M320,450 L326,441"/>
+      <path d="M90,560 L85,550 M90,560 L96,551"/>
+    </g>
+    <circle cx="45" cy="620" r="5" fill="#fff"/><circle cx="45" cy="620" r="2" fill="#ffd166"/>
+    <circle cx="355" cy="590" r="5" fill="#ff758f"/><circle cx="355" cy="590" r="2" fill="#ffd166"/>
+    <circle cx="35" cy="520" r="4" fill="#ffd166"/>
+  </svg>
+
+  <!-- Üst Ahşap Panel -->
   <div class="top-bar">
-    <div class="stat-box">💰 Cüzdan: <span id="wallet">0</span></div>
-    <div class="stat-box">🧚 Cinler: <span id="goblin-count">1</span></div>
+    <div class="wood-board">
+      <div class="stat-row">🪙 <span id="wallet">0</span></div>
+      <div class="stat-row">🧚 <span id="goblin-count">1</span> Cin</div>
+    </div>
+
+    <button class="wood-btn-top" onclick="openInviteModal()">
+      <span style="font-size:20px;">🎁</span>
+      <span>+500 Altın</span>
+    </button>
   </div>
 
+  <!-- Oyun Alanı -->
   <div class="game-area" id="game-area">
-    <div class="chest-container">
-      <div class="chest" id="chest">
-        <div class="gold-fill" id="gold-fill"></div>
-        <div class="chest-icon">🧰</div>
+    <!-- Sol Yan Buton: Yeni Cin Al -->
+    <div class="side-circle-btn btn-left-add" onclick="buyGoblin()" title="Yeni Cin Al">+</div>
+
+    <!-- Ortadaki Şeffaf Dolan Kavanoz -->
+    <div class="jar-wrapper" id="jar-wrapper">
+      <svg width="145" height="170" viewBox="0 0 145 170">
+        <defs>
+          <clipPath id="jarClip">
+            <rect x="22" y="36" width="101" height="124" rx="22"/>
+          </clipPath>
+          <linearGradient id="goldLiquid" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffea00"/>
+            <stop offset="40%" stop-color="#ffb703"/>
+            <stop offset="100%" stop-color="#fb8500"/>
+          </linearGradient>
+        </defs>
+        <!-- Kavanoz Arka Camı -->
+        <rect x="20" y="34" width="105" height="128" rx="24" fill="rgba(255, 255, 255, 0.35)" stroke="#5c7c89" stroke-width="3"/>
+        <!-- Yükselen Sıvı Altın Dolumu -->
+        <g clip-path="url(#jarClip)">
+          <rect id="gold-liquid-rect" x="20" y="160" width="105" height="0" fill="url(#goldLiquid)"/>
+        </g>
+        <!-- Kavanoz Cam Parlaması ve Ağzı -->
+        <rect x="30" y="45" width="10" height="105" rx="5" fill="rgba(255,255,255,0.55)"/>
+        <rect x="34" y="14" width="77" height="14" rx="6" fill="#d8eef8" stroke="#5c7c89" stroke-width="3"/>
+        <rect x="38" y="26" width="69" height="8" fill="#90b4c4"/>
+      </svg>
+    </div>
+
+    <!-- Sağ Yan Buton: 2x Hız / Bilgi -->
+    <div class="side-circle-btn btn-right-boost" onclick="openShopModal()" title="Mağaza">⬆️</div>
+  </div>
+
+  <!-- Alt Ahşap Kontrol ve Menü -->
+  <div class="bottom-section">
+    <div class="wood-sell-box">
+      <div class="jar-counter"><span id="chest-amount">0</span> / <span id="chest-capacity">100</span></div>
+      <button class="blue-sell-btn" id="btn-sell" onclick="sellGold()">Altın sat</button>
+    </div>
+
+    <div class="nav-bar">
+      <div class="nav-item" onclick="openInviteModal()">
+        <span class="nav-icon">👥</span>
+        <span>Arkadaşlar</span>
+      </div>
+      <div class="nav-item" onclick="buyGoblin()">
+        <span class="nav-icon">🧚‍♂️</span>
+        <span>Cin Al (<span id="goblin-cost">50</span>)</span>
+      </div>
+      <div class="nav-item active">
+        <span class="nav-icon">🪙</span>
+        <span>Oyun</span>
+      </div>
+      <div class="nav-item" onclick="openShopModal()">
+        <span class="nav-icon">🏪</span>
+        <span>Market</span>
       </div>
     </div>
   </div>
 
-  <div class="bottom-panel">
-    <div class="progress-text">Sandık: <span id="chest-amount">0</span> / <span id="chest-capacity">100</span> Altın</div>
-    <div class="btn-group">
-      <button class="btn-sell" id="btn-sell" onclick="sellGold()">Altınları Bozdur</button>
-      <button class="btn-upgrade" id="btn-upgrade" onclick="buyGoblin()">Yeni Cin (<span id="goblin-cost">50</span> 💰)</button>
+  <!-- Açılır Pencere (Modal) -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-title" id="modal-title">Başlık</div>
+      <div class="modal-desc" id="modal-desc">Açıklama</div>
+      <button class="modal-action-btn" id="modal-action-btn">Onayla</button>
+      <button class="modal-close-btn" onclick="closeModal()">Kapat</button>
     </div>
   </div>
 
@@ -249,22 +459,21 @@
       chestGold: 0,
       chestCapacity: 100,
       goblinCount: 1,
-      goblinCost: 50
+      goblinCost: 50,
+      goldPerDrop: 10
     };
 
     try {
-      const saved = localStorage.getItem('nexaGoblinGame');
-      if (saved) gameData = JSON.parse(saved);
+      const saved = localStorage.getItem('nexaCartoonGoblin');
+      if (saved) gameData = { ...gameData, ...JSON.parse(saved) };
     } catch (e) {}
 
     const gameArea = document.getElementById('game-area');
-    const goldFill = document.getElementById('gold-fill');
-    const chestEl = document.getElementById('chest');
+    const jarWrapper = document.getElementById('jar-wrapper');
+    const liquidRect = document.getElementById('gold-liquid-rect');
 
     function saveGame() {
-      try {
-        localStorage.setItem('nexaGoblinGame', JSON.stringify(gameData));
-      } catch (e) {}
+      try { localStorage.setItem('nexaCartoonGoblin', JSON.stringify(gameData)); } catch (e) {}
     }
 
     function triggerHaptic(type) {
@@ -281,11 +490,13 @@
       document.getElementById('chest-capacity').innerText = gameData.chestCapacity;
       document.getElementById('goblin-cost').innerText = gameData.goblinCost;
 
-      const fillPercent = Math.min((gameData.chestGold / gameData.chestCapacity) * 100, 100);
-      goldFill.style.height = fillPercent + '%';
+      // Kavanoz içindeki sıvı altın yüksekliği (max 124px)
+      const ratio = Math.min(gameData.chestGold / gameData.chestCapacity, 1);
+      const fillHeight = ratio * 124;
+      liquidRect.setAttribute('height', fillHeight);
+      liquidRect.setAttribute('y', 160 - fillHeight);
 
       document.getElementById('btn-sell').disabled = gameData.chestGold <= 0;
-      document.getElementById('btn-upgrade').disabled = gameData.wallet < gameData.goblinCost;
     }
 
     function showFloatingText(x, y, text) {
@@ -301,22 +512,41 @@
     function spawnGoblin() {
       const goblin = document.createElement('div');
       goblin.className = 'goblin';
-      
-      const topPos = Math.floor(Math.random() * 140) + 20;
+
+      const topPos = Math.floor(Math.random() * 130) + 15;
       goblin.style.top = topPos + 'px';
 
       const duration = (Math.random() * 1.4 + 3.4).toFixed(2);
       goblin.style.animationDuration = duration + 's';
 
+      // Özel Çizim Kanatlı Yeşil Cin ve Altın Kesesi (SVG)
       goblin.innerHTML = `
-        <div class="goblin-body">🧝‍♂️</div>
-        <div class="goblin-bag">🪙</div>
+        <div class="goblin-inner">
+          <svg width="78" height="85" viewBox="0 0 80 88">
+            <!-- Kanat -->
+            <ellipse class="wing-anim" cx="24" cy="34" rx="14" ry="8" fill="rgba(255,255,255,0.85)" stroke="#52b788" stroke-width="2"/>
+            <!-- Yeşil Cin Gövde & Kafa -->
+            <circle cx="44" cy="36" r="18" fill="#55a630" stroke="#1b4332" stroke-width="2.5"/>
+            <!-- Sivri Kulak -->
+            <polygon points="27,32 14,26 26,40" fill="#55a630" stroke="#1b4332" stroke-width="2"/>
+            <!-- Şapka -->
+            <path d="M28,26 Q44,6 60,26 Z" fill="#2b9348" stroke="#1b4332" stroke-width="2"/>
+            <!-- Gözler ve Gülümseme -->
+            <circle cx="49" cy="33" r="3.5" fill="#fff"/>
+            <circle cx="50" cy="33" r="1.8" fill="#000"/>
+            <path d="M44,42 Q50,47 55,41" stroke="#1b4332" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <!-- Taşıdığı Altın Kesesi -->
+            <circle cx="44" cy="64" r="13" fill="#ffb703" stroke="#7f4f24" stroke-width="2.5"/>
+            <path d="M38,52 L50,52 L47,56 L41,56 Z" fill="#fb8500" stroke="#7f4f24" stroke-width="1.5"/>
+            <text x="44" y="69" font-size="13" font-weight="bold" fill="#7f4f24" text-anchor="middle">$</text>
+          </svg>
+        </div>
       `;
 
       goblin.onclick = () => {
         const rect = goblin.getBoundingClientRect();
-        dropGold(rect.left + 20, topPos + 35, 5);
-        showFloatingText(rect.left + 15, topPos, '+5 🪙');
+        dropGold(rect.left + 28, topPos + 55, 5);
+        showFloatingText(rect.left + 20, topPos, '+5 🪙');
         triggerHaptic('light');
       };
 
@@ -325,13 +555,11 @@
       setTimeout(() => {
         if (document.body.contains(goblin)) {
           const rect = goblin.getBoundingClientRect();
-          dropGold(rect.left + 20, topPos + 35, 10);
+          dropGold(rect.left + 28, topPos + 55, gameData.goldPerDrop);
         }
       }, (duration * 1000) * 0.45);
 
-      setTimeout(() => {
-        goblin.remove();
-      }, duration * 1000);
+      setTimeout(() => goblin.remove(), duration * 1000);
     }
 
     function dropGold(x, y, amount) {
@@ -339,16 +567,21 @@
 
       const coin = document.createElement('div');
       coin.className = 'dropping-coin';
-      coin.innerText = '🪙';
       coin.style.left = x + 'px';
       coin.style.top = y + 'px';
+      coin.innerHTML = `
+        <svg width="24" height="24" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" fill="#ffd166" stroke="#b5651d" stroke-width="2"/>
+          <text x="12" y="16" font-size="12" font-weight="bold" fill="#b5651d" text-anchor="middle">$</text>
+        </svg>
+      `;
       gameArea.appendChild(coin);
 
       setTimeout(() => {
         coin.remove();
         gameData.chestGold = Math.min(gameData.chestGold + amount, gameData.chestCapacity);
-        chestEl.classList.add('pulse');
-        setTimeout(() => chestEl.classList.remove('pulse'), 150);
+        jarWrapper.classList.add('pulse');
+        setTimeout(() => jarWrapper.classList.remove('pulse'), 150);
         saveGame();
         updateUI();
       }, 600);
@@ -372,7 +605,65 @@
         triggerHaptic('medium');
         saveGame();
         updateUI();
+      } else {
+        openModal(
+          'Yetersiz Altın!',
+          `Yeni bir yeşil cin almak için <b>${gameData.goblinCost} Altın</b> gerekiyor. Kavanoz doldukça "Altın sat" butonuna basarak cüzdanını doldur!`,
+          'Tamam',
+          closeModal
+        );
       }
+    }
+
+    function openInviteModal() {
+      openModal(
+        'Arkadaşını Davet Et 🎁',
+        'Arkadaşlarını NexaStar oyununa davet et, her paylaşım için anında <b>+500 Altın</b> kazan!',
+        'Telegram\'da Paylaş',
+        () => {
+          const shareUrl = 'https://t.me!';
+          if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
+          else window.open(shareUrl, '_blank');
+          gameData.wallet += 500;
+          saveGame();
+          updateUI();
+          closeModal();
+        }
+      );
+    }
+
+    function openShopModal() {
+      const upgradeCost = gameData.goldPerDrop * 25;
+      openModal(
+        'Altın Kesesi Yükseltme ⬆️',
+        `Cinlerin kavanoza her bırakışta döktüğü altını artır! (Mevcut: <b>+${gameData.goldPerDrop} Altın</b>)<br><br>Yükseltme Bedeli: <b>${upgradeCost} Altın</b>`,
+        'Keseyi Güçlendir',
+        () => {
+          if (gameData.wallet >= upgradeCost) {
+            gameData.wallet -= upgradeCost;
+            gameData.goldPerDrop += 5;
+            triggerHaptic('success');
+            saveGame();
+            updateUI();
+            closeModal();
+          } else {
+            alert('Yeterli altının yok!');
+          }
+        }
+      );
+    }
+
+    function openModal(title, desc, btnText, actionFn) {
+      document.getElementById('modal-title').innerText = title;
+      document.getElementById('modal-desc').innerHTML = desc;
+      const btn = document.getElementById('modal-action-btn');
+      btn.innerText = btnText;
+      btn.onclick = actionFn;
+      document.getElementById('modal-overlay').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').style.display = 'none';
     }
 
     setInterval(() => {
