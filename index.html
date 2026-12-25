@@ -26,7 +26,7 @@ body,html{width:100%;height:100%;overflow:hidden;background:#4facfe}
 .cap{text-align:center;font-weight:800;font-size:15px;margin-bottom:6px;text-shadow:0 1px 2px #000}
 .btn{width:100%;padding:13px;border-radius:14px;border:2px solid #90e0ef;background:linear-gradient(#3a86ff,#1d4ed8);color:#fff;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #1e3a8a}
 .nav{position:fixed;bottom:0;left:0;right:0;height:66px;background:linear-gradient(#4a2511,#2c1508);border-top:3px solid #6f3b1e;display:flex;z-index:3}
-.nav button{flex:1;background:none;border:none;color:#d6ccc2;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+.nav button{flex:1;background:none;border:none;color:#d6ccc2;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;white-space:nowrap}
 .nav button.act{color:#ffd166;background:rgba(255,255,255,.08)}
 .nav span{font-size:20px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:10;display:none;align-items:center;justify-content:center;padding:16px}
@@ -63,7 +63,7 @@ body,html{width:100%;height:100%;overflow:hidden;background:#4facfe}
 
 <div class="nav">
   <button onclick="openM('ref')"><span>👥</span>Arkadaşlar</button>
-  <button onclick="buyCat()"><span>🐱</span>Kedi Al (<b id="catCost">50</b>)</button>
+  <button onclick="buyCat()"><span>🐱</span><div>Kedi Al (<b id="catCost">50</b>)</div></button>
   <button class="act" onclick="closeM()"><span>🪙</span>Oyun</button>
   <button onclick="openM('shop')"><span>🏪</span>Market</button>
 </div>
@@ -241,25 +241,21 @@ const coinMat = new THREE.MeshStandardMaterial({color:0xffd166, metalness:0.7, r
 
 function createCat(){
   const g = new THREE.Group();
-  // Gövde (iki ayak üstünde dik duran minik gövde)
   const body = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), whiteFur);
   body.scale.set(0.95, 1.25, 0.85);
   body.position.y = 0.55;
   body.castShadow = true;
   g.add(body);
 
-  // Sırt gri benek
   const backSpot = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), grayFur);
   backSpot.position.set(0, 0.58, -0.1);
   g.add(backSpot);
 
-  // Kafa
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 18, 18), whiteFur);
   head.position.set(0, 1.05, 0.04);
   head.castShadow = true;
   g.add(head);
 
-  // Gri kafa tüyleri (Meowtakeover perçemi)
   const hairL = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), grayFur);
   hairL.position.set(-0.14, 1.24, 0.02);
   g.add(hairL);
@@ -267,7 +263,6 @@ function createCat(){
   hairR.position.set(0.14, 1.24, 0.02);
   g.add(hairR);
 
-  // Kulaklar
   [-0.22, 0.22].forEach(x=>{
     const ear = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.22, 8), grayFur);
     ear.position.set(x, 1.38, 0.02);
@@ -275,19 +270,16 @@ function createCat(){
     g.add(ear);
   });
 
-  // Gözler ve parlama
   [-0.12, 0.12].forEach(x=>{
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), eyeMat);
     eye.position.set(x, 1.08, 0.34);
     g.add(eye);
   });
 
-  // Pembe burun ve ağız
   const nose = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), pinkMat);
   nose.position.set(0, 1.01, 0.37);
   g.add(nose);
 
-  // Kollar (havada dans/taşıma pozu)
   const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.35, 8), whiteFur);
   armL.position.set(-0.34, 0.85, 0.08);
   armL.rotation.z = 0.9;
@@ -298,13 +290,11 @@ function createCat(){
   armR.rotation.z = -0.6;
   g.add(armR);
 
-  // Taşıdığı 3D Altın Sikke
   const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.05, 16), coinMat);
   coin.rotation.x = Math.PI / 2;
   coin.position.set(0.38, 0.62, 0.25);
   g.add(coin);
 
-  // Bacaklar
   const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.32, 8), whiteFur);
   legL.position.set(-0.14, 0.18, 0);
   g.add(legL);
@@ -318,12 +308,12 @@ function createCat(){
 
 let catEntities = [];
 function syncCats(){
-  const visibleCount = Math.min(st.cats, 18); // Kasmayı önlemek için ekranda max 18 kedi
+  const visibleCount = Math.min(st.cats, 18);
   while(catEntities.length < visibleCount){
     const c = createCat();
     const idx = catEntities.length;
-    c.progress = -(idx * 0.28); // Arka arkaya dizilim
-    c.laneZ = ((idx % 3) - 1) * 0.75; // Hafif derinlik farkı
+    c.progress = -(idx * 0.28);
+    c.laneZ = ((idx % 3) - 1) * 0.75;
     scene.add(c.mesh);
     catEntities.push(c);
   }
@@ -331,7 +321,6 @@ function syncCats(){
 syncCats();
 updateUI();
 
-// Animasyon Döngüsü
 let lastTime = performance.now();
 function animate(now){
   requestAnimationFrame(animate);
@@ -345,7 +334,6 @@ function animate(now){
     c.progress += dt * speed;
     if(c.progress >= 1){
       c.progress = 0;
-      // Kavanoza altın bırakma
       const earn = 5 * hiddenMultiplier;
       if(st.jar < st.maxJar){
         st.jar = Math.min(st.maxJar, st.jar + earn);
@@ -353,23 +341,20 @@ function animate(now){
       }
     }
 
-    // Soldan (-5.5) kavanoza (-0.9) kadar yürüme yolu
     const p = Math.max(0, c.progress);
     const x = -5.5 + p * 4.6;
     const bounce = Math.abs(Math.sin(p * 28 + i));
 
     c.mesh.position.set(x, bounce * 0.22, c.laneZ);
-    c.mesh.rotation.y = Math.PI / 2.4; // Kavanoza doğru dönük
-    c.mesh.rotation.z = Math.sin(p * 28 + i) * 0.12; // Dans sallanması
+    c.mesh.rotation.y = Math.PI / 2.4;
+    c.mesh.rotation.z = Math.sin(p * 28 + i) * 0.12;
 
-    // Kol ve bacak hareketleri
     c.armL.rotation.z = 0.8 + Math.sin(p * 28) * 0.4;
     c.legL.rotation.x = Math.sin(p * 28) * 0.5;
     c.legR.rotation.x = -Math.sin(p * 28) * 0.5;
-    c.coin.visible = p < 0.92; // Kavanoza atınca sikke kaybolur
+    c.coin.visible = p < 0.92;
   });
 
-  // Kavanozdaki altın seviyesini güncelle
   const fillRatio = Math.max(0.02, st.jar / st.maxJar);
   goldFill.scale.y = fillRatio;
   goldFill.position.y = fillRatio * 0.9;
