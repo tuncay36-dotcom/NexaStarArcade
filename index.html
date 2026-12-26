@@ -3,86 +3,52 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>NexaStar CatVille 100</title>
+<title>NexaStar Kedi Seli</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;font-family:'Segoe UI',system-ui,sans-serif}
-body,html{width:100%;height:100%;overflow:hidden;background:#2f6b24;color:#fff}
+body,html{width:100%;height:100%;overflow:hidden;background:#0f172a;color:#fff}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:none}
 
-/* Üst HUD */
-.hud{position:fixed;top:0;left:0;right:0;z-index:3;padding:8px 10px;pointer-events:none;max-width:540px;margin:0 auto}
-.top-bar{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.pill{background:linear-gradient(180deg,#5c3a21,#3b2210);border:2px solid #8c583a;border-radius:14px;padding:6px 10px;pointer-events:auto;box-shadow:0 4px 10px rgba(0,0,0,.45);display:flex;align-items:center;gap:5px;font-weight:800;font-size:13px}
-.lvl-badge{background:#16a34a;border:1.5px solid #86efac;color:#fff;font-size:11px;padding:2px 6px;border-radius:7px}
+/* Üst Bar */
+.hud{position:fixed;top:0;left:0;right:0;z-index:3;padding:10px 12px;pointer-events:none;max-width:520px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+.pill{background:rgba(15,23,42,.85);backdrop-filter:blur(8px);border:1.5px solid rgba(255,255,255,.18);border-radius:14px;padding:7px 13px;font-weight:900;font-size:15px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.lvl{background:linear-gradient(135deg,#3b82f6,#1d4ed8);border-color:#93c5fd}
 
-.sub-bar{margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:6px}
-.auto-btn{background:linear-gradient(180deg,#16a34a,#15803d);border:2px solid #86efac;border-radius:12px;padding:6px 11px;color:#fff;font-weight:800;font-size:12px;pointer-events:auto;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.4)}
-.auto-btn.off{background:linear-gradient(180deg,#dc2626,#991b1b);border-color:#fca5a5}
-.hint-pill{background:rgba(36,21,11,.85);border:1px solid #8c583a;border-radius:12px;padding:6px 10px;font-size:11px;font-weight:700;color:#fde68a}
+/* Alt Yükseltme Barı */
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:4;padding:10px;max-width:520px;margin:0 auto;display:flex;gap:8px;pointer-events:auto}
+.ubtn{flex:1;background:linear-gradient(180deg,#1e293b,#0f172a);border:1.5px solid #475569;border-bottom:4px solid #020617;border-radius:14px;padding:8px 6px;color:#fff;text-align:center;cursor:pointer}
+.ubtn.can{background:linear-gradient(180deg,#2563eb,#1d4ed8);border-color:#93c5fd;border-bottom-color:#1e3a8a}
+.ubtn:active{transform:translateY(2px)}
+.ubtn b{display:block;font-size:12px}
+.ubtn span{display:block;font-size:12px;font-weight:900;color:#fde047;margin-top:2px}
 
-/* Alt Navigasyon */
-.nav{position:fixed;bottom:0;left:0;right:0;height:66px;background:#2b180c;border-top:2px solid #6b422a;display:flex;z-index:5}
-.nav button{flex:1;background:none;border:none;color:#d6b8a2;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
-.nav button.act{color:#fbbf24;background:rgba(251,191,36,.1)}
-.nav span{font-size:19px}
-
-/* Çekmece Modal */
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:10;display:none;align-items:flex-end;justify-content:center}
-.sheet.open{display:flex}
-.sbox{width:100%;max-width:540px;max-height:78vh;background:#3b2210;border-top:3px solid #a16207;border-radius:22px 22px 0 0;padding:16px;display:flex;flex-direction:column;color:#fff}
-.shead{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:800;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #6b422a}
-.close{background:#ef4444;border:none;color:#fff;width:28px;height:28px;border-radius:8px;font-weight:800;cursor:pointer}
-.slist{overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:12px}
-
-.row{background:rgba(20,11,5,.65);border:1.5px solid #6b422a;border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.rbtn{background:linear-gradient(180deg,#16a34a,#15803d);border:none;border-bottom:3px solid #14532d;color:#fff;font-weight:800;font-size:12px;padding:8px 12px;border-radius:10px;cursor:pointer;white-space:nowrap}
-.rbtn.gold{background:linear-gradient(180deg,#f59e0b,#d97706);border-bottom-color:#92400e}
-.rbtn:disabled{opacity:.4;cursor:not-allowed}
+/* Bölüm Sonu Ekranı */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:10;display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.open{display:flex}
+.obox{width:100%;max-width:340px;background:#1e293b;border:2px solid #fbbf24;border-radius:22px;padding:22px;text-align:center;box-shadow:0 15px 35px rgba(0,0,0,.6)}
+.next-btn{width:100%;margin-top:16px;padding:14px;border-radius:14px;border:none;border-bottom:4px solid #047857;background:linear-gradient(180deg,#10b981,#059669);color:#fff;font-size:17px;font-weight:900;cursor:pointer}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 
 <div class="hud">
-  <div class="top-bar">
-    <div class="pill">🪙 <span id="cash">350</span></div>
-    <div class="pill"><span class="lvl-badge">Lv.<span id="lvl">1</span></span> ⭐ <span id="xp">0</span>/<span id="maxXp">100</span></div>
-    <div class="pill">🌾 <span id="openCnt">12</span>/100</div>
-  </div>
-  <div class="sub-bar">
-    <button class="auto-btn" id="autoBtn" onclick="toggleAuto()">🤖 Oto-Ekim/Hasat: AÇIK</button>
-    <div class="hint-pill">👆 Haritayı kaydır • Kilitli arsaya dokun</div>
-  </div>
+  <div class="pill lvl">🏆 Bölüm <span id="lvlTxt">1</span></div>
+  <div class="pill">🪙 <span id="goldTxt">0</span></div>
 </div>
 
-<div class="nav">
-  <button class="act" onclick="closeS()"><span>🌾</span>100 Tarla</button>
-  <button onclick="openS('truckS')"><span>🚚</span>Siparişler (<b id="readyOrd">0</b>)</button>
-  <button onclick="openS('staffS')"><span>🐱</span>İşçiler & Yapı</button>
-  <button onclick="openS('barnS')"><span>🏚️</span>Ambar (<b id="barnCnt">0</b>)</button>
+<div class="bottom">
+  <button class="ubtn" id="btnRate" onclick="upg('rate')"><b>⚡ Atış Hızı Lv.<i id="lvRate">1</i></b><span id="cRate">50 🪙</span></button>
+  <button class="ubtn" id="btnPow" onclick="upg('pow')"><b>💪 Kedi Gücü Lv.<i id="lvPow">1</i></b><span id="cPow">60 🪙</span></button>
+  <button class="ubtn" id="btnGold" onclick="upg('gold')"><b>💰 Altın x<i id="lvGold">1</i></b><span id="cGold">80 🪙</span></button>
 </div>
 
-<!-- Siparişler & Fırın -->
-<div class="sheet" id="truckS">
-  <div class="sbox">
-    <div class="shead"><span>🚚 Kamyon Siparişleri (Oto-Ekim Hedefi)</span><button class="close" onclick="closeS()">X</button></div>
-    <div class="slist" id="truckList"></div>
-  </div>
-</div>
-
-<!-- İşçiler ve Ağaç/Hayvan Kurulumu -->
-<div class="sheet" id="staffS">
-  <div class="sbox">
-    <div class="shead"><span>🐱 Çiftçi Kediler ve Üretim Yapıları</span><button class="close" onclick="closeS()">X</button></div>
-    <div class="slist" id="staffList"></div>
-  </div>
-</div>
-
-<!-- Ambar ve Fırın -->
-<div class="sheet" id="barnS">
-  <div class="sbox">
-    <div class="shead"><span>🏚️ Ambar & Fırın Üretimi</span><button class="close" onclick="closeS()">X</button></div>
-    <div class="slist" id="barnList"></div>
+<div class="overlay" id="winModal">
+  <div class="obox">
+    <div style="font-size:44px;margin-bottom:6px">🎉</div>
+    <h2 style="font-size:22px;color:#fde047">KALE YIKILDI!</h2>
+    <p style="font-size:14px;color:#cbd5e1;margin-top:8px">Kazanılan Ödül: <b style="color:#34d399" id="winReward">+150 🪙</b></p>
+    <button class="next-btn" onclick="nextLevel()">Sonraki Bölüm ➔</button>
   </div>
 </div>
 
@@ -90,311 +56,42 @@ body,html{width:100%;height:100%;overflow:hidden;background:#2f6b24;color:#fff}
 const tg = window.Telegram && window.Telegram.WebApp;
 if(tg){ tg.ready(); tg.expand(); }
 
+// Ses efekti (Web Audio)
+const actx = new (window.AudioContext || window.webkitAudioContext)();
+function playPop(freq = 600){
+  if(actx.state === 'suspended') actx.resume();
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(freq, actx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(freq * 1.5, actx.currentTime + 0.06);
+  g.gain.setValueAtTime(0.04, actx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.07);
+  o.connect(g); g.connect(actx.destination);
+  o.start(); o.stop(actx.currentTime + 0.07);
+}
+
 const catImg = new Image();
 let catReady = false;
 catImg.onload = () => { catReady = true; };
 catImg.onerror = () => { if(!catImg.src.endsWith('.png.png')) catImg.src = 'kedi.png.png'; };
 catImg.src = 'kedi.png';
 
-const ITEMS = {
-  wheat:  { name: "Buğday", icon: "🌾", sell: 14, xp: 4, isCrop: true, cost: 3, time: 5 },
-  corn:   { name: "Mısır", icon: "🌽", sell: 28, xp: 7, isCrop: true, cost: 8, time: 8 },
-  tomato: { name: "Domates", icon: "🍅", sell: 48, xp: 12, isCrop: true, cost: 15, time: 11 },
-  berry:  { name: "Çilek", icon: "🍓", sell: 85, xp: 20, isCrop: true, cost: 28, time: 15 },
-  apple:  { name: "Elma", icon: "🍎", sell: 35, xp: 9, isCrop: false, time: 9 },
-  orange: { name: "Portakal", icon: "🍊", sell: 65, xp: 15, isCrop: false, time: 12 },
-  egg:    { name: "Yumurta", icon: "🥚", sell: 40, xp: 10, isCrop: false, time: 10 },
-  milk:   { name: "Taze Süt", icon: "🥛", sell: 75, xp: 18, isCrop: false, time: 13 },
-  bread:  { name: "Köy Ekmeği", icon: "🍞", sell: 110, xp: 28, isCrop: false },
-  pie:    { name: "Elmalı Turta", icon: "🥧", sell: 210, xp: 52, isCrop: false }
+let st = JSON.parse(localStorage.getItem('nexa_mob_v1')) || {
+  lvl: 1, gold: 0, rateLvl: 1, powLvl: 1, goldLvl: 1
 };
+function save(){ localStorage.setItem('nexa_mob_v1', JSON.stringify(st)); }
 
-const RECIPES = [
-  { out: 'bread', req: { wheat: 2, egg: 1 } },
-  { out: 'pie', req: { wheat: 2, apple: 2, egg: 1 } }
-];
+function rateCost(){ return Math.floor(50 * Math.pow(1.55, st.rateLvl - 1)); }
+function powCost(){ return Math.floor(60 * Math.pow(1.6, st.powLvl - 1)); }
+function goldCost(){ return Math.floor(80 * Math.pow(1.7, st.goldLvl - 1)); }
 
-// 100 Parsel Oluştur (10x10 Izgara)
-function createInitialPlots(){
-  const list = [];
-  for(let r = 0; r < 10; r++){
-    for(let c = 0; c < 10; c++){
-      const idx = r * 10 + c;
-      // Başlangıçta sol üstteki 3x4 = 12 parsel açık
-      const unlocked = (r < 3 && c < 4);
-      let kind = 'field';
-      let item = null;
-      if(unlocked){
-        if(idx === 3) { kind = 'tree'; item = 'apple'; }
-        else if(idx === 7) { kind = 'animal'; item = 'egg'; }
-        else if(idx === 11) { kind = 'tree'; item = 'orange'; }
-      }
-      list.push({
-        idx, r, c, unlocked,
-        kind, // 'field', 'tree', 'animal'
-        state: kind === 'field' ? 'empty' : 'growing', // 'empty', 'growing', 'ready'
-        item,
-        progress: 0,
-        maxTime: item ? ITEMS[item].time : 5,
-        assignedWorker: -1
-      });
-    }
-  }
-  return list;
-}
-
-let st = JSON.parse(localStorage.getItem('nexa_catville_100')) || {
-  cash: 350,
-  lvl: 1,
-  xp: 0,
-  autoMode: true,
-  workers: 2,
-  workerSpd: 1,
-  inv: { wheat: 2, apple: 1, egg: 1 },
-  plots: createInitialPlots(),
-  orders: null
-};
-if(!st.orders) st.orders = [genOrder(), genOrder(), genOrder(), genOrder()];
-function save(){ localStorage.setItem('nexa_catville_100', JSON.stringify(st)); }
-
-function fmt(n){
-  if(n >= 1e9) return (n/1e9).toFixed(2) + 'B';
-  if(n >= 1e6) return (n/1e6).toFixed(2) + 'M';
-  if(n >= 1e3) return (n/1e3).toFixed(1) + 'K';
-  return Math.floor(n);
-}
-
-function genOrder(){
-  const pool = ['wheat', 'corn', 'tomato', 'apple', 'egg', 'milk', 'berry'];
-  const maxIdx = Math.min(pool.length, 3 + st.lvl);
-  const k1 = pool[Math.floor(Math.random() * maxIdx)];
-  const k2 = pool[Math.floor(Math.random() * maxIdx)];
-  const req = {};
-  req[k1] = 2 + Math.floor(Math.random() * 3);
-  if(k2 !== k1) req[k2] = 1 + Math.floor(Math.random() * 2);
-  let rew = 0, xp = 0;
-  for(let k in req){ rew += ITEMS[k].sell * req[k] * 1.65; xp += ITEMS[k].xp * req[k] * 1.4; }
-  return { req, reward: Math.floor(rew), xp: Math.floor(xp) };
-}
-
-function addXp(v){
-  st.xp += v;
-  const req = st.lvl * 120;
-  if(st.xp >= req){
-    st.xp -= req; st.lvl++;
-    st.cash += st.lvl * 80;
-    popups.push({ x: W*0.5, y: H*0.35, txt: `🎉 SEVİYE ${st.lvl}! +${st.lvl*80} 🪙`, a: 1.5, screen: true });
-  }
-}
-
-// Siparişlere göre en çok ihtiyaç duyulan tohumu bul
-function getNeededCrop(){
-  const needed = { wheat: 0, corn: 0, tomato: 0, berry: 0 };
-  st.orders.forEach(o => {
-    for(let k in o.req){
-      if(needed[k] !== undefined){
-        const diff = o.req[k] - (st.inv[k] || 0);
-        if(diff > 0) needed[k] += diff;
-      }
-    }
-  });
-  // Şu an tarlalarda ekili olanları düş
-  st.plots.forEach(p => {
-    if(p.unlocked && p.kind === 'field' && p.item && needed[p.item] !== undefined){
-      needed[p.item] = Math.max(0, needed[p.item] - 1);
-    }
-  });
-
-  let best = 'wheat', maxNeed = -1;
-  for(let k in needed){
-    if(needed[k] > maxNeed){ maxNeed = needed[k]; best = k; }
-  }
-  // Eğer siparişlerde hiç eksik kalmadıysa seviyeye göre en karlı ürünü seç
-  if(maxNeed <= 0){
-    const avail = ['wheat', 'corn', 'tomato', 'berry'].slice(0, Math.min(4, st.lvl));
-    best = avail[Math.floor(Math.random() * avail.length)];
-  }
-  return best;
-}
-
-function getPlotUnlockCost(){
-  const opened = st.plots.filter(p => p.unlocked).length;
-  return Math.floor(45 * Math.pow(1.13, opened - 12));
-}
-
-function toggleAuto(){
-  st.autoMode = !st.autoMode;
-  const btn = document.getElementById('autoBtn');
-  btn.innerText = st.autoMode ? '🤖 Oto-Ekim/Hasat: AÇIK' : '⏸️ Oto-Ekim/Hasat: KAPALI';
-  btn.className = 'auto-btn' + (st.autoMode ? '' : ' off');
+function upg(type){
+  if(type === 'rate'){ const c = rateCost(); if(st.gold >= c){ st.gold -= c; st.rateLvl++; } }
+  else if(type === 'pow'){ const c = powCost(); if(st.gold >= c){ st.gold -= c; st.powLvl++; } }
+  else if(type === 'gold'){ const c = goldCost(); if(st.gold >= c){ st.gold -= c; st.goldLvl++; } }
   save();
 }
 
-// Çiftçi Kedi İşçileri
-let workerActors = [];
-let popups = [];
-
-function syncWorkers(){
-  while(workerActors.length < st.workers){
-    const id = workerActors.length;
-    workerActors.push({
-      id, x: 0, y: 0, targetPlot: -1, action: 'idle', phase: id * 1.5
-    });
-  }
-  if(workerActors.length > st.workers) workerActors.length = st.workers;
-}
-syncWorkers();
-
-function fulfillOrder(idx){
-  const o = st.orders[idx];
-  for(let k in o.req){ if((st.inv[k] || 0) < o.req[k]) return; }
-  for(let k in o.req){ st.inv[k] -= o.req[k]; }
-  st.cash += o.reward;
-  addXp(o.xp);
-  st.orders[idx] = genOrder();
-  renderTruck();
-  save();
-  if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-}
-
-function buyWorker(){
-  const c = Math.floor(120 * Math.pow(1.65, st.workers - 2));
-  if(st.cash >= c && st.workers < 20){ st.cash -= c; st.workers++; syncWorkers(); renderStaff(); save(); }
-}
-
-function buyWorkerSpd(){
-  const c = Math.floor(100 * Math.pow(1.6, st.workerSpd - 1));
-  if(st.cash >= c){ st.cash -= c; st.workerSpd++; renderStaff(); save(); }
-}
-
-function convertPlotTo(kind, item){
-  const cost = kind === 'tree' ? 180 : 260;
-  if(st.cash < cost){ alert('Yetersiz altın!'); return; }
-  // Açık ve boş bir tarla bul
-  const target = st.plots.find(p => p.unlocked && p.kind === 'field' && p.state === 'empty');
-  if(!target){ alert('Dönüştürmek için boş bir açık tarla gerekli!'); return; }
-  st.cash -= cost;
-  target.kind = kind;
-  target.item = item;
-  target.state = 'growing';
-  target.progress = 0;
-  target.maxTime = ITEMS[item].time;
-  target.assignedWorker = -1;
-  renderStaff();
-  save();
-}
-
-function craftRecipe(idx){
-  const r = RECIPES[idx];
-  for(let k in r.req){ if((st.inv[k] || 0) < r.req[k]) return; }
-  for(let k in r.req){ st.inv[k] -= r.req[k]; }
-  st.inv[r.out] = (st.inv[r.out] || 0) + 1;
-  addXp(ITEMS[r.out].xp);
-  renderBarn();
-  save();
-}
-
-function sellAllBarn(){
-  let gained = 0;
-  for(let k in st.inv){
-    if(st.inv[k] > 0){
-      gained += st.inv[k] * ITEMS[k].sell;
-      st.inv[k] = 0;
-    }
-  }
-  if(gained > 0){ st.cash += gained; renderBarn(); save(); }
-}
-
-function renderTruck(){
-  const list = document.getElementById('truckList');
-  list.innerHTML = '';
-  st.orders.forEach((o, idx) => {
-    let can = true, reqHtml = '';
-    for(let k in o.req){
-      const have = st.inv[k] || 0, need = o.req[k];
-      if(have < need) can = false;
-      reqHtml += `<span style="margin-right:8px;color:${have>=need?'#86efac':'#fca5a5'}">${ITEMS[k].icon} ${have}/${need}</span>`;
-    }
-    const div = document.createElement('div');
-    div.className = 'row';
-    div.innerHTML = `
-      <div><div style="font-size:14px;font-weight:800;margin-bottom:4px">${reqHtml}</div>
-      <div style="font-size:11px;color:#fbbf24">Ödül: +${fmt(o.reward)} 🪙 • +${o.xp} XP</div></div>
-      <button class="rbtn" ${!can?'disabled':''} onclick="fulfillOrder(${idx})">Teslim Et</button>`;
-    list.appendChild(div);
-  });
-}
-
-function renderStaff(){
-  const wCost = Math.floor(120 * Math.pow(1.65, st.workers - 2));
-  const sCost = Math.floor(100 * Math.pow(1.6, st.workerSpd - 1));
-  const list = document.getElementById('staffList');
-  list.innerHTML = `
-    <div class="row">
-      <div><b>🐱 Yeni Çiftçi Kedi İşçisi</b><div style="font-size:11px;color:#d6b8a2">Aktif İşçi: ${st.workers} / 20 (Otomatik eker & biçer)</div></div>
-      <button class="rbtn gold" ${st.cash < wCost || st.workers >= 20 ? 'disabled' : ''} onclick="buyWorker()">${st.workers>=20?'MAX':fmt(wCost)+' 🪙'}</button>
-    </div>
-    <div class="row">
-      <div><b>⚡ İşçi Hareket Hızı</b><div style="font-size:11px;color:#d6b8a2">Seviye: ${st.workerSpd}</div></div>
-      <button class="rbtn" ${st.cash < sCost ? 'disabled' : ''} onclick="buyWorkerSpd()">${fmt(sCost)} 🪙</button>
-    </div>
-    <div class="row">
-      <div><b>🍎 Elma Ağacı Dik (Boş Tarlaya)</b><div style="font-size:11px;color:#86efac">Sürekli Elma üretir</div></div>
-      <button class="rbtn" ${st.cash < 180 ? 'disabled' : ''} onclick="convertPlotTo('tree','apple')">180 🪙</button>
-    </div>
-    <div class="row">
-      <div><b>🍊 Portakal Ağacı Dik</b><div style="font-size:11px;color:#86efac">Sürekli Portakal üretir</div></div>
-      <button class="rbtn" ${st.cash < 180 ? 'disabled' : ''} onclick="convertPlotTo('tree','orange')">180 🪙</button>
-    </div>
-    <div class="row">
-      <div><b>🐔 Tavuk Kümesi Kur</b><div style="font-size:11px;color:#86efac">Sürekli Yumurta üretir</div></div>
-      <button class="rbtn" ${st.cash < 260 ? 'disabled' : ''} onclick="convertPlotTo('animal','egg')">260 🪙</button>
-    </div>
-    <div class="row">
-      <div><b>🐄 Süt İneği Çiftliği Kur</b><div style="font-size:11px;color:#86efac">Sürekli Taze Süt üretir</div></div>
-      <button class="rbtn" ${st.cash < 260 ? 'disabled' : ''} onclick="convertPlotTo('animal','milk')">260 🪙</button>
-    </div>`;
-}
-
-function renderBarn(){
-  const list = document.getElementById('barnList');
-  list.innerHTML = `<button class="rbtn gold" style="padding:12px;font-size:14px;margin-bottom:6px" onclick="sellAllBarn()">💰 Ambardaki Tüm Ürünleri Nakde Çevir</button>`;
-  RECIPES.forEach((r, idx) => {
-    let can = true, reqTxt = '';
-    for(let k in r.req){
-      const have = st.inv[k] || 0;
-      if(have < r.req[k]) can = false;
-      reqTxt += `${ITEMS[k].icon}${have}/${r.req[k]} `;
-    }
-    const out = ITEMS[r.out];
-    const div = document.createElement('div');
-    div.className = 'row';
-    div.innerHTML = `
-      <div><b>🏭 Fırın: ${out.icon} ${out.name}</b><div style="font-size:11px;color:#d6b8a2">Gereken: ${reqTxt} • Değer: ${out.sell} 🪙</div></div>
-      <button class="rbtn" ${!can?'disabled':''} onclick="craftRecipe(${idx})">Üret</button>`;
-    list.appendChild(div);
-  });
-
-  for(let k in ITEMS){
-    const cnt = st.inv[k] || 0;
-    if(cnt <= 0) continue;
-    const div = document.createElement('div');
-    div.className = 'row';
-    div.innerHTML = `<div><b>${ITEMS[k].icon} ${ITEMS[k].name}</b></div><div style="font-weight:800;color:#86efac">x${cnt} (${fmt(cnt * ITEMS[k].sell)} 🪙)</div>`;
-    list.appendChild(div);
-  }
-}
-
-function openS(id){
-  closeS();
-  if(id === 'truckS') renderTruck();
-  if(id === 'staffS') renderStaff();
-  if(id === 'barnS') renderBarn();
-  document.getElementById(id).classList.add('open');
-}
-function closeS(){ document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); }
-
-// --- 100 PARSELLİK BÜYÜK İZOMETRİK HARİTA VE KAMERA KONTROLÜ ---
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 let W, H;
@@ -407,331 +104,378 @@ function resize(){
 window.addEventListener('resize', resize);
 resize();
 
-// Büyük Tarla Boyutları ve Kamera Konumu
-const TILE_W = 136;
-const TILE_H = 74;
-let camX = W * 0.5;
-let camY = H * 0.25;
-let isDragging = false, dragMoved = false, lastPX = 0, lastPY = 0;
+// Oyun Değişkenleri
+let launcherX = W * 0.5;
+let isFiring = false;
+let fireCooldown = 0;
+let feverCharge = 0; // 0 -> 100 dolunca dev kedi atar
+let shakeTime = 0;
+let levelWon = false;
 
-function getWorldIso(r, c){
-  return {
-    x: (c - r) * (TILE_W * 0.52),
-    y: (c + r) * (TILE_H * 0.52)
-  };
+let cats = [];      // { x, y, vx, vy, isGiant, passedGates: Set }
+let gates = [];     // { x, y, w, h, vx, type: 'mul'|'add', val, color }
+let blockers = [];  // { x, y, w, h, hp, maxHp }
+let particles = []; // { x, y, vx, vy, a, color, sz }
+let castle = { hp: 100, maxHp: 100 };
+
+function setupLevel(){
+  levelWon = false;
+  cats = [];
+  particles = [];
+  feverCharge = 0;
+  document.getElementById('winModal').classList.remove('open');
+
+  const maxHp = Math.floor(60 * Math.pow(1.38, st.lvl - 1));
+  castle = { hp: maxHp, maxHp };
+
+  // Çarpan Kapıları oluştur
+  gates = [];
+  const laneTop = H * 0.26;
+  const laneBot = H * 0.68;
+
+  // Üst Kapı (Çarpma kapısı)
+  const mul1 = (st.lvl % 3 === 0) ? 3 : 2;
+  gates.push({
+    x: W * 0.35, y: laneTop + (laneBot - laneTop) * 0.28,
+    w: Math.min(130, W * 0.34), h: 36,
+    vx: 85 + st.lvl * 6,
+    type: 'mul', val: mul1
+  });
+
+  // Alt Kapı (Ekleme veya Çarpma kapısı)
+  gates.push({
+    x: W * 0.65, y: laneTop + (laneBot - laneTop) * 0.68,
+    w: Math.min(140, W * 0.36), h: 36,
+    vx: -(95 + st.lvl * 6),
+    type: st.lvl >= 2 ? 'add' : 'mul',
+    val: st.lvl >= 2 ? (8 + st.lvl * 4) : 2
+  });
+
+  // 2. bölümden itibaren kırılabilir engel blokları
+  blockers = [];
+  if(st.lvl >= 2){
+    const bHp = Math.floor(maxHp * 0.25);
+    blockers.push({
+      x: W * 0.5, y: laneTop + (laneBot - laneTop) * 0.48,
+      w: Math.min(110, W * 0.28), h: 28,
+      hp: bHp, maxHp: bHp
+    });
+  }
+}
+setupLevel();
+
+function nextLevel(){
+  st.lvl++;
+  save();
+  setupLevel();
+}
+
+// Dokunma / Sürükleme Kontrolleri
+function updatePointer(e){
+  const rect = canvas.getBoundingClientRect();
+  const px = e.clientX - rect.left;
+  const margin = 46;
+  launcherX = Math.max(margin, Math.min(W - margin, px));
 }
 
 canvas.addEventListener('pointerdown', (e) => {
-  isDragging = true;
-  dragMoved = false;
-  lastPX = e.clientX;
-  lastPY = e.clientY;
+  if(levelWon) return;
+  isFiring = true;
+  updatePointer(e);
 });
-
 canvas.addEventListener('pointermove', (e) => {
-  if(!isDragging) return;
-  const dx = e.clientX - lastPX;
-  const dy = e.clientY - lastPY;
-  if(Math.hypot(dx, dy) > 6) dragMoved = true;
-  camX += dx;
-  camY += dy;
-  // Harita sınırları
-  camX = Math.max(-350, Math.min(W + 350, camX));
-  camY = Math.max(-250, Math.min(H * 0.65, camY));
-  lastPX = e.clientX;
-  lastPY = e.clientY;
+  if(!isFiring) return;
+  updatePointer(e);
 });
+window.addEventListener('pointerup', () => { isFiring = false; });
 
-canvas.addEventListener('pointerup', (e) => {
-  isDragging = false;
-  if(dragMoved) return; // Sürükleme yapıldıysa tıklama sayma
-
-  const wx = e.clientX - camX;
-  const wy = e.clientY - camY;
-
-  let best = -1, bestD = 56;
-  st.plots.forEach((p, idx) => {
-    const pos = getWorldIso(p.r, p.c);
-    const d = Math.hypot(wx - pos.x, wy - pos.y);
-    if(d < bestD){ bestD = d; best = idx; }
+function spawnCat(x, y, isGiant = false){
+  if(cats.length > 320 && !isGiant) return; // Performans sınırı
+  cats.push({
+    x: x + (Math.random() * 14 - 7),
+    y,
+    vx: (Math.random() - 0.5) * 35,
+    vy: isGiant ? -310 : -360,
+    isGiant,
+    passed: new Set()
   });
+}
 
-  if(best !== -1){
-    const p = st.plots[best];
-    if(!p.unlocked){
-      const cost = getPlotUnlockCost();
-      if(st.cash >= cost){
-        st.cash -= cost;
-        p.unlocked = true;
-        const pos = getWorldIso(p.r, p.c);
-        popups.push({ x: pos.x, y: pos.y - 20, txt: '🌾 Yeni Tarla Açıldı!', a: 1.2, screen: false });
-        if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-        save();
-      } else {
-        const pos = getWorldIso(p.r, p.c);
-        popups.push({ x: pos.x, y: pos.y - 20, txt: `Gereken: ${fmt(cost)} 🪙`, a: 1, screen: false });
-      }
-    } else if(p.state === 'ready'){
-      // Manuel tıklamayla da anında hasat edilebilir
-      st.inv[p.item] = (st.inv[p.item] || 0) + 1;
-      addXp(ITEMS[p.item].xp);
-      const pos = getWorldIso(p.r, p.c);
-      popups.push({ x: pos.x, y: pos.y - 25, txt: `+1 ${ITEMS[p.item].icon}`, a: 1, screen: false });
-      p.progress = 0;
-      p.state = p.kind === 'field' ? 'empty' : 'growing';
-      if(p.kind === 'field') p.item = null;
-      p.assignedWorker = -1;
-      save();
-    }
+function addBurst(x, y, color, count = 10){
+  for(let i = 0; i < count; i++){
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 40 + Math.random() * 140;
+    particles.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      a: 1, color, sz: 4 + Math.random() * 4
+    });
   }
-});
-
-function drawDiamond(cx, cy, w, h, fill, stroke){
-  ctx.beginPath();
-  ctx.moveTo(cx, cy - h/2);
-  ctx.lineTo(cx + w/2, cy);
-  ctx.lineTo(cx, cy + h/2);
-  ctx.lineTo(cx - w/2, cy);
-  ctx.closePath();
-  ctx.fillStyle = fill;
-  ctx.fill();
-  if(stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
 }
 
 let last = performance.now();
 function loop(now){
   requestAnimationFrame(loop);
-  const dt = Math.min((now - last) / 1000, 0.1);
+  const dt = Math.min((now - last) / 1000, 0.08);
   last = now;
 
-  // Çayır arka planı
-  ctx.fillStyle = '#2f6b24';
+  ctx.save();
+  if(shakeTime > 0){
+    shakeTime = Math.max(0, shakeTime - dt);
+    ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+  }
+
+  // 1. Arka Plan ve Köprü/Yol
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#1e3a8a');
+  bg.addColorStop(0.5, '#0f172a');
+  bg.addColorStop(1, '#020617');
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  ctx.save();
-  ctx.translate(camX, camY);
+  const roadLeft = 24;
+  const roadW = W - 48;
+  const roadTop = H * 0.16;
+  const roadBot = H * 0.82;
 
-  // 1. 100 Parseli Güncelle ve Çiz (Derinlik sırasına göre r+c)
-  const unlockCost = getPlotUnlockCost();
+  // Yol Zemini
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath(); ctx.roundRect(roadLeft, roadTop, roadW, roadBot - roadTop, 18); ctx.fill();
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 4;
+  ctx.stroke();
 
-  st.plots.forEach((p) => {
-    const pos = getWorldIso(p.r, p.c);
+  // Yol şerit çizgileri
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  ctx.setLineDash([18, 18]);
+  ctx.beginPath();
+  ctx.moveTo(W * 0.5, roadTop + 40);
+  ctx.lineTo(W * 0.5, roadBot - 40);
+  ctx.stroke();
+  ctx.setLineDash([]);
 
-    if(!p.unlocked){
-      drawDiamond(pos.x, pos.y, TILE_W, TILE_H, 'rgba(21, 128, 61, 0.55)', 'rgba(134, 239, 172, 0.25)');
-      // Açık parsellere komşuysa satın alma etiketi göster
-      const hasOpenNeighbor = st.plots.some(n => n.unlocked && Math.abs(n.r - p.r) + Math.abs(n.c - p.c) === 1);
-      if(hasOpenNeighbor){
-        ctx.fillStyle = 'rgba(0,0,0,0.55)';
-        ctx.beginPath(); ctx.roundRect(pos.x - 32, pos.y - 12, 64, 22, 7); ctx.fill();
-        ctx.fillStyle = st.cash >= unlockCost ? '#fde047' : '#cbd5e1';
-        ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(`🔓 ${fmt(unlockCost)}`, pos.x, pos.y + 3);
-      }
-      return;
-    }
+  // 2. Hedef Dev Altın Kalesi (Üstte)
+  const castleY = roadTop + 26;
+  ctx.fillStyle = '#d97706';
+  ctx.strokeStyle = '#fef08a';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(W * 0.5 - 75, castleY - 26, 150, 52, 12);
+  ctx.fill(); ctx.stroke();
 
-    // Büyüme döngüsü
-    if(p.state === 'growing'){
-      p.progress += dt;
-      if(p.progress >= p.maxTime){
-        p.progress = p.maxTime;
-        p.state = 'ready';
-      }
-    }
+  // Kale burçları
+  [-55, -20, 15, 50].forEach(bx => {
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(W * 0.5 + bx - 10, castleY - 36, 20, 12);
+  });
 
-    // Parsel Zemin Çizimi
-    let fill = '#78350f', stroke = '#451a03';
-    if(p.kind !== 'field'){ fill = '#4ade80'; stroke = '#15803d'; }
-    else if(p.state === 'ready'){ fill = '#713f12'; stroke = '#facc15'; }
+  // Kale Can Barı ve Yazısı
+  const hpRatio = Math.max(0, castle.hp / castle.maxHp);
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath(); ctx.roundRect(W * 0.5 - 60, castleY - 10, 120, 22, 7); ctx.fill();
+  ctx.fillStyle = hpRatio > 0.35 ? '#10b981' : '#ef4444';
+  ctx.beginPath(); ctx.roundRect(W * 0.5 - 58, castleY - 8, 116 * hpRatio, 18, 6); ctx.fill();
 
-    drawDiamond(pos.x, pos.y, TILE_W, TILE_H, fill, stroke);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 13px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`🏰 ${Math.ceil(castle.hp)}`, W * 0.5, castleY + 6);
 
-    // Toprak sürüm çizgileri
-    if(p.kind === 'field'){
-      ctx.strokeStyle = 'rgba(0,0,0,0.28)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(pos.x - 28, pos.y - 8); ctx.lineTo(pos.x + 12, pos.y + 14);
-      ctx.moveTo(pos.x - 10, pos.y - 18); ctx.lineTo(pos.x + 30, pos.y + 4);
-      ctx.stroke();
-    }
+  // 3. Hareketli Çarpan Kapıları
+  gates.forEach((g, gIdx) => {
+    g.x += g.vx * dt;
+    if(g.x - g.w/2 < roadLeft + 6){ g.x = roadLeft + 6 + g.w/2; g.vx *= -1; }
+    if(g.x + g.w/2 > roadLeft + roadW - 6){ g.x = roadLeft + roadW - 6 - g.w/2; g.vx *= -1; }
 
-    // Ürün / Ağaç / Hayvan Çizimi
+    // Parlak Neon Mavi Kapı
+    const grad = ctx.createLinearGradient(g.x - g.w/2, 0, g.x + g.w/2, 0);
+    grad.addColorStop(0, 'rgba(37, 99, 235, 0.85)');
+    grad.addColorStop(0.5, 'rgba(56, 189, 248, 0.95)');
+    grad.addColorStop(1, 'rgba(37, 99, 235, 0.85)');
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = '#bae6fd';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(g.x - g.w/2, g.y - g.h/2, g.w, g.h, 10);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 18px sans-serif';
     ctx.textAlign = 'center';
-    if(p.kind === 'field'){
-      if(p.state === 'growing' && p.item){
-        const ratio = p.progress / p.maxTime;
-        const sz = Math.floor(16 + ratio * 18);
-        ctx.font = `${sz}px sans-serif`;
-        ctx.fillText(ratio < 0.45 ? '🌱' : ITEMS[p.item].icon, pos.x, pos.y + 5);
-        // İlerleme çubuğu
-        ctx.fillStyle = 'rgba(0,0,0,0.65)';
-        ctx.fillRect(pos.x - 20, pos.y + 12, 40, 5);
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(pos.x - 19, pos.y + 13, 38 * ratio, 3);
-      } else if(p.state === 'ready' && p.item){
-        const b = Math.sin(now * 0.008) * 3;
-        ctx.font = '34px sans-serif';
-        ctx.fillText(ITEMS[p.item].icon, pos.x, pos.y + 5 + b);
-      }
-    } else if(p.kind === 'tree'){
-      ctx.font = '40px sans-serif';
-      ctx.fillText('🌳', pos.x, pos.y + 6);
-      if(p.state === 'ready'){
-        const b = Math.sin(now * 0.008) * 3;
-        ctx.font = '22px sans-serif';
-        ctx.fillText(ITEMS[p.item].icon, pos.x + 14, pos.y - 10 + b);
-      }
-    } else if(p.kind === 'animal'){
-      const b = p.state === 'ready' ? Math.sin(now * 0.008) * 3 : 0;
-      ctx.font = '34px sans-serif';
-      ctx.fillText(p.item === 'egg' ? '🐔' : '🐄', pos.x, pos.y + 6 + b);
-      if(p.state === 'ready'){
-        ctx.font = '20px sans-serif';
-        ctx.fillText(ITEMS[p.item].icon, pos.x + 16, pos.y - 10 + b);
-      }
-    }
+    ctx.fillText(g.type === 'mul' ? `x${g.val}` : `+${g.val}`, g.x, g.y + 6);
   });
 
-  // 2. Akıllı Çiftçi Kedi İşçileri (Oto-Hasat ve Siparişe Göre Oto-Ekim)
-  const moveSpd = 175 + (st.workerSpd - 1) * 38;
-
-  workerActors.forEach((w) => {
-    if(w.targetPlot === -1 && st.autoMode){
-      // Öncelik 1: Olgunlaşmış hasat edilecek parsel bul
-      let jobPlot = st.plots.find(p => p.unlocked && p.state === 'ready' && p.assignedWorker === -1);
-      if(jobPlot){
-        jobPlot.assignedWorker = w.id;
-        w.targetPlot = jobPlot.idx;
-        w.action = 'harvest';
-      } else {
-        // Öncelik 2: Boş tarla bul ve siparişe göre tohum ek
-        const cropId = getNeededCrop();
-        const seedCost = ITEMS[cropId].cost;
-        if(st.cash >= seedCost){
-          jobPlot = st.plots.find(p => p.unlocked && p.kind === 'field' && p.state === 'empty' && p.assignedWorker === -1);
-          if(jobPlot){
-            jobPlot.assignedWorker = w.id;
-            w.targetPlot = jobPlot.idx;
-            w.action = 'plant';
-          }
-        }
-      }
-    }
-
-    if(w.targetPlot !== -1){
-      const p = st.plots[w.targetPlot];
-      const tPos = getWorldIso(p.r, p.c);
-      const dx = tPos.x - w.x, dy = (tPos.y - 10) - w.y;
-      const dist = Math.hypot(dx, dy);
-
-      if(dist > 6){
-        w.x += (dx / dist) * moveSpd * dt;
-        w.y += (dy / dist) * moveSpd * dt;
-        w.phase += dt * 18;
-      } else {
-        // Hedefe ulaştı, işlemi tamamla!
-        if(w.action === 'harvest' && p.state === 'ready'){
-          st.inv[p.item] = (st.inv[p.item] || 0) + 1;
-          addXp(ITEMS[p.item].xp);
-          popups.push({ x: tPos.x, y: tPos.y - 25, txt: `+1 ${ITEMS[p.item].icon}`, a: 1, screen: false });
-          p.progress = 0;
-          p.state = p.kind === 'field' ? 'empty' : 'growing';
-          if(p.kind === 'field') p.item = null;
-        } else if(w.action === 'plant' && p.state === 'empty'){
-          const cropId = getNeededCrop();
-          const cCost = ITEMS[cropId].cost;
-          if(st.cash >= cCost){
-            st.cash -= cCost;
-            p.item = cropId;
-            p.maxTime = ITEMS[cropId].time;
-            p.progress = 0;
-            p.state = 'growing';
-            popups.push({ x: tPos.x, y: tPos.y - 20, txt: `🌱 ${ITEMS[cropId].icon}`, a: 0.9, screen: false });
-          }
-        }
-        p.assignedWorker = -1;
-        w.targetPlot = -1;
-        w.action = 'idle';
-      }
-    }
-
-    // Çiftçi Kedi Çizimi (Büyük ve Hasır Şapkalı)
-    const bounce = w.targetPlot !== -1 ? Math.abs(Math.sin(w.phase)) * 6 : 0;
-    ctx.save();
-    ctx.translate(w.x, w.y - bounce);
-
-    ctx.fillStyle = 'rgba(0,0,0,0.38)';
-    ctx.beginPath(); ctx.ellipse(0, 28 + bounce, 19, 6, 0, 0, Math.PI*2); ctx.fill();
-
-    if(catReady){
-      const r = catImg.width / catImg.height;
-      const h = 72;
-      ctx.drawImage(catImg, -(h*r)/2, -h/2, h*r, h);
-    } else {
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI*2); ctx.fill();
-    }
-
-    // Hasır Şapka
-    ctx.fillStyle = '#eab308';
-    ctx.strokeStyle = '#854d0e';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.ellipse(0, -30, 23, 6, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, -32, 11, Math.PI, 0); ctx.fill(); ctx.stroke();
-
-    ctx.restore();
-  });
-
-  // Dünya içi uçuşan yazılar
-  for(let k = popups.length - 1; k >= 0; k--){
-    const p = popups[k];
-    if(p.screen) continue;
-    p.y -= dt * 32; p.a -= dt * 1.0;
-    if(p.a <= 0){ popups.splice(k, 1); continue; }
-    ctx.save(); ctx.globalAlpha = p.a;
-    ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
-    ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center';
-    ctx.strokeText(p.txt, p.x, p.y); ctx.fillText(p.txt, p.x, p.y);
-    ctx.restore();
+  // 4. Engel Blokları
+  for(let b = blockers.length - 1; b >= 0; b--){
+    const bl = blockers[b];
+    ctx.fillStyle = '#dc2626';
+    ctx.strokeStyle = '#fca5a5';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(bl.x - bl.w/2, bl.y - bl.h/2, bl.w, bl.h, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = '800 13px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`🧱 ${Math.ceil(bl.hp)}`, bl.x, bl.y + 5);
   }
 
+  // 5. Fırlatıcı ve Ateşleme Mantığı
+  const launcherY = roadBot - 16;
+  if(isFiring && !levelWon){
+    fireCooldown -= dt;
+    const interval = Math.max(0.055, 0.22 - (st.rateLvl - 1) * 0.02);
+    if(fireCooldown <= 0){
+      fireCooldown = interval;
+      feverCharge += 6;
+      if(feverCharge >= 100){
+        feverCharge = 0;
+        spawnCat(launcherX, launcherY - 24, true); // DEV PATRON KEDİ!
+        playPop(320);
+        shakeTime = 0.15;
+      } else {
+        spawnCat(launcherX, launcherY - 20, false);
+        playPop(700 + Math.random()*200);
+      }
+    }
+  }
+
+  // Fırlatıcı Namlu Çizimi
+  ctx.save();
+  ctx.translate(launcherX, launcherY);
+  ctx.fillStyle = feverCharge > 75 ? '#f59e0b' : '#3b82f6';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(-24, -22, 48, 38, 12); ctx.fill(); ctx.stroke();
+
+  // Ateş Barı (Namlunun altında)
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(-26, 20, 52, 7);
+  ctx.fillStyle = '#fbbf24';
+  ctx.fillRect(-25, 21, 50 * (feverCharge / 100), 5);
   ctx.restore();
 
-  // Ekran sabit uçuşan yazılar
-  for(let k = popups.length - 1; k >= 0; k--){
-    const p = popups[k];
-    if(!p.screen) continue;
-    p.y -= dt * 30; p.a -= dt * 0.9;
-    if(p.a <= 0){ popups.splice(k, 1); continue; }
-    ctx.save(); ctx.globalAlpha = p.a;
-    ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
-    ctx.font = '900 18px sans-serif'; ctx.textAlign = 'center';
-    ctx.strokeText(p.txt, p.x, p.y); ctx.fillText(p.txt, p.x, p.y);
+  // 6. Kedi Ordusu Hareketi, Çarpışma ve Çizimi
+  const catPower = 1 + (st.powLvl - 1) * 0.45;
+  const newClones = [];
+
+  for(let i = cats.length - 1; i >= 0; i--){
+    const c = cats[i];
+    c.x += c.vx * dt;
+    c.y += c.vy * dt;
+
+    // Yan duvarlardan sekme
+    if(c.x < roadLeft + 18){ c.x = roadLeft + 18; c.vx = Math.abs(c.vx); }
+    if(c.x > roadLeft + roadW - 18){ c.x = roadLeft + roadW - 18; c.vx = -Math.abs(c.vx); }
+
+    // Kapılardan geçme kontrolü
+    gates.forEach((g, gIdx) => {
+      if(!c.passed.has(gIdx) && Math.abs(c.y - g.y) < 18 && Math.abs(c.x - g.x) < g.w * 0.52){
+        c.passed.add(gIdx);
+        playPop(950);
+        const cloneCount = g.type === 'mul' ? (g.val - 1) : Math.min(25, g.val);
+        for(let k = 0; k < cloneCount; k++){
+          if(cats.length + newClones.length < 340){
+            const nc = {
+              x: c.x + (Math.random() * 28 - 14),
+              y: c.y + (Math.random() * 14 - 7),
+              vx: (Math.random() - 0.5) * 90,
+              vy: c.vy,
+              isGiant: c.isGiant,
+              passed: new Set(c.passed)
+            };
+            newClones.push(nc);
+          }
+        }
+      }
+    });
+
+    // Engel bloklarına çarpma
+    let hitBlocker = false;
+    for(let b = blockers.length - 1; b >= 0; b--){
+      const bl = blockers[b];
+      if(Math.abs(c.y - bl.y) < 18 && Math.abs(c.x - bl.x) < bl.w * 0.52){
+        const dmg = c.isGiant ? catPower * 6 : catPower;
+        bl.hp -= dmg;
+        addBurst(c.x, c.y, '#fca5a5', 4);
+        if(bl.hp <= 0){
+          addBurst(bl.x, bl.y, '#ef4444', 18);
+          blockers.splice(b, 1);
+          shakeTime = 0.15;
+        }
+        if(!c.isGiant){
+          cats.splice(i, 1);
+          hitBlocker = true;
+        }
+        break;
+      }
+    }
+    if(hitBlocker) continue;
+
+    // Kaleye çarpma
+    if(c.y <= castleY + 26){
+      const dmg = c.isGiant ? catPower * 8 : catPower;
+      castle.hp -= dmg;
+      addBurst(c.x, castleY + 20, '#fde047', c.isGiant ? 16 : 5);
+      if(c.isGiant) shakeTime = 0.2;
+      cats.splice(i, 1);
+
+      if(castle.hp <= 0 && !levelWon){
+        castle.hp = 0;
+        levelWon = true;
+        shakeTime = 0.4;
+        addBurst(W * 0.5, castleY, '#fbbf24', 45);
+        const reward = Math.floor((80 + st.lvl * 45) * (1 + (st.goldLvl - 1) * 0.35));
+        st.gold += reward;
+        save();
+        document.getElementById('winReward').innerText = `+${reward} 🪙`;
+        document.getElementById('winModal').classList.add('open');
+        if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      }
+      continue;
+    }
+
+    // Kedi Çizimi
+    const sz = c.isGiant ? 66 : 36;
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(Math.sin(now * 0.02 + i) * 0.15);
+    if(catReady){
+      const r = catImg.width / catImg.height;
+      ctx.drawImage(catImg, -(sz*r)/2, -sz/2, sz*r, sz);
+    } else {
+      ctx.fillStyle = c.isGiant ? '#fbbf24' : '#fff';
+      ctx.beginPath(); ctx.arc(0, 0, sz*0.35, 0, Math.PI*2); ctx.fill();
+    }
     ctx.restore();
   }
 
-  // Üst HUD Güncelle
-  document.getElementById('cash').innerText = fmt(st.cash);
-  document.getElementById('lvl').innerText = st.lvl;
-  document.getElementById('xp').innerText = st.xp;
-  document.getElementById('maxXp').innerText = st.lvl * 120;
-  document.getElementById('openCnt').innerText = st.plots.filter(p => p.unlocked).length;
+  if(newClones.length > 0) cats.push(...newClones);
 
-  let barnTotal = 0;
-  for(let k in st.inv) barnTotal += st.inv[k];
-  document.getElementById('barnCnt').innerText = barnTotal;
+  // 7. Parçacık Efektleri
+  for(let p = particles.length - 1; p >= 0; p--){
+    const pt = particles[p];
+    pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.a -= dt * 1.8;
+    if(pt.a <= 0){ particles.splice(p, 1); continue; }
+    ctx.globalAlpha = pt.a;
+    ctx.fillStyle = pt.color;
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.sz, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
 
-  let readyOrders = 0;
-  st.orders.forEach(o => {
-    let ok = true;
-    for(let k in o.req){ if((st.inv[k] || 0) < o.req[k]) ok = false; }
-    if(ok) readyOrders++;
-  });
-  document.getElementById('readyOrd').innerText = readyOrders;
+  // HUD Güncelle
+  document.getElementById('lvlTxt').innerText = st.lvl;
+  document.getElementById('goldTxt').innerText = Math.floor(st.gold);
+  document.getElementById('lvRate').innerText = st.rateLvl;
+  document.getElementById('lvPow').innerText = st.powLvl;
+  document.getElementById('lvGold').innerText = st.goldLvl;
+  document.getElementById('cRate').innerText = rateCost() + ' 🪙';
+  document.getElementById('cPow').innerText = powCost() + ' 🪙';
+  document.getElementById('cGold').innerText = goldCost() + ' 🪙';
+
+  document.getElementById('btnRate').className = 'ubtn' + (st.gold >= rateCost() ? ' can' : '');
+  document.getElementById('btnPow').className = 'ubtn' + (st.gold >= powCost() ? ' can' : '');
+  document.getElementById('btnGold').className = 'ubtn' + (st.gold >= goldCost() ? ' can' : '');
 }
 requestAnimationFrame(loop);
-setInterval(save, 5000);
 </script>
 </body>
 </html>
