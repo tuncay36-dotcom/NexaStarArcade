@@ -3,504 +3,378 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Nexa Star</title>
+  <title>MicroTap Vault</title>
   <script src="https://telegram.org"></script>
   <style>
     :root {
-      --bg: #f1f4f9;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --primary: #4f46e5;
-      --primary-dark: #3730a3;
-      --accent: #f59e0b;
-      --success: #059669;
-      --border: #e5e7eb;
+      --bg: #0b0f19;
+      --card: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #38bdf8;
+      --gold: #facc15;
+      --green: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 92px; }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 76px; }
+    
     /* Header */
-    .topbar {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(10px);
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 16px; border-bottom: 1px solid var(--border);
-    }
-    .menu-btn { background: none; border: none; font-size: 20px; font-weight: 600; color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 6px; }
-    .brand { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 19px; letter-spacing: -0.3px; }
-    .brand-star {
-      width: 26px; height: 26px; border-radius: 8px;
-      background: linear-gradient(135deg, #4f46e5, #f59e0b);
-      color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px;
-    }
-    .lang-select {
-      border: 1px solid var(--border); background: #f9fafb; border-radius: 8px;
-      padding: 5px 8px; font-size: 12px; font-weight: 700; color: var(--text); outline: none;
-    }
+    .header { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); background: rgba(11,15,25,0.9); position: sticky; top: 0; z-index: 10; }
+    .user-badge { font-size: 13px; color: var(--muted); }
+    .user-badge strong { color: var(--text); display: block; font-size: 14px; }
+    .balances { display: flex; gap: 10px; }
+    .pill { background: var(--card); border: 1px solid var(--border); padding: 6px 10px; border-radius: 10px; font-size: 12px; text-align: right; }
+    .pill span { display: block; font-size: 10px; color: var(--muted); }
+    .pill strong { color: var(--gold); font-size: 13px; }
+    .pill.usd strong { color: var(--green); }
 
-    .container { max-width: 480px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+    /* Sections */
+    .section { display: none; padding: 16px; flex: 1; flex-direction: column; gap: 14px; }
+    .section.active { display: flex; }
 
-    /* Cards */
-    .card {
-      background: var(--card); border-radius: 18px; padding: 18px;
-      box-shadow: 0 4px 16px rgba(17, 24, 39, 0.04); border: 1px solid rgba(229, 231, 235, 0.7);
-      position: relative;
+    /* Tap Area */
+    .tap-container { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+    .tap-btn {
+      width: 190px; height: 190px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7 65%, #0369a1);
+      border: 6px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 0 35px rgba(56, 189, 248, 0.25);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform 0.08s ease;
     }
-    .status-dot {
-      width: 10px; height: 10px; border-radius: 50%; background: var(--success);
-      position: absolute; top: 14px; right: 14px; box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.15);
+    .tap-btn:active { transform: scale(0.94); }
+    .tap-btn .icon { font-size: 48px; }
+    .tap-btn .rate { font-size: 12px; margin-top: 6px; font-weight: 600; color: #e0f2fe; }
+
+    /* Energy Bar */
+    .energy-box { width: 100%; max-width: 320px; background: var(--card); padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
+    .energy-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; color: var(--muted); }
+    .bar-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8); width: 100%; transition: width 0.2s; }
+
+    /* Cards & Forms */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .card h3 { font-size: 15px; margin-bottom: 6px; }
+    .card p { font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
+    .input-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    input, select {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      background: rgba(0,0,0,0.35); border: 1px solid var(--border);
+      color: var(--text); font-size: 13px; outline: none;
     }
-    .status-dot.gray { background: #9ca3af; box-shadow: none; }
-
-    .row-between { display: flex; justify-content: space-between; align-items: flex-start; }
-    .label { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
-    .balance-val { font-size: 27px; font-weight: 800; color: var(--success); letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
-    .bonus-val { font-size: 25px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
-    .rate-val { font-size: 20px; font-weight: 800; color: var(--text); text-align: right; }
-
-    /* Buttons */
-    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
     .btn {
-      border: none; border-radius: 12px; padding: 13px; font-size: 15px; font-weight: 700;
-      cursor: pointer; transition: transform 0.1s, opacity 0.2s; text-align: center;
+      width: 100%; padding: 12px; border-radius: 10px; border: none;
+      background: var(--accent); color: #0b0f19; font-weight: 700; font-size: 13px; cursor: pointer;
     }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; }
-    .btn-dark { background: #4b5563; color: #fff; }
-    .btn-light { background: #f3f4f6; color: var(--text); border: 1px solid var(--border); }
-    .btn-gradient { background: linear-gradient(135deg, #2563eb, #10b981); color: #fff; }
+    .btn.green { background: var(--green); color: #052e16; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .wallet-box { background: rgba(0,0,0,0.4); padding: 10px; border-radius: 8px; font-family: monospace; font-size: 11px; word-break: break-all; margin-bottom: 10px; border: 1px dashed var(--border); }
 
-    /* Info banners */
-    .banner-gold {
-      margin-top: 14px; background: linear-gradient(135deg, #fef3c7, #fde68a);
-      border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.45; color: #78350f;
+    /* Bottom Nav */
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+      background: #0f172a; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
     }
-    .banner-gray {
-      margin-top: 12px; background: #f3f4f6; border-radius: 12px;
-      padding: 12px 14px; font-size: 13px; line-height: 1.45; color: #4b5563;
+    .nav button {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 11px; gap: 4px; cursor: pointer;
     }
+    .nav button.active { color: var(--accent); font-weight: 600; }
 
-    /* Missions */
-    .mission-center { text-align: center; }
-    .tg-circle {
-      width: 48px; height: 48px; border-radius: 50%; background: #0ea5e9; color: #fff;
-      display: flex; align-items: center; justify-content: center; margin: 8px auto 10px; font-size: 22px;
+    /* Toast */
+    .toast {
+      position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; border: 1px solid var(--accent); color: #fff;
+      padding: 8px 16px; border-radius: 20px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 50;
     }
-    .claim-btn {
-      margin-top: 8px; background: #ecfdf5; color: var(--success); border: 1px solid #a7f3d0;
-      padding: 8px 18px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer;
-    }
-    .claim-btn.claimed { background: transparent; border: none; cursor: default; }
-
-    .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .mini-card {
-      background: var(--card); border-radius: 16px; padding: 14px; text-align: center;
-      border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .mini-card p { font-size: 12px; color: var(--muted); line-height: 1.35; margin-bottom: 8px; }
-    .mini-card strong { font-size: 18px; font-weight: 800; color: var(--text); }
-
-    /* Affiliate */
-    .ref-box {
-      background: #f3f4f6; border-radius: 12px; padding: 10px 12px; margin: 12px 0;
-      border: 1px solid var(--border);
-    }
-    .ref-box span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
-    .ref-box input {
-      width: 100%; border: none; background: transparent; font-size: 13px; font-weight: 700;
-      color: var(--text); outline: none;
-    }
-
-    /* Stats */
-    .stat-row { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
-    .stat-main { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
-    .stat-delta { font-size: 13px; font-weight: 700; color: var(--success); }
-
-    /* Sticky Bottom Bar */
-    .bottom-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border); padding: 10px 14px;
-      display: flex; justify-content: center;
-    }
-    .bottom-inner { width: 100%; max-width: 480px; display: flex; gap: 8px; }
-    .invite-cta {
-      flex: 1; background: linear-gradient(135deg, #059669, #10b981); color: #fff;
-      border: none; border-radius: 14px; padding: 14px; font-size: 16px; font-weight: 800;
-      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
-    }
-    .icon-sq {
-      width: 50px; border-radius: 14px; border: none; color: #fff; font-size: 18px;
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.55); z-index: 50;
-      display: none; align-items: flex-end; justify-content: center;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-sheet {
-      background: #fff; width: 100%; max-width: 480px; border-radius: 22px 22px 0 0;
-      padding: 20px; animation: slideUp 0.2s ease-out;
-    }
-    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .modal-head h3 { font-size: 18px; font-weight: 800; }
-    .close-x { background: #f3f4f6; border: none; width: 30px; height: 30px; border-radius: 50%; font-weight: 700; cursor: pointer; }
-    .input-field {
-      width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 12px;
-      font-size: 15px; margin-bottom: 12px; outline: none;
-    }
-    .tier-item {
-      display: flex; justify-content: space-between; padding: 10px 12px;
-      border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; font-size: 14px;
-    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
 
-  <!-- Top Header -->
-  <header class="topbar">
-    <button class="menu-btn" onclick="openModal('menuModal')">☰ <span style="font-size:15px;">Menu</span></button>
-    <div class="brand">
-      <div class="brand-star">★</div>
-      <span>Nexa<span style="color:#4f46e5;">Star</span></span>
+  <div class="header">
+    <div class="user-badge">
+      <span>Player</span>
+      <strong id="username">Guest</strong>
     </div>
-    <select class="lang-select" id="langSelect" onchange="changeLang(this.value)">
-      <option value="en">EN</option>
-      <option value="es">ES</option>
-      <option value="ru">RU</option>
-      <option value="de">DE</option>
-    </select>
-  </header>
-
-  <main class="container">
-    <!-- Main Wallet Card -->
-    <section class="card">
-      <div class="status-dot"></div>
-      <div class="row-between">
-        <div>
-          <div class="label" data-i18n="your_wallet">Your wallet</div>
-          <div class="balance-val" id="walletDisplay">$ 8.50000000</div>
-        </div>
-        <div>
-          <div class="label" style="text-align:right;" data-i18n="per_day">Per day</div>
-          <div class="rate-val" id="dailyRateDisplay">+4.80%</div>
-        </div>
+    <div class="balances">
+      <div class="pill">
+        <span>POINTS</span>
+        <strong id="pointsDisplay">0.0000</strong>
       </div>
-
-      <div class="btn-grid">
-        <button class="btn btn-primary" onclick="openModal('topupModal')" data-i18n="top_up">Top up</button>
-        <button class="btn btn-dark" onclick="openModal('withdrawModal')" data-i18n="transfer">Transfer</button>
+      <div class="pill usd">
+        <span>USDT</span>
+        <strong id="usdtDisplay">0.00</strong>
       </div>
-
-      <div class="banner-gold" data-i18n="boost_hint">
-        ⚡ <strong>Boost Nexa Star to the maximum:</strong> invite 1 partner or top up your vault to unlock accelerated daily yields.
-      </div>
-    </section>
-
-    <!-- Bonus Vault Card -->
-    <section class="card">
-      <div class="status-dot gray"></div>
-      <div class="row-between">
-        <div>
-          <div class="label" data-i18n="your_bonuses">Star bonus pool</div>
-          <div class="bonus-val" id="bonusDisplay">$ 1250.00</div>
-        </div>
-        <div>
-          <div class="label" style="text-align:right;" data-i18n="per_day">Per day</div>
-          <div class="rate-val">+0.02%</div>
-        </div>
-      </div>
-      <div class="banner-gray" data-i18n="bonus_desc">
-        Yields from your Star bonus pool are credited directly to your main wallet every second and can be withdrawn anytime.
-      </div>
-    </section>
-
-    <!-- Channel Task Card -->
-    <section class="card mission-center">
-      <h3 style="font-size:17px; font-weight:800;" data-i18n="official_channel">Official Channel</h3>
-      <div class="tg-circle">✈</div>
-      <div style="font-size:15px; font-weight:700;" data-i18n="channel_reward">+5$ gift bonus for subscription</div>
-      <button class="claim-btn" id="channelBtn" onclick="claimChannelBonus()" data-i18n="claim_bonus">Claim +$5.00</button>
-    </section>
-
-    <!-- Promo Cards -->
-    <div class="mini-grid">
-      <div class="mini-card">
-        <p data-i18n="first_dep_text">First vault replenishment bonus</p>
-        <strong>+6%</strong>
-      </div>
-      <div class="mini-card">
-        <p data-i18n="partners_goal_text">Reach 20 active partners milestone</p>
-        <strong>+1000$</strong>
-      </div>
-    </div>
-
-    <div class="btn-grid" style="margin-top:0;">
-      <button class="btn btn-light" onclick="openModal('topupModal')" data-i18n="increase_profits">Increase profits</button>
-      <button class="btn btn-gradient" onclick="openModal('ladderModal')" data-i18n="career_ladder">Star ladder</button>
-    </div>
-
-    <!-- Affiliate Program -->
-    <section class="card">
-      <h3 style="font-size:18px; font-weight:800; margin-bottom:6px;" data-i18n="affiliate_title">Affiliate program</h3>
-      <p style="font-size:13px; color:var(--muted); line-height:1.4;" data-i18n="affiliate_desc">
-        Share your personal Nexa Star invite link with friends to earn instant bonuses and multi-level rewards.
-      </p>
-      <div class="ref-box">
-        <span data-i18n="your_link">Your invite link</span>
-        <input type="text" id="refLinkInput" readonly value="https://t.me" />
-      </div>
-      <button class="btn btn-primary" style="width:100%;" id="copyBtn" onclick="copyRefLink()" data-i18n="copy">Copy</button>
-    </section>
-
-    <!-- Live Platform Stats -->
-    <section class="card">
-      <div class="label" data-i18n="total_deposits">Total deposits</div>
-      <div class="stat-row">
-        <div class="stat-main" id="statDeposits">42 819 410 $</div>
-        <div class="stat-delta">+ 48 120 $ ▲</div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="label" data-i18n="total_payouts">Total payouts</div>
-      <div class="stat-row">
-        <div class="stat-main" id="statPayouts">16 490 285 $</div>
-        <div class="stat-delta">+ 19 450 $ ▲</div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="label" data-i18n="active_users">Active members</div>
-      <div class="stat-row">
-        <div class="stat-main" id="statUsers">318 942</div>
-        <div class="stat-delta">+ 1 240 ▲</div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Sticky Bottom Bar -->
-  <div class="bottom-bar">
-    <div class="bottom-inner">
-      <button class="invite-cta" onclick="shareInvite()">
-        <span>✈</span> <span data-i18n="invite_cta">Invite +$15</span>
-      </button>
-      <button class="icon-sq" style="background:#059669;" onclick="openModal('ladderModal')">★</button>
-      <button class="icon-sq" style="background:#4f46e5;" onclick="openModal('menuModal')">◈</button>
     </div>
   </div>
 
-  <!-- Top Up Modal -->
-  <div class="modal-backdrop" id="topupModal" onclick="closeModalOnBg(event, 'topupModal')">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h3>Top Up Vault</h3>
-        <button class="close-x" onclick="closeModal('topupModal')">✕</button>
+  <div id="toast" class="toast"></div>
+
+  <!-- TAB 1: TAP -->
+  <div id="tab-tap" class="section active">
+    <div class="tap-container">
+      <div class="tap-btn" id="tapBtn">
+        <div class="icon">💎</div>
+        <div class="rate" id="tapRateLabel">+0.0005 PTS / TAP</div>
       </div>
-      <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Enter amount in USD to simulate a deposit and boost your daily yield.</p>
-      <input type="number" class="input-field" id="topupAmount" placeholder="Minimum $10.00" min="1" value="50" />
-      <button class="btn btn-primary" style="width:100%;" onclick="processTopup()">Confirm Deposit</button>
+
+      <div class="energy-box">
+        <div class="energy-top">
+          <span>Energy</span>
+          <span id="energyText">100 / 100</span>
+        </div>
+        <div class="bar-bg">
+          <div class="bar-fill" id="energyBar"></div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Withdraw Modal -->
-  <div class="modal-backdrop" id="withdrawModal" onclick="closeModalOnBg(event, 'withdrawModal')">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h3>Transfer / Withdraw</h3>
-        <button class="close-x" onclick="closeModal('withdrawModal')">✕</button>
+  <!-- TAB 2: DEPOSIT -->
+  <div id="tab-deposit" class="section">
+    <div class="card">
+      <h3>Deposit USDT (Top-Up)</h3>
+      <p>Send USDT (TRC20 / BEP20) to the vault address below, enter the amount & Transaction Hash (TXID), and submit for verification.</p>
+      <div class="wallet-box" id="adminWallet">TYourAdminWalletAddressHere123456789</div>
+      <button class="btn" style="margin-bottom:12px;" onclick="copyWallet()">Copy Wallet Address</button>
+
+      <div class="input-group">
+        <input type="number" id="depAmount" placeholder="Amount in USDT (Min: 1.00)" min="1" step="0.1" />
+        <input type="text" id="depTxid" placeholder="Transaction Hash (TXID)" />
       </div>
-      <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Enter destination wallet address (USDT TRC20 / TON) and amount.</p>
-      <input type="text" class="input-field" id="walletAddr" placeholder="Wallet address (T... or UQ...)" />
-      <input type="number" class="input-field" id="withdrawAmount" placeholder="Amount ($)" />
-      <button class="btn btn-dark" style="width:100%;" onclick="processWithdraw()">Request Transfer</button>
+      <button class="btn green" onclick="submitDeposit()">Submit Deposit Request</button>
+    </div>
+
+    <div class="card">
+      <h3>Recent Deposit Requests</h3>
+      <div id="depositHistory" style="font-size:12px; color:var(--muted);">No deposits yet.</div>
     </div>
   </div>
 
-  <!-- Star Ladder Modal -->
-  <div class="modal-backdrop" id="ladderModal" onclick="closeModalOnBg(event, 'ladderModal')">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h3>Nexa Star Career Ladder</h3>
-        <button class="close-x" onclick="closeModal('ladderModal')">✕</button>
+  <!-- TAB 3: EXCHANGE -->
+  <div id="tab-exchange" class="section">
+    <div class="card">
+      <h3>Swap Points to USDT</h3>
+      <p>Exchange Rate: <strong>10,000 Points = 1.00 USDT</strong><br>Minimum swap: 100 Points</p>
+      <div class="input-group">
+        <input type="number" id="swapPoints" placeholder="Enter Points to swap" oninput="calcSwap()" />
       </div>
-      <div class="tier-item"><span><strong>Nova Starter</strong> (1 Partner)</span><span style="color:var(--success); font-weight:700;">+$15 Bonus</span></div>
-      <div class="tier-item"><span><strong>Stellar Pro</strong> (5 Partners)</span><span style="color:var(--success); font-weight:700;">+$120 Bonus</span></div>
-      <div class="tier-item"><span><strong>Galactic Leader</strong> (20 Partners)</span><span style="color:var(--success); font-weight:700;">+$1000 Bonus</span></div>
-      <div class="tier-item"><span><strong>Supernova Elite</strong> (50 Partners)</span><span style="color:var(--success); font-weight:700;">+$3500 Bonus</span></div>
+      <p id="swapPreview" style="color:var(--green); font-weight:600;">You will receive: 0.0000 USDT</p>
+      <button class="btn" onclick="executeSwap()">Exchange Now</button>
+    </div>
+
+    <div class="card">
+      <h3>Buy Points with USDT</h3>
+      <p>Rate: <strong>1.00 USDT = 8,000 Points</strong></p>
+      <div class="input-group">
+        <input type="number" id="buyUsdt" placeholder="Enter USDT amount" oninput="calcBuyPoints()" />
+      </div>
+      <p id="buyPreview" style="color:var(--gold); font-weight:600;">You will receive: 0 Points</p>
+      <button class="btn green" onclick="executeBuyPoints()">Convert USDT to Points</button>
     </div>
   </div>
 
-  <!-- Menu Modal -->
-  <div class="modal-backdrop" id="menuModal" onclick="closeModalOnBg(event, 'menuModal')">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h3>Nexa Star Menu</h3>
-        <button class="close-x" onclick="closeModal('menuModal')">✕</button>
-      </div>
-      <div style="display:flex; flex-direction:column; gap:8px;">
-        <button class="btn btn-light" onclick="closeModal('menuModal'); openModal('topupModal')">Deposit Funds</button>
-        <button class="btn btn-light" onclick="closeModal('menuModal'); openModal('withdrawModal')">Withdraw Funds</button>
-        <button class="btn btn-light" onclick="closeModal('menuModal'); openModal('ladderModal')">Partner Ranks</button>
-      </div>
+  <!-- TAB 4: UPGRADES & REFERRAL -->
+  <div id="tab-more" class="section">
+    <div class="card">
+      <h3>Tap Power Upgrade</h3>
+      <p>Current yield: <strong id="currentYieldText">0.0005</strong> PTS/tap.<br>Upgrade cost: <strong id="upgradeCostText">0.50</strong> USDT</p>
+      <button class="btn" onclick="buyUpgrade()">Upgrade Tap Power (+0.0005)</button>
     </div>
+
+    <div class="card">
+      <h3>Invite Friends</h3>
+      <p>Share your link and earn 5% commission on friend deposits.</p>
+      <div class="wallet-box" id="refLink">https://t.me</div>
+      <button class="btn" onclick="copyRef()">Copy Referral Link</button>
+    </div>
+  </div>
+
+  <!-- NAVIGATION -->
+  <div class="nav">
+    <button class="active" onclick="switchTab('tap', this)"><span>💎</span>Tap</button>
+    <button onclick="switchTab('deposit', this)"><span>💳</span>Deposit</button>
+    <button onclick="switchTab('exchange', this)"><span>🔄</span>Exchange</button>
+    <button onclick="switchTab('more', this)"><span>⚡</span>Boost & Ref</button>
   </div>
 
   <script>
     const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
+    if (tg) { tg.ready(); tg.expand(); }
 
-    // State initialization
-    const STORAGE_KEY = 'nexa_star_state_v1';
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-      wallet: 8.50000000,
-      bonus: 1250.00,
-      dailyRate: 4.80,
-      bonusRate: 0.02,
-      channelClaimed: false,
-      lastTick: Date.now()
+    // CONFIGURATION (Low Yield Settings)
+    const CONFIG = {
+      baseTapReward: 0.0005,      // Very low reward per tap
+      maxEnergy: 100,
+      energyRegenPerSec: 1,
+      pointsPerUsdtSwap: 10000,   // 10,000 Points = 1 USDT
+      pointsPerUsdtBuy: 8000,     // 1 USDT = 8,000 Points
+      adminWallet: "TYourAdminWalletAddressHere123456789",
+      botUsername: "YourBotUsername"
     };
 
-    // Set user-specific referral link
-    const userId = tg?.initDataUnsafe?.user?.id || Math.floor(100000 + Math.random() * 900000);
-    const botUsername = 'NexaStarBot';
-    const refUrl = `https://t.me{botUsername}/app?startapp=${userId}`;
-    document.getElementById('refLinkInput').value = refUrl;
+    // STATE
+    let state = JSON.parse(localStorage.getItem("microTapState")) || {
+      points: 0,
+      usdt: 0,
+      energy: 100,
+      tapLevel: 1,
+      deposits: []
+    };
 
-    // Calculate offline accumulated yield
-    const now = Date.now();
-    const elapsedSec = Math.max(0, (now - state.lastTick) / 1000);
-    const walletPerSec = (state.wallet * (state.dailyRate / 100)) / 86400;
-    const bonusPerSec = (state.bonus * (state.bonusRate / 100)) / 86400;
-    state.wallet += (walletPerSec + bonusPerSec) * elapsedSec;
-    state.lastTick = now;
+    // INIT USER
+    const user = tg?.initDataUnsafe?.user;
+    const userId = user?.id || "guest_" + Math.floor(Math.random() * 9999);
+    document.getElementById("username").innerText = user?.username ? "@" + user.username : (user?.first_name || "Player #" + userId);
+    document.getElementById("adminWallet").innerText = CONFIG.adminWallet;
+    document.getElementById("refLink").innerText = `https://t.me{CONFIG.botUsername}?start=${userId}`;
+
+    function saveState() {
+      localStorage.setItem("microTapState", JSON.stringify(state));
+      updateUI();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.innerText = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function getTapReward() {
+      return Number((CONFIG.baseTapReward * state.tapLevel).toFixed(4));
+    }
+
+    function getUpgradeCost() {
+      return Number((0.5 * state.tapLevel).toFixed(2));
+    }
 
     function updateUI() {
-      document.getElementById('walletDisplay').textContent = `$ ${state.wallet.toFixed(8)}`;
-      document.getElementById('bonusDisplay').textContent = `$ ${state.bonus.toFixed(2)}`;
-      document.getElementById('dailyRateDisplay').textContent = `+${state.dailyRate.toFixed(2)}%`;
+      document.getElementById("pointsDisplay").innerText = state.points.toFixed(4);
+      document.getElementById("usdtDisplay").innerText = state.usdt.toFixed(2);
+      document.getElementById("energyText").innerText = `${state.energy} / ${CONFIG.maxEnergy}`;
+      document.getElementById("energyBar").style.width = `${(state.energy / CONFIG.maxEnergy) * 100}%`;
+      document.getElementById("tapRateLabel").innerText = `+${getTapReward().toFixed(4)} PTS / TAP`;
+      document.getElementById("currentYieldText").innerText = getTapReward().toFixed(4);
+      document.getElementById("upgradeCostText").innerText = getUpgradeCost().toFixed(2);
 
-      const chBtn = document.getElementById('channelBtn');
-      if (state.channelClaimed) {
-        chBtn.textContent = 'Received!';
-        chBtn.classList.add('claimed');
+      const histEl = document.getElementById("depositHistory");
+      if (state.deposits.length > 0) {
+        histEl.innerHTML = state.deposits.map(d => 
+          `<div style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
+            <strong>+${d.amount} USDT</strong> - <span style="color:#facc15">${d.status}</span><br>
+            <small>TXID: ${d.txid.slice(0, 14)}...</small>
+          </div>`
+        ).join("");
       }
     }
 
-    // Live per-100ms ticker
-    setInterval(() => {
-      const current = Date.now();
-      const dt = (current - state.lastTick) / 1000;
-      state.lastTick = current;
-
-      const gain = ((state.wallet * (state.dailyRate / 100)) + (state.bonus * (state.bonusRate / 100))) / 86400 * dt;
-      state.wallet += gain;
-      document.getElementById('walletDisplay').textContent = `$ ${state.wallet.toFixed(8)}`;
-    }, 100);
-
-    // Save state periodically
-    setInterval(() => {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }, 2000);
-
-    function claimChannelBonus() {
-      if (state.channelClaimed) return;
-      state.channelClaimed = true;
-      state.bonus += 5.00;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      updateUI();
-    }
-
-    function copyRefLink() {
-      const input = document.getElementById('refLinkInput');
-      navigator.clipboard?.writeText(input.value);
-      const btn = document.getElementById('copyBtn');
-      const prev = btn.textContent;
-      btn.textContent = 'Copied!';
-      setTimeout(() => btn.textContent = prev, 1800);
-    }
-
-    function shareInvite() {
-      const text = encodeURIComponent('Join Nexa Star and earn daily vault rewards!');
-      const url = encodeURIComponent(refUrl);
-      const shareLink = `https://t.me{url}&text=${text}`;
-      if (tg?.openTelegramLink) {
-        tg.openTelegramLink(shareLink);
-      } else {
-        window.open(shareLink, '_blank');
-      }
-    }
-
-    function processTopup() {
-      const amt = parseFloat(document.getElementById('topupAmount').value);
-      if (!amt || amt <= 0) return;
-      state.wallet += amt;
-      state.dailyRate = +(state.dailyRate + 0.25).toFixed(2);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      updateUI();
-      closeModal('topupModal');
-    }
-
-    function processWithdraw() {
-      const amt = parseFloat(document.getElementById('withdrawAmount').value);
-      const addr = document.getElementById('walletAddr').value.trim();
-      if (!addr || !amt || amt <= 0 || amt > state.wallet) {
-        alert('Please enter a valid wallet address and available amount.');
+    // TAP ACTION
+    document.getElementById("tapBtn").addEventListener("click", () => {
+      if (state.energy <= 0) {
+        showToast("Out of energy! Wait for recharge.");
         return;
       }
-      state.wallet -= amt;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      updateUI();
-      closeModal('withdrawModal');
-      alert('Transfer request submitted!');
+      state.energy -= 1;
+      state.points = Number((state.points + getTapReward()).toFixed(4));
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+      saveState();
+    });
+
+    // ENERGY REGEN
+    setInterval(() => {
+      if (state.energy < CONFIG.maxEnergy) {
+        state.energy = Math.min(CONFIG.maxEnergy, state.energy + CONFIG.energyRegenPerSec);
+        saveState();
+      }
+    }, 1500);
+
+    // DEPOSIT
+    function copyWallet() {
+      navigator.clipboard.writeText(CONFIG.adminWallet);
+      showToast("Wallet address copied!");
     }
 
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
+    function submitDeposit() {
+      const amount = parseFloat(document.getElementById("depAmount").value);
+      const txid = document.getElementById("depTxid").value.trim();
+      if (!amount || amount < 1) return showToast("Minimum deposit is 1.00 USDT");
+      if (txid.length < 10) return showToast("Enter a valid Transaction Hash");
 
-    // Translations (Strictly NO Turkish)
-    const i18n = {
-      en: {
-        your_wallet: "Your wallet", per_day: "Per day", top_up: "Top up", transfer: "Transfer",
-        your_bonuses: "Star bonus pool", official_channel: "Official Channel",
-        channel_reward: "+5$ gift bonus for subscription", increase_profits: "Increase profits",
-        career_ladder: "Star ladder", affiliate_title: "Affiliate program", copy: "Copy", invite_cta: "Invite +$15"
-      },
-      es: {
-        your_wallet: "Tu billetera", per_day: "Por día", top_up: "Recargar", transfer: "Transferir",
-        your_bonuses: "Fondo de bonos Star", official_channel: "Canal Oficial",
-        channel_reward: "+5$ bono de regalo por suscripción", increase_profits: "Aumentar ganancias",
-        career_ladder: "Escalera Star", affiliate_title: "Programa de afiliados", copy: "Copiar", invite_cta: "Invitar +$15"
-      },
-      ru: {
-        your_wallet: "Ваш кошелек", per_day: "В день", top_up: "Пополнить", transfer: "Вывести",
-        your_bonuses: "Бонусный пул Star", official_channel: "Официальный канал",
-        channel_reward: "+5$ бонус за подписку", increase_profits: "Увеличить доход",
-        career_ladder: "Карьера Star", affiliate_title: "Партнерская программа", copy: "Копировать", invite_cta: "Пригласить +$15"
-      },
-      de: {
-        your_wallet: "Dein Wallet", per_day: "Pro Tag", top_up: "Aufladen", transfer: "Auszahlen",
-        your_bonuses: "Star-Bonuspool", official_channel: "Offizieller Kanal",
-        channel_reward: "+5$ Geschenkbonus für Abo", increase_profits: "Gewinne steigern",
-        career_ladder: "Star-Karriere", affiliate_title: "Partnerprogramm", copy: "Kopieren", invite_cta: "Einladen +$15"
-      }
-    };
+      state.deposits.unshift({ amount, txid, status: "Pending Verification" });
+      document.getElementById("depAmount").value = "";
+      document.getElementById("depTxid").value = "";
+      saveState();
+      showToast("Deposit submitted for review!");
+    }
 
-    function changeLang(lang) {
-      const dict = i18n[lang] || i18n.en;
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[key]) el.textContent = dict[key];
-      });
+    // EXCHANGE: POINTS -> USDT
+    function calcSwap() {
+      const pts = parseFloat(document.getElementById("swapPoints").value) || 0;
+      const usdt = pts / CONFIG.pointsPerUsdtSwap;
+      document.getElementById("swapPreview").innerText = `You will receive: ${usdt.toFixed(4)} USDT`;
+    }
+
+    function executeSwap() {
+      const pts = parseFloat(document.getElementById("swapPoints").value);
+      if (!pts || pts < 100) return showToast("Minimum swap is 100 Points");
+      if (pts > state.points) return showToast("Insufficient Points");
+
+      const usdt = pts / CONFIG.pointsPerUsdtSwap;
+      state.points = Number((state.points - pts).toFixed(4));
+      state.usdt = Number((state.usdt + usdt).toFixed(4));
+      document.getElementById("swapPoints").value = "";
+      calcSwap();
+      saveState();
+      showToast(`Swapped for ${usdt.toFixed(4)} USDT!`);
+    }
+
+    // EXCHANGE: USDT -> POINTS
+    function calcBuyPoints() {
+      const usdt = parseFloat(document.getElementById("buyUsdt").value) || 0;
+      const pts = usdt * CONFIG.pointsPerUsdtBuy;
+      document.getElementById("buyPreview").innerText = `You will receive: ${pts.toFixed(0)} Points`;
+    }
+
+    function executeBuyPoints() {
+      const usdt = parseFloat(document.getElementById("buyUsdt").value);
+      if (!usdt || usdt <= 0) return showToast("Enter a valid USDT amount");
+      if (usdt > state.usdt) return showToast("Insufficient USDT balance");
+
+      const pts = usdt * CONFIG.pointsPerUsdtBuy;
+      state.usdt = Number((state.usdt - usdt).toFixed(4));
+      state.points = Number((state.points + pts).toFixed(4));
+      document.getElementById("buyUsdt").value = "";
+      calcBuyPoints();
+      saveState();
+      showToast(`Received ${pts.toFixed(0)} Points!`);
+    }
+
+    // UPGRADE & REF
+    function buyUpgrade() {
+      const cost = getUpgradeCost();
+      if (state.usdt < cost) return showToast(`Need ${cost} USDT to upgrade!`);
+      state.usdt = Number((state.usdt - cost).toFixed(4));
+      state.tapLevel += 1;
+      saveState();
+      showToast(`Upgraded to Level ${state.tapLevel}!`);
+    }
+
+    function copyRef() {
+      navigator.clipboard.writeText(document.getElementById("refLink").innerText);
+      showToast("Referral link copied!");
+    }
+
+    // NAVIGATION
+    function switchTab(tabName, btn) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tabName).classList.add("active");
+      btn.classList.add("active");
     }
 
     updateUI();
