@@ -3,41 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>NexaStar Grand Bistro 2.5D</title>
+<title>NexaStar CatVille Farm</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;font-family:'Segoe UI',system-ui,sans-serif}
-body,html{width:100%;height:100%;overflow:hidden;background:#1a100a;color:#fff}
+body,html{width:100%;height:100%;overflow:hidden;background:#3a7d2c;color:#fff}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1}
 
-/* Üst Yönetim Paneli */
-.hud{position:fixed;top:0;left:0;right:0;z-index:3;padding:10px;pointer-events:none;max-width:540px;margin:0 auto}
-.top-bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.card{background:rgba(28,17,11,.88);backdrop-filter:blur(10px);border:1.5px solid #8c583a;border-radius:14px;padding:7px 12px;pointer-events:auto;box-shadow:0 6px 16px rgba(0,0,0,.45)}
-.lbl{font-size:10px;color:#d6b8a2;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
-.val{font-size:19px;font-weight:900;color:#fbbf24;display:flex;align-items:center;gap:6px}
-.badge{background:linear-gradient(135deg,#f59e0b,#b45309);color:#fff;font-size:11px;padding:2px 7px;border-radius:7px}
+/* Üst FarmVille HUD */
+.hud{position:fixed;top:0;left:0;right:0;z-index:3;padding:8px 10px;pointer-events:none;max-width:540px;margin:0 auto}
+.top-bar{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.pill{background:linear-gradient(180deg,#5c3a21,#3b2210);border:2px solid #8c583a;border-radius:14px;padding:6px 11px;pointer-events:auto;box-shadow:0 4px 10px rgba(0,0,0,.4);display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px}
+.lvl-badge{background:#16a34a;border:1.5px solid #86efac;color:#fff;font-size:11px;padding:2px 7px;border-radius:8px}
 
-.sub-bar{margin-top:7px;background:rgba(28,17,11,.86);border:1px solid #6b422a;border-radius:12px;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;color:#fde68a;pointer-events:auto}
-.collect-btn{background:linear-gradient(180deg,#10b981,#059669);border:none;border-bottom:2px solid #047857;color:#fff;font-weight:800;font-size:11px;padding:5px 10px;border-radius:8px;cursor:pointer}
-.collect-btn:active{transform:translateY(2px)}
+/* Alt Araç Çubuğu */
+.tools{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);z-index:4;display:flex;gap:6px;background:rgba(36,21,11,.92);padding:6px 8px;border-radius:16px;border:2px solid #8c583a;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.tbtn{background:#4a2c18;border:1.5px solid #784b32;border-radius:11px;padding:6px 9px;color:#f3e5d8;font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-width:56px}
+.tbtn.act{background:linear-gradient(180deg,#f59e0b,#d97706);border-color:#fef08a;color:#fff;transform:translateY(-3px)}
+.tbtn span{font-size:17px}
 
 /* Alt Navigasyon */
-.nav{position:fixed;bottom:0;left:0;right:0;height:66px;background:#160d08;border-top:2px solid #6b422a;display:flex;z-index:5}
-.nav button{flex:1;background:none;border:none;color:#bfa08a;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
-.nav button.act{color:#fbbf24;background:rgba(251,191,36,.08)}
+.nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:#2b180c;border-top:2px solid #6b422a;display:flex;z-index:5}
+.nav button{flex:1;background:none;border:none;color:#d6b8a2;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.nav button.act{color:#fbbf24;background:rgba(251,191,36,.1)}
 .nav span{font-size:19px}
 
-/* Açılır Çekmeceler */
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:10;display:none;align-items:flex-end;justify-content:center}
+/* Modal / Çekmece */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:10;display:none;align-items:flex-end;justify-content:center}
 .sheet.open{display:flex}
-.sbox{width:100%;max-width:540px;max-height:76vh;background:#24160e;border-top:2px solid #8c583a;border-radius:22px 22px 0 0;padding:16px;display:flex;flex-direction:column;color:#fff}
-.shead{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:800;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #5c3824}
+.sbox{width:100%;max-width:540px;max-height:78vh;background:#3b2210;border-top:3px solid #a16207;border-radius:22px 22px 0 0;padding:16px;display:flex;flex-direction:column;color:#fff}
+.shead{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:800;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #6b422a}
 .close{background:#ef4444;border:none;color:#fff;width:28px;height:28px;border-radius:8px;font-weight:800;cursor:pointer}
 .slist{overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:12px}
 
-.row{background:rgba(15,9,6,.65);border:1px solid #5c3824;border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.rbtn{background:linear-gradient(180deg,#f59e0b,#d97706);border:none;border-bottom:3px solid #92400e;color:#fff;font-weight:800;font-size:12px;padding:9px 13px;border-radius:10px;cursor:pointer;white-space:nowrap}
-.rbtn.green{background:linear-gradient(180deg,#10b981,#059669);border-bottom-color:#047857}
+.row{background:rgba(20,11,5,.65);border:1.5px solid #6b422a;border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rbtn{background:linear-gradient(180deg,#16a34a,#15803d);border:none;border-bottom:3px solid #14532d;color:#fff;font-weight:800;font-size:12px;padding:8px 12px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.rbtn.gold{background:linear-gradient(180deg,#f59e0b,#d97706);border-bottom-color:#92400e}
 .rbtn:disabled{opacity:.4;cursor:not-allowed}
 </style>
 </head>
@@ -46,54 +46,65 @@ body,html{width:100%;height:100%;overflow:hidden;background:#1a100a;color:#fff}
 
 <div class="hud">
   <div class="top-bar">
-    <div class="card">
-      <div class="lbl">Restoran Sermayesi</div>
-      <div class="val">🪙 <span id="cash">100</span> <span class="badge" id="branchBadge">1. Şube</span></div>
-    </div>
-    <div class="card" style="text-align:right">
-      <div class="lbl">Müşteri Puanı</div>
-      <div class="val" style="justify-content:flex-end;color:#34d399">⭐ <span id="ratingTxt">4.6</span></div>
-    </div>
+    <div class="pill">🪙 <span id="cash">250</span></div>
+    <div class="pill"><span class="lvl-badge">Lv.<span id="lvl">1</span></span> ⭐ <span id="xp">0</span>/<span id="maxXp">100</span></div>
+    <div class="pill" onclick="openS('barnS')" style="cursor:pointer">🏚️ Ambar (<span id="barnCnt">0</span>)</div>
   </div>
-  <div class="sub-bar">
-    <span>👨‍🍳 <b id="chefCnt">1</b> Aşçı • 🤵 <b id="waiterCnt">1</b> Garson • 🪑 <b id="tableCnt">2</b> Masa</span>
-    <button class="collect-btn" onclick="collectAllTips()">Bahşiş Topla (<span id="tipPool">0</span>)</button>
-  </div>
+</div>
+
+<!-- Hızlı Çiftlik Araçları -->
+<div class="tools">
+  <button class="tbtn act" id="tool_smart" onclick="setTool('smart')"><span>👆</span>Akıllı</button>
+  <button class="tbtn" id="tool_plow" onclick="setTool('plow')"><span>🚜</span>Sür</button>
+  <button class="tbtn" id="tool_seed" onclick="openS('seedS')"><span>🌱</span>Tohum</button>
+  <button class="tbtn" id="tool_water" onclick="setTool('water')"><span>💧</span>Sula</button>
+  <button class="tbtn" id="tool_build" onclick="openS('buildS')"><span>🌳</span>Ağaç/Hayvan</button>
 </div>
 
 <div class="nav">
-  <button class="act" onclick="closeS()"><span>🏛️</span>Salon</button>
-  <button onclick="openS('staffS')"><span>👨‍🍳</span>Ekip & Masa</button>
-  <button onclick="openS('menuS')"><span>🦞</span>Gurme Menü</button>
-  <button onclick="openS('branchS')"><span>👑</span>Yeni Şube</button>
+  <button class="act" onclick="closeS()"><span>🌾</span>Çiftlik</button>
+  <button onclick="openS('truckS')"><span>🚚</span>Siparişler</button>
+  <button onclick="openS('bakeryS')"><span>🏭</span>Fırın</button>
+  <button onclick="openS('barnS')"><span>🏚️</span>Ambar & Sat</button>
 </div>
 
-<!-- Personel ve Masa -->
-<div class="sheet" id="staffS">
+<!-- Tohum Seçimi -->
+<div class="sheet" id="seedS">
   <div class="sbox">
-    <div class="shead"><span>👨‍🍳 Mutfak, Salon ve Masa Yönetimi</span><button class="close" onclick="closeS()">X</button></div>
-    <div class="slist" id="staffList"></div>
+    <div class="shead"><span>🌱 Tohum Seç (Sürülmüş Tarlaya Ek)</span><button class="close" onclick="closeS()">X</button></div>
+    <div class="slist" id="seedList"></div>
   </div>
 </div>
 
-<!-- Gurme Menü -->
-<div class="sheet" id="menuS">
+<!-- Ağaç & Hayvan Kurulumu -->
+<div class="sheet" id="buildS">
   <div class="sbox">
-    <div class="shead"><span>🦞 Gurme Menü ve Tarifler</span><button class="close" onclick="closeS()">X</button></div>
-    <div class="slist" id="menuList"></div>
+    <div class="shead"><span>🌳 Meyve Ağacı & Hayvan Çiftliği</span><button class="close" onclick="closeS()">X</button></div>
+    <div class="slist" id="buildList"></div>
   </div>
 </div>
 
-<!-- Yeni Şube -->
-<div class="sheet" id="branchS">
+<!-- Sipariş Kamyonu -->
+<div class="sheet" id="truckS">
   <div class="sbox">
-    <div class="shead"><span>👑 Lüks Restoran Zinciri</span><button class="close" onclick="closeS()">X</button></div>
-    <div style="font-size:13px;line-height:1.55;color:#e7d5c9;margin-bottom:14px">
-      Restoranını devredip daha lüks bir semtte <b>Yeni Şube</b> aç! Her yeni şube tüm yemek fiyatlarını kalıcı olarak <b>3 katına</b> çıkarır.
-      <br><br>Mevcut Şube Çarpanı: <b style="color:#fbbf24" id="curMult">x1</b>
-      <br>Gereken Sermaye: <b style="color:#34d399" id="reqBranch">35.000</b> 🪙
-    </div>
-    <button class="rbtn" style="padding:14px;font-size:15px" onclick="openNewBranch()">Yeni Şube Aç (x3 Kazanç)</button>
+    <div class="shead"><span>🚚 Şehir Pazarı Kamyon Siparişleri</span><button class="close" onclick="closeS()">X</button></div>
+    <div class="slist" id="truckList"></div>
+  </div>
+</div>
+
+<!-- Fırın Üretimi -->
+<div class="sheet" id="bakeryS">
+  <div class="sbox">
+    <div class="shead"><span>🏭 Çiftlik Fırını & Mandıra Üretimi</span><button class="close" onclick="closeS()">X</button></div>
+    <div class="slist" id="bakeryList"></div>
+  </div>
+</div>
+
+<!-- Ambar -->
+<div class="sheet" id="barnS">
+  <div class="sbox">
+    <div class="shead"><span>🏚️ Çiftlik Ambarı (Doğrudan Satış)</span><button class="close" onclick="closeS()">X</button></div>
+    <div class="slist" id="barnList"></div>
   </div>
 </div>
 
@@ -101,196 +112,363 @@ body,html{width:100%;height:100%;overflow:hidden;background:#1a100a;color:#fff}
 const tg = window.Telegram && window.Telegram.WebApp;
 if(tg){ tg.ready(); tg.expand(); }
 
-const actx = new (window.AudioContext || window.webkitAudioContext)();
-function playBell(freq = 1350){
-  if(actx.state === 'suspended') actx.resume();
-  const o = actx.createOscillator(), g = actx.createGain();
-  o.type = 'triangle';
-  o.frequency.setValueAtTime(freq, actx.currentTime);
-  o.frequency.exponentialRampToValueAtTime(freq * 1.4, actx.currentTime + 0.1);
-  g.gain.setValueAtTime(0.06, actx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.12);
-  o.connect(g); g.connect(actx.destination);
-  o.start(); o.stop(actx.currentTime + 0.12);
-}
-
 const catImg = new Image();
 let catReady = false;
 catImg.onload = () => { catReady = true; };
 catImg.onerror = () => { if(!catImg.src.endsWith('.png.png')) catImg.src = 'kedi.png.png'; };
 catImg.src = 'kedi.png';
 
-const DISHES = [
-  { name: "Sütlü Kruvasan", icon: "🥐", basePrice: 18, cookTime: 2.0, unlockCost: 0 },
-  { name: "Somon Suşi Tabağı", icon: "🍣", basePrice: 55, cookTime: 2.6, unlockCost: 250 },
-  { name: "Izgara Deniz Levreği", icon: "🐟", basePrice: 160, cookTime: 3.2, unlockCost: 1500 },
-  { name: "Tereyağlı Istakoz", icon: "🦞", basePrice: 480, cookTime: 3.8, unlockCost: 8500 },
-  { name: "Altın Varaklı Biftek", icon: "🥩", basePrice: 1450, cookTime: 4.4, unlockCost: 45000 }
+// Ürün ve Mahsul Veritabanı
+const ITEMS = {
+  wheat:   { name: "Buğday", icon: "🌾", sell: 12, xp: 4 },
+  corn:    { name: "Mısır", icon: "🌽", sell: 24, xp: 7 },
+  tomato:  { name: "Domates", icon: "🍅", sell: 42, xp: 11 },
+  berry:   { name: "Çilek", icon: "🍓", sell: 75, xp: 18 },
+  apple:   { name: "Elma", icon: "🍎", sell: 30, xp: 8 },
+  orange:  { name: "Portakal", icon: "🍊", sell: 55, xp: 14 },
+  egg:     { name: "Yumurta", icon: "🥚", sell: 35, xp: 9 },
+  milk:    { name: "Taze Süt", icon: "🥛", sell: 65, xp: 16 },
+  bread:   { name: "Köy Ekmeği", icon: "🍞", sell: 95, xp: 25 },
+  pie:     { name: "Elmalı Turta", icon: "🥧", sell: 180, xp: 45 },
+  cake:    { name: "Çilekli Pasta", icon: "🎂", sell: 320, xp: 80 }
+};
+
+const SEEDS = [
+  { id: 'wheat', cost: 5, time: 6, color: '#eab308' },
+  { id: 'corn', cost: 12, time: 11, color: '#facc15' },
+  { id: 'tomato', cost: 22, time: 16, color: '#ef4444' },
+  { id: 'berry', cost: 40, time: 22, color: '#ec4899' }
 ];
 
-let st = JSON.parse(localStorage.getItem('nexa_bistro_opt')) || {
-  cash: 100,
-  branch: 1,
-  chefs: 1,
-  waiters: 1,
-  tables: 2,
-  cashier: 0,
-  cookSpd: 1,
-  walkSpd: 1,
-  dishes: [1, 0, 0, 0, 0]
+const PERMANENT_BUILDINGS = [
+  { id: 'apple_tree', kind: 'tree', item: 'apple', name: 'Elma Ağacı', icon: '🍎', cost: 120, time: 10 },
+  { id: 'orange_tree', kind: 'tree', item: 'orange', name: 'Portakal Ağacı', icon: '🍊', cost: 280, time: 14 },
+  { id: 'chicken_coop', kind: 'animal', item: 'egg', name: 'Tavuk Kümesi', icon: '🐔', cost: 200, time: 12 },
+  { id: 'cow_barn', kind: 'animal', item: 'milk', name: 'Süt İneği', icon: '🐄', cost: 450, time: 16 }
+];
+
+const RECIPES = [
+  { out: 'bread', req: { wheat: 2, egg: 1 } },
+  { out: 'pie', req: { wheat: 2, apple: 2, egg: 1 } },
+  { out: 'cake', req: { wheat: 2, berry: 2, milk: 1, egg: 1 } }
+];
+
+// 9 İzometrik Parsel (3x3)
+function defaultPlots(){
+  const arr = [];
+  for(let i = 0; i < 9; i++){
+    if(i < 3) arr.push({ type: 'field', state: 'plowed', seed: null, progress: 0, maxTime: 6, watered: false });
+    else if(i === 3) arr.push({ type: 'tree', buildId: 'apple_tree', item: 'apple', progress: 6, maxTime: 10 });
+    else if(i === 4) arr.push({ type: 'animal', buildId: 'chicken_coop', item: 'egg', progress: 6, maxTime: 12 });
+    else arr.push({ type: 'field', state: 'grass', seed: null, progress: 0, maxTime: 6, watered: false });
+  }
+  return arr;
+}
+
+let st = JSON.parse(localStorage.getItem('nexa_catville_v1')) || {
+  cash: 250,
+  lvl: 1,
+  xp: 0,
+  helperCat: 0,
+  inv: { wheat: 2, apple: 1, egg: 1 },
+  plots: defaultPlots(),
+  orders: null
 };
-function save(){ localStorage.setItem('nexa_bistro_opt', JSON.stringify(st)); }
+if(!st.orders) st.orders = [genOrder(), genOrder(), genOrder()];
+function save(){ localStorage.setItem('nexa_catville_v1', JSON.stringify(st)); }
 
-function fmt(n){
-  if(n >= 1e9) return (n/1e9).toFixed(2) + 'B';
-  if(n >= 1e6) return (n/1e6).toFixed(2) + 'M';
-  if(n >= 1e3) return (n/1e3).toFixed(1) + 'K';
-  return Math.floor(n);
+function genOrder(){
+  const keys = ['wheat', 'corn', 'apple', 'egg', 'milk', 'bread', 'pie'];
+  const k1 = keys[Math.floor(Math.random() * Math.min(keys.length, 3 + st.lvl))];
+  const k2 = keys[Math.floor(Math.random() * Math.min(keys.length, 2 + st.lvl))];
+  const req = {};
+  req[k1] = 1 + Math.floor(Math.random() * 2);
+  if(k2 !== k1) req[k2] = 1;
+  let reward = 0, xp = 0;
+  for(let k in req){ reward += ITEMS[k].sell * req[k] * 1.6; xp += ITEMS[k].xp * req[k] * 1.5; }
+  return { req, reward: Math.floor(reward), xp: Math.floor(xp) };
 }
 
-function branchMult(){ return Math.pow(3, st.branch - 1); }
-function chefCost(){ return Math.floor(85 * Math.pow(1.85, st.chefs - 1)); }
-function waiterCost(){ return Math.floor(75 * Math.pow(1.75, st.waiters - 1)); }
-function tableCost(){ return Math.floor(130 * Math.pow(2.1, st.tables - 2)); }
-function cashierCost(){ return 650 * branchMult(); }
-function cookSpdCost(){ return Math.floor(90 * Math.pow(1.6, st.cookSpd - 1)); }
-function walkSpdCost(){ return Math.floor(80 * Math.pow(1.6, st.walkSpd - 1)); }
-function dishPrice(i){ return Math.floor(DISHES[i].basePrice * Math.pow(1.38, st.dishes[i] - 1) * branchMult()); }
-function dishUpgCost(i){
-  if(st.dishes[i] === 0) return DISHES[i].unlockCost;
-  return Math.floor((DISHES[i].unlockCost || 50) * Math.pow(1.55, st.dishes[i]));
+function addXp(amount){
+  st.xp += amount;
+  const req = st.lvl * 100;
+  if(st.xp >= req){
+    st.xp -= req;
+    st.lvl++;
+    st.cash += st.lvl * 50;
+    popups.push({ x: W * 0.5, y: H * 0.35, txt: `🎉 SEVİYE ${st.lvl}! +${st.lvl*50} 🪙`, a: 1.5 });
+  }
 }
 
-let tables = [];
-let waiters = [];
-let cookQueue = [];
-let readyCounter = [];
-let steamParticles = [];
+let currentTool = 'smart';
+let selectedSeed = 'wheat';
+let selectedBuild = null;
 let popups = [];
-let turboTimer = 0;
-let cashierTimer = 0;
+let truckAnim = 0; // 0 = park halinde, >0 = yola çıktı animasyonu
 
-function syncEntities(){
-  while(tables.length < st.tables){
-    tables.push({
-      id: tables.length, state: 'empty', timer: Math.random() * 1.2,
-      dishIdx: 0, eatTimer: 0, isVip: false, tipCoins: 0
-    });
-  }
-  if(tables.length > st.tables) tables.length = st.tables;
+// Çiftçi Kedi Aktörü
+const farmer = { x: 0, y: 0, tx: 0, ty: 0, phase: 0, actionTimer: 0 };
 
-  while(waiters.length < st.waiters){
-    const idx = waiters.length;
-    waiters.push({
-      id: idx, x: 0, y: 0, state: 'idle',
-      targetTable: -1, dishIdx: -1, isVip: false, phase: idx * 1.5
-    });
-  }
-  if(waiters.length > st.waiters) waiters.length = st.waiters;
-}
-syncEntities();
-
-function buyAction(type, idx){
-  if(type === 'chef'){ const c = chefCost(); if(st.cash >= c && st.chefs < 4){ st.cash -= c; st.chefs++; } }
-  else if(type === 'waiter'){ const c = waiterCost(); if(st.cash >= c && st.waiters < 6){ st.cash -= c; st.waiters++; } }
-  else if(type === 'table'){ const c = tableCost(); if(st.cash >= c && st.tables < 6){ st.cash -= c; st.tables++; } }
-  else if(type === 'cashier'){ const c = cashierCost(); if(st.cash >= c && !st.cashier){ st.cash -= c; st.cashier = 1; } }
-  else if(type === 'cookSpd'){ const c = cookSpdCost(); if(st.cash >= c){ st.cash -= c; st.cookSpd++; } }
-  else if(type === 'walkSpd'){ const c = walkSpdCost(); if(st.cash >= c){ st.cash -= c; st.walkSpd++; } }
-  else if(type === 'dish'){ const c = dishUpgCost(idx); if(st.cash >= c){ st.cash -= c; st.dishes[idx]++; } }
-  syncEntities();
-  renderStaff();
-  renderMenu();
-  save();
+function setTool(t){
+  currentTool = t;
+  selectedBuild = null;
+  document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('act'));
+  const el = document.getElementById('tool_' + t);
+  if(el) el.classList.add('act');
 }
 
-function collectAllTips(){
-  let sum = 0;
-  tables.forEach(t => { sum += t.tipCoins; t.tipCoins = 0; });
-  if(sum <= 0) return;
-  st.cash += sum;
-  playBell(1600);
+function chooseSeed(id){
+  selectedSeed = id;
+  setTool('seed');
+  closeS();
+}
+
+function chooseBuild(id){
+  selectedBuild = id;
+  setTool('build');
+  closeS();
+}
+
+// Parsel Tıklama Mantığı
+function interactPlot(idx){
+  const p = st.plots[idx];
+  const pos = getIsoPos(idx);
+  farmer.tx = pos.x;
+  farmer.ty = pos.y - 12;
+  farmer.actionTimer = 0.7;
+
+  // Eğer Ağaç veya Hayvan kurma modu seçiliyse
+  if(currentTool === 'build' && selectedBuild){
+    const b = PERMANENT_BUILDINGS.find(x => x.id === selectedBuild);
+    if(b && st.cash >= b.cost){
+      st.cash -= b.cost;
+      st.plots[idx] = { type: b.kind, buildId: b.id, item: b.item, progress: 0, maxTime: b.time };
+      popups.push({ x: pos.x, y: pos.y - 25, txt: `${b.icon} Kuruldu!`, a: 1 });
+      setTool('smart');
+      save();
+    } else {
+      alert('Yetersiz altın!');
+    }
+    return;
+  }
+
+  // Ağaç veya Hayvan Parseli Hasadı
+  if(p.type === 'tree' || p.type === 'animal'){
+    if(p.progress >= p.maxTime){
+      st.inv[p.item] = (st.inv[p.item] || 0) + 1;
+      p.progress = 0;
+      addXp(ITEMS[p.item].xp);
+      popups.push({ x: pos.x, y: pos.y - 25, txt: `+1 ${ITEMS[p.item].icon}`, a: 1 });
+      if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+      save();
+    }
+    return;
+  }
+
+  // Tarla Parseli İşlemleri
+  if(p.type === 'field'){
+    if(p.state === 'ready'){
+      st.inv[p.seed] = (st.inv[p.seed] || 0) + 1;
+      addXp(ITEMS[p.seed].xp);
+      popups.push({ x: pos.x, y: pos.y - 25, txt: `+1 ${ITEMS[p.seed].icon}`, a: 1 });
+      p.state = 'grass';
+      p.seed = null;
+      p.progress = 0;
+      p.watered = false;
+      if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+      save();
+      return;
+    }
+
+    if(currentTool === 'plow' || (currentTool === 'smart' && p.state === 'grass')){
+      if(p.state === 'grass' && st.cash >= 2){
+        st.cash -= 2;
+        p.state = 'plowed';
+        popups.push({ x: pos.x, y: pos.y - 20, txt: '🚜 Sürüldü', a: 1 });
+        save();
+      }
+      return;
+    }
+
+    if(currentTool === 'seed' || (currentTool === 'smart' && p.state === 'plowed')){
+      if(p.state === 'plowed'){
+        const s = SEEDS.find(x => x.id === selectedSeed);
+        if(s && st.cash >= s.cost){
+          st.cash -= s.cost;
+          p.state = 'growing';
+          p.seed = s.id;
+          p.progress = 0;
+          p.maxTime = s.time;
+          p.watered = false;
+          popups.push({ x: pos.x, y: pos.y - 20, txt: `${ITEMS[s.id].icon} Ekildi`, a: 1 });
+          save();
+        }
+      }
+      return;
+    }
+
+    if(currentTool === 'water' || (currentTool === 'smart' && p.state === 'growing' && !p.watered)){
+      if(p.state === 'growing' && !p.watered){
+        p.watered = true;
+        popups.push({ x: pos.x, y: pos.y - 20, txt: '💧 Sulandı (2x Hız)', a: 1 });
+        save();
+      }
+    }
+  }
+}
+
+function fulfillOrder(idx){
+  const ord = st.orders[idx];
+  for(let k in ord.req){
+    if((st.inv[k] || 0) < ord.req[k]) return;
+  }
+  for(let k in ord.req){
+    st.inv[k] -= ord.req[k];
+  }
+  st.cash += ord.reward;
+  addXp(ord.xp);
+  st.orders[idx] = genOrder();
+  truckAnim = 1.8;
+  closeS();
+  popups.push({ x: W * 0.25, y: H * 0.28, txt: `🚚 +${ord.reward} 🪙`, a: 1.3 });
   if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
   save();
 }
 
-function openNewBranch(){
-  const req = 35000 * Math.pow(6, st.branch - 1);
-  if(st.cash < req){ alert('Yeni şube için ' + fmt(req) + ' 🪙 biriktirmelisin!'); return; }
-  st.branch++;
-  st.cash = 120 * branchMult();
-  st.chefs = 1; st.waiters = 1; st.tables = 2; st.cashier = 0; st.cookSpd = 1; st.walkSpd = 1;
-  st.dishes = [1, 0, 0, 0, 0];
-  tables = []; waiters = []; cookQueue = []; readyCounter = [];
-  syncEntities();
-  closeS();
+function craftItem(recipeIdx){
+  const r = RECIPES[recipeIdx];
+  for(let k in r.req){
+    if((st.inv[k] || 0) < r.req[k]) return;
+  }
+  for(let k in r.req){
+    st.inv[k] -= r.req[k];
+  }
+  st.inv[r.out] = (st.inv[r.out] || 0) + 1;
+  addXp(ITEMS[r.out].xp);
+  renderBakery();
   save();
 }
 
-function renderStaff(){
-  const list = document.getElementById('staffList');
-  if(!list) return;
-  list.innerHTML = `
-    <div class="row">
-      <div><b>👨‍🍳 Aşçı Kedi (Açık Mutfak)</b><div style="font-size:11px;color:#d6b8a2">Aktif Ocak: ${st.chefs} / 4</div></div>
-      <button class="rbtn" ${st.cash < chefCost() || st.chefs >= 4 ? 'disabled' : ''} onclick="buyAction('chef')">${st.chefs >= 4 ? 'MAX' : fmt(chefCost()) + ' 🪙'}</button>
-    </div>
-    <div class="row">
-      <div><b>🤵 Garson Kedi (Salon Servisi)</b><div style="font-size:11px;color:#d6b8a2">Aktif Garson: ${st.waiters} / 6</div></div>
-      <button class="rbtn" ${st.cash < waiterCost() || st.waiters >= 6 ? 'disabled' : ''} onclick="buyAction('waiter')">${st.waiters >= 6 ? 'MAX' : fmt(waiterCost()) + ' 🪙'}</button>
-    </div>
-    <div class="row">
-      <div><b>🪑 Yeni Müşteri Masası</b><div style="font-size:11px;color:#d6b8a2">Salon Masası: ${st.tables} / 6</div></div>
-      <button class="rbtn" ${st.cash < tableCost() || st.tables >= 6 ? 'disabled' : ''} onclick="buyAction('table')">${st.tables >= 6 ? 'MAX' : fmt(tableCost()) + ' 🪙'}</button>
-    </div>
-    <div class="row">
-      <div><b>💼 Otomatik Kasiyer Kedi</b><div style="font-size:11px;color:#34d399">Masalardaki bahşişleri otomatik toplar</div></div>
-      <button class="rbtn green" ${st.cash < cashierCost() || st.cashier ? 'disabled' : ''} onclick="buyAction('cashier')">${st.cashier ? 'AKTİF' : fmt(cashierCost()) + ' 🪙'}</button>
-    </div>
-    <div class="row">
-      <div><b>🔥 Ocak Pişirme Hızı</b><div style="font-size:11px;color:#d6b8a2">Seviye: ${st.cookSpd}</div></div>
-      <button class="rbtn" ${st.cash < cookSpdCost() ? 'disabled' : ''} onclick="buyAction('cookSpd')">${fmt(cookSpdCost())} 🪙</button>
-    </div>
-    <div class="row">
-      <div><b>⚡ Garson Koşu Hızı</b><div style="font-size:11px;color:#d6b8a2">Seviye: ${st.walkSpd}</div></div>
-      <button class="rbtn" ${st.cash < walkSpdCost() ? 'disabled' : ''} onclick="buyAction('walkSpd')">${fmt(walkSpdCost())} 🪙</button>
-    </div>`;
+function sellItem(id){
+  if((st.inv[id] || 0) <= 0) return;
+  st.inv[id]--;
+  st.cash += ITEMS[id].sell;
+  renderBarn();
+  save();
 }
 
-function renderMenu(){
-  const list = document.getElementById('menuList');
-  if(!list) return;
+function hireHelper(){
+  if(st.cash >= 500 && !st.helperCat){
+    st.cash -= 500;
+    st.helperCat = 1;
+    renderBarn();
+    save();
+  }
+}
+
+// Modalları Doldurma
+function renderSeeds(){
+  const list = document.getElementById('seedList');
   list.innerHTML = '';
-  DISHES.forEach((d, i) => {
-    const lvl = st.dishes[i];
-    const cost = dishUpgCost(i);
+  SEEDS.forEach(s => {
+    const it = ITEMS[s.id];
     const div = document.createElement('div');
     div.className = 'row';
-    if(lvl === 0){
-      div.innerHTML = `
-        <div><b>${d.icon} ${d.name}</b><div style="font-size:11px;color:#94a3b8">Gurme Tarif (${fmt(d.basePrice * branchMult())} 🪙)</div></div>
-        <button class="rbtn green" ${st.cash < cost ? 'disabled' : ''} onclick="buyAction('dish',${i})">Aç (${fmt(cost)})</button>`;
-    } else {
-      div.innerHTML = `
-        <div><b>${d.icon} ${d.name} (Lv.${lvl})</b><div style="font-size:11px;color:#fbbf24">Tabak Fiyatı: +${fmt(dishPrice(i))} 🪙</div></div>
-        <button class="rbtn" ${st.cash < cost ? 'disabled' : ''} onclick="buyAction('dish',${i})">Geliştir (${fmt(cost)})</button>`;
-    }
+    div.innerHTML = `
+      <div><b>${it.icon} ${it.name} Tohumu</b><div style="font-size:11px;color:#d6b8a2">Büyüme: ${s.time} sn • Satış: ${it.sell} 🪙</div></div>
+      <button class="rbtn ${selectedSeed===s.id?'gold':''}" onclick="chooseSeed('${s.id}')">${selectedSeed===s.id?'Seçili':'Seç ('+s.cost+' 🪙)'}</button>`;
     list.appendChild(div);
   });
 }
 
+function renderBuilds(){
+  const list = document.getElementById('buildList');
+  list.innerHTML = '<div style="font-size:12px;color:#fde047;margin-bottom:4px">Bir yapı seçin, ardından çiftlikteki herhangi bir parsele dokunun:</div>';
+  PERMANENT_BUILDINGS.forEach(b => {
+    const div = document.createElement('div');
+    div.className = 'row';
+    div.innerHTML = `
+      <div><b>${b.icon} ${b.name}</b><div style="font-size:11px;color:#d6b8a2">Her ${b.time} sn'de 1 ${ITEMS[b.item].icon} üretir</div></div>
+      <button class="rbtn gold" ${st.cash < b.cost ? 'disabled' : ''} onclick="chooseBuild('${b.id}')">${b.cost} 🪙</button>`;
+    list.appendChild(div);
+  });
+}
+
+function renderTruck(){
+  const list = document.getElementById('truckList');
+  list.innerHTML = '';
+  st.orders.forEach((ord, idx) => {
+    let can = true;
+    let reqHtml = '';
+    for(let k in ord.req){
+      const have = st.inv[k] || 0;
+      const need = ord.req[k];
+      if(have < need) can = false;
+      reqHtml += `<span style="margin-right:8px;color:${have>=need?'#86efac':'#fca5a5'}">${ITEMS[k].icon} ${have}/${need}</span>`;
+    }
+    const div = document.createElement('div');
+    div.className = 'row';
+    div.innerHTML = `
+      <div><div style="font-size:14px;font-weight:800;margin-bottom:4px">${reqHtml}</div>
+      <div style="font-size:11px;color:#fbbf24">Ödül: +${ord.reward} 🪙 • +${ord.xp} XP</div></div>
+      <button class="rbtn" ${!can ? 'disabled' : ''} onclick="fulfillOrder(${idx})">Kamyona Yükle</button>`;
+    list.appendChild(div);
+  });
+}
+
+function renderBakery(){
+  const list = document.getElementById('bakeryList');
+  list.innerHTML = '';
+  RECIPES.forEach((r, idx) => {
+    let can = true;
+    let reqTxt = '';
+    for(let k in r.req){
+      const have = st.inv[k] || 0;
+      if(have < r.req[k]) can = false;
+      reqTxt += `${ITEMS[k].icon}${have}/${r.req[k]} `;
+    }
+    const out = ITEMS[r.out];
+    const div = document.createElement('div');
+    div.className = 'row';
+    div.innerHTML = `
+      <div><b>${out.icon} ${out.name}</b><div style="font-size:11px;color:#d6b8a2">Gereken: ${reqTxt} • Değer: ${out.sell} 🪙</div></div>
+      <button class="rbtn gold" ${!can ? 'disabled' : ''} onclick="craftItem(${idx})">Pişir</button>`;
+    list.appendChild(div);
+  });
+}
+
+function renderBarn(){
+  const list = document.getElementById('barnList');
+  list.innerHTML = `
+    <div class="row" style="border-color:#fbbf24">
+      <div><b>🐱 Yardımcı Hasat Kedisi</b><div style="font-size:11px;color:#fde047">Olgunlaşan tüm mahsulleri otomatik toplar</div></div>
+      <button class="rbtn gold" ${st.cash < 500 || st.helperCat ? 'disabled' : ''} onclick="hireHelper()">${st.helperCat ? 'AKTİF' : '500 🪙'}</button>
+    </div>`;
+  for(let k in ITEMS){
+    const cnt = st.inv[k] || 0;
+    if(cnt <= 0) continue;
+    const it = ITEMS[k];
+    const div = document.createElement('div');
+    div.className = 'row';
+    div.innerHTML = `
+      <div><b>${it.icon} ${it.name}</b> <span style="color:#86efac">(x${cnt})</span></div>
+      <button class="rbtn" onclick="sellItem('${k}')">1 Sat (+${it.sell} 🪙)</button>`;
+    list.appendChild(div);
+  }
+}
+
 function openS(id){
   closeS();
-  if(id === 'staffS') renderStaff();
-  if(id === 'menuS') renderMenu();
-  if(id === 'branchS'){
-    document.getElementById('curMult').innerText = 'x' + branchMult();
-    document.getElementById('reqBranch').innerText = fmt(35000 * Math.pow(6, st.branch - 1));
-  }
+  if(id === 'seedS') renderSeeds();
+  if(id === 'buildS') renderBuilds();
+  if(id === 'truckS') renderTruck();
+  if(id === 'bakeryS') renderBakery();
+  if(id === 'barnS') renderBarn();
   document.getElementById(id).classList.add('open');
 }
 function closeS(){ document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); }
 
+// --- 2.5D İZOMETRİK ÇİFTLİK SAHNESİ ---
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 let W, H;
@@ -299,83 +477,86 @@ function resize(){
   W = window.innerWidth; H = window.innerHeight;
   canvas.width = W * dpr; canvas.height = H * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if(farmer.x === 0){ farmer.x = W * 0.5; farmer.y = H * 0.55; farmer.tx = farmer.x; farmer.ty = farmer.y; }
 }
 window.addEventListener('resize', resize);
 resize();
 
-// 2.5D Perspektif Masa Koordinatları (2 Sütun x 3 Satır, aşağı indikçe büyür)
-function getTablePos(idx){
-  const col = idx % 2;
-  const row = Math.floor(idx / 2);
-  const scale = 0.88 + row * 0.12;
-  const x = W * (col === 0 ? 0.28 : 0.72);
-  const y = H * (0.48 + row * 0.16);
-  return { x, y, scale };
+// 3x3 İzometrik Elmas Koordinatları
+function getIsoPos(idx){
+  const row = Math.floor(idx / 3);
+  const col = idx % 3;
+  const tileW = Math.min(115, W * 0.28);
+  const tileH = tileW * 0.54;
+  const originX = W * 0.5;
+  const originY = H * 0.45;
+  return {
+    x: originX + (col - row) * (tileW * 0.52),
+    y: originY + (col + row) * (tileH * 0.52),
+    tw: tileW,
+    th: tileH
+  };
 }
-
-function getStovePos(idx){
-  const count = st.chefs;
-  const spacing = Math.min(82, (W - 70) / Math.max(1, count));
-  const startX = W * 0.5 - ((count - 1) * spacing) / 2;
-  return { x: startX + idx * spacing, y: H * 0.26 };
-}
-
-function getCounterY(){ return H * 0.34; }
 
 canvas.addEventListener('pointerdown', (e) => {
   const px = e.clientX, py = e.clientY;
-  let collected = false;
-  tables.forEach((t, i) => {
-    const pos = getTablePos(i);
-    if(t.tipCoins > 0 && Math.hypot(px - pos.x, py - pos.y) < 55){
-      st.cash += t.tipCoins;
-      popups.push({ x: pos.x, y: pos.y - 35, txt: '+' + fmt(t.tipCoins) + ' 🪙', a: 1 });
-      t.tipCoins = 0;
-      collected = true;
-      playBell(1550);
-    }
-  });
-  if(!collected){
-    turboTimer = 2.0;
-    const bonus = Math.max(1, Math.floor(2 * branchMult()));
-    st.cash += bonus;
-    popups.push({ x: px, y: py - 15, txt: '⚡ +' + fmt(bonus), a: 1 });
+  // Kamyon tıklaması
+  if(Math.hypot(px - W * 0.22, py - H * 0.24) < 50){ openS('truckS'); return; }
+  // Fırın tıklaması
+  if(Math.hypot(px - W * 0.78, py - H * 0.24) < 50){ openS('bakeryS'); return; }
+
+  // En yakın izometrik parseli bul
+  let best = -1, bestDist = 48;
+  for(let i = 0; i < 9; i++){
+    const pos = getIsoPos(i);
+    const d = Math.hypot(px - pos.x, py - pos.y);
+    if(d < bestDist){ bestDist = d; best = i; }
   }
-  if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+  if(best !== -1) interactPlot(best);
 });
 
-function drawCatSprite(x, y, h, flip, hatType){
+function drawIsoDiamond(cx, cy, w, h, fill, stroke){
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - h/2);
+  ctx.lineTo(cx + w/2, cy);
+  ctx.lineTo(cx, cy + h/2);
+  ctx.lineTo(cx - w/2, cy);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if(stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+}
+
+function drawFarmerCat(x, y, working){
   ctx.save();
   ctx.translate(x, y);
-  if(flip) ctx.scale(-1, 1);
+
+  // Gölge
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.ellipse(0, 26, 18, 6, 0, 0, Math.PI*2); ctx.fill();
+
+  const bounce = working ? Math.abs(Math.sin(farmer.phase * 2)) * 8 : Math.abs(Math.sin(farmer.phase)) * 4;
+  ctx.translate(0, -bounce);
 
   if(catReady){
     const r = catImg.width / catImg.height;
+    const h = 68;
     ctx.drawImage(catImg, -(h*r)/2, -h/2, h*r, h);
   } else {
-    ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(0, 0, h*0.28, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI*2); ctx.fill();
   }
 
-  if(hatType === 'chef'){
-    ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.roundRect(-12, -h*0.50, 24, 12, 4);
-    ctx.arc(-7, -h*0.53, 8, 0, Math.PI*2);
-    ctx.arc(7, -h*0.53, 8, 0, Math.PI*2);
-    ctx.arc(0, -h*0.56, 9, 0, Math.PI*2);
-    ctx.fill(); ctx.stroke();
-  } else if(hatType === 'vip'){
-    ctx.fillStyle = '#fbbf24';
-    ctx.strokeStyle = '#92400e';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(-13, -h*0.43); ctx.lineTo(-15, -h*0.58); ctx.lineTo(-6, -h*0.49);
-    ctx.lineTo(0, -h*0.60); ctx.lineTo(6, -h*0.49); ctx.lineTo(15, -h*0.58);
-    ctx.lineTo(13, -h*0.43); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-  }
+  // Çiftçi Hasır Şapkası
+  ctx.fillStyle = '#eab308';
+  ctx.strokeStyle = '#854d0e';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(0, -28, 22, 6, 0, 0, Math.PI*2);
+  ctx.fill(); ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, -30, 11, Math.PI, 0);
+  ctx.fill(); ctx.stroke();
+
   ctx.restore();
 }
 
@@ -384,326 +565,164 @@ function loop(now){
   requestAnimationFrame(loop);
   const dt = Math.min((now - last) / 1000, 0.1);
   last = now;
-  if(turboTimer > 0) turboTimer = Math.max(0, turboTimer - dt);
+  if(truckAnim > 0) truckAnim = Math.max(0, truckAnim - dt);
 
-  // Otomatik Kasiyer Kedi Kontrolü
-  if(st.cashier){
-    cashierTimer += dt;
-    if(cashierTimer >= 2.2){
-      cashierTimer = 0;
-      let autoSum = 0;
-      tables.forEach(t => { if(t.tipCoins > 0){ autoSum += t.tipCoins; t.tipCoins = 0; } });
-      if(autoSum > 0){
-        st.cash += autoSum;
-        popups.push({ x: W * 0.5, y: getCounterY() - 10, txt: '💼 +' + fmt(autoSum) + ' 🪙', a: 1 });
-      }
-    }
-  }
+  // 1. Çayır Zemini ve Çiftlik Çitleri
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#4ade80');
+  bg.addColorStop(0.3, '#22c55e');
+  bg.addColorStop(1, '#15803d');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
 
-  // 1. Arka Duvar ve Kemerli Pencereler (2.5D Derinlik)
-  const wallGrad = ctx.createLinearGradient(0, 0, 0, H * 0.34);
-  wallGrad.addColorStop(0, '#23140c');
-  wallGrad.addColorStop(1, '#3d2417');
-  ctx.fillStyle = wallGrad;
-  ctx.fillRect(0, 0, W, H * 0.35);
+  // Toprak Yol (Üstte kamyon yolu)
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(0, H * 0.19, W, 38);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(0, H * 0.20, W, 30);
 
-  // Arka duvarda sıcak güneşli pencereler
-  [0.18, 0.82].forEach(wx => {
-    const px = W * wx;
-    ctx.fillStyle = '#fef08a';
-    ctx.strokeStyle = '#5c3824';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.roundRect(px - 28, H * 0.12, 56, 75, [28, 28, 4, 4]);
-    ctx.fill(); ctx.stroke();
+  // 2. Üst Binalar: Sipariş Kamyonu (Sol) ve Çiftlik Fırını (Sağ)
+  const truckX = truckAnim > 0 ? (W * 0.22 - (1.8 - truckAnim) * 260) : W * 0.22;
+  ctx.font = '42px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('🚚', truckX, H * 0.23);
+  ctx.fillStyle = 'rgba(0,0,0,0.65)';
+  ctx.beginPath(); ctx.roundRect(W*0.22 - 42, H*0.24, 84, 18, 6); ctx.fill();
+  ctx.fillStyle = '#fde047'; ctx.font = 'bold 10px sans-serif';
+  ctx.fillText('SİPARİŞLER', W*0.22, H*0.253);
 
-    // Pencereden vuran ışık huzmesi
-    const beam = ctx.createLinearGradient(px, H * 0.15, px, H * 0.75);
-    beam.addColorStop(0, 'rgba(254, 240, 138, 0.16)');
-    beam.addColorStop(1, 'rgba(254, 240, 138, 0)');
-    ctx.fillStyle = beam;
-    ctx.beginPath();
-    ctx.moveTo(px - 28, H * 0.22); ctx.lineTo(px + 28, H * 0.22);
-    ctx.lineTo(px + 75, H * 0.82); ctx.lineTo(px - 75, H * 0.82);
-    ctx.fill();
-  });
+  // Fırın Binası
+  ctx.font = '44px sans-serif';
+  ctx.fillText('🏭', W * 0.78, H * 0.23);
+  ctx.fillStyle = 'rgba(0,0,0,0.65)';
+  ctx.beginPath(); ctx.roundRect(W*0.78 - 38, H*0.24, 76, 18, 6); ctx.fill();
+  ctx.fillStyle = '#fde047'; ctx.font = 'bold 10px sans-serif';
+  ctx.fillText('FIRIN', W*0.78, H*0.253);
 
-  // 2. Perspektif Ahşap Parke Salon Zemini
-  const floorTop = H * 0.34;
-  const floorGrad = ctx.createLinearGradient(0, floorTop, 0, H);
-  floorGrad.addColorStop(0, '#4a2e1e');
-  floorGrad.addColorStop(1, '#29180f');
-  ctx.fillStyle = floorGrad;
-  ctx.fillRect(0, floorTop, W, H - floorTop);
+  // 3. İzometrik 9 Parselin Güncellenmesi ve Çizimi
+  st.plots.forEach((p, i) => {
+    const pos = getIsoPos(i);
 
-  // Perspektif çizgileri (merkeze doğru daralan parke çizgileri)
-  ctx.strokeStyle = 'rgba(0,0,0,0.22)';
-  ctx.lineWidth = 1.5;
-  for(let i = -4; i <= 4; i++){
-    ctx.beginPath();
-    ctx.moveTo(W * 0.5 + i * (W * 0.11), floorTop);
-    ctx.lineTo(W * 0.5 + i * (W * 0.22), H);
-    ctx.stroke();
-  }
-  for(let y = floorTop + 34; y < H; y += 44){
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-  }
-
-  // 3. Üstte Geniş Açık Mutfak (Aşçı Kediler ve Ocaklar)
-  for(let c = 0; c < st.chefs; c++){
-    const sPos = getStovePos(c);
-    // Aşçı Kedi (Tezgahın arkasında büyük ve net)
-    drawCatSprite(sPos.x, sPos.y - 6, 78, false, 'chef');
-
-    // Ocak ızgarası
-    ctx.fillStyle = '#334155';
-    ctx.strokeStyle = '#64748b';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(sPos.x - 24, sPos.y + 8, 48, 22, 6); ctx.fill(); ctx.stroke();
-
-    const job = cookQueue[c];
-    if(job){
-      const cookMult = (1 + (st.cookSpd - 1) * 0.22) * (turboTimer > 0 ? 1.8 : 1);
-      job.progress += dt * cookMult;
-
-      if(Math.random() < 0.25){
-        steamParticles.push({ x: sPos.x + (Math.random()*16 - 8), y: sPos.y + 4, a: 0.7, r: 4 });
-      }
-
-      const pct = Math.min(1, job.progress / job.maxTime);
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(sPos.x - 22, sPos.y - 48, 44, 7);
-      ctx.fillStyle = '#f59e0b';
-      ctx.fillRect(sPos.x - 21, sPos.y - 47, 42 * pct, 5);
-
-      if(job.progress >= job.maxTime){
-        readyCounter.push({ tableId: job.tableId, dishIdx: job.dishIdx, isVip: job.isVip });
-        cookQueue.splice(c, 1);
-        playBell(1150);
-      }
-    }
-  }
-
-  // Yatay Mermer/Çelik Servis Bankosu
-  const cy = getCounterY();
-  const cGrad = ctx.createLinearGradient(0, cy - 12, 0, cy + 14);
-  cGrad.addColorStop(0, '#cbd5e1');
-  cGrad.addColorStop(0.5, '#f8fafc');
-  cGrad.addColorStop(1, '#64748b');
-  ctx.fillStyle = cGrad;
-  ctx.beginPath(); ctx.roundRect(14, cy - 10, W - 28, 22, 8); ctx.fill();
-
-  // Kasiyer Kedi (Aktifse bankonun sağ köşesinde durur)
-  if(st.cashier){
-    drawCatSprite(W - 42, cy - 16, 68, true, 'vip');
-  }
-
-  // Banko üzerindeki hazır tabaklar
-  readyCounter.forEach((item, idx) => {
-    const px = 44 + idx * 36;
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.ellipse(px, cy - 2, 14, 7, 0, 0, Math.PI*2); ctx.fill();
-    ctx.font = '17px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(DISHES[item.dishIdx].icon, px, cy + 2);
-  });
-
-  // Buhar efektleri
-  for(let s = steamParticles.length - 1; s >= 0; s--){
-    const p = steamParticles[s];
-    p.y -= dt * 28; p.r += dt * 5; p.a -= dt * 0.7;
-    if(p.a <= 0){ steamParticles.splice(s, 1); continue; }
-    ctx.fillStyle = `rgba(255,255,255,${p.a})`;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
-  }
-
-  // 4. 2.5D İzometrik Masalar ve Müşteri Kediler
-  const unlockedDishes = st.dishes.map((l, i) => l > 0 ? i : -1).filter(i => i !== -1);
-
-  tables.forEach((t, i) => {
-    const pos = getTablePos(i);
-    const sc = pos.scale;
-
-    if(t.state === 'empty'){
-      t.timer -= dt * (turboTimer > 0 ? 1.8 : 1);
-      if(t.timer <= 0){
-        t.state = 'ordering';
-        t.dishIdx = unlockedDishes[Math.floor(Math.random() * unlockedDishes.length)];
-        t.isVip = Math.random() < 0.24;
-      }
-    } else if(t.state === 'eating'){
-      t.eatTimer += dt * (turboTimer > 0 ? 1.8 : 0.85);
-      if(t.eatTimer >= 1){
-        const base = dishPrice(t.dishIdx);
-        t.tipCoins += base * (t.isVip ? 4 : 1);
-        t.state = 'empty';
-        t.timer = 1.3;
-      }
-    }
-
-    ctx.save();
-    ctx.translate(pos.x, pos.y);
-    ctx.scale(sc, sc);
-
-    // Müşteri Kedi (Masanın sol sandalyesinde)
-    if(t.state !== 'empty'){
-      drawCatSprite(-44, -6, 76, false, t.isVip ? 'vip' : 'none');
-    }
-
-    // Sağ boş sandalye
-    ctx.fillStyle = '#5c3824';
-    ctx.beginPath(); ctx.roundRect(28, -4, 16, 20, 5); ctx.fill();
-
-    // 3D Masa ayağı ve gölgesi
-    ctx.fillStyle = 'rgba(0,0,0,0.45)';
-    ctx.beginPath(); ctx.ellipse(0, 26, 36, 14, 0, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#4a2c18';
-    ctx.fillRect(-5, 6, 10, 18);
-
-    // Masa tablası ve lüks masa örtüsü
-    ctx.fillStyle = '#7f5539';
-    ctx.beginPath(); ctx.ellipse(0, 3, 35, 19, 0, 0, Math.PI*2); ctx.fill();
-
-    ctx.fillStyle = t.isVip ? '#fef3c7' : '#f8fafc';
-    ctx.strokeStyle = t.isVip ? '#f59e0b' : '#cbd5e1';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.ellipse(0, 0, 32, 17, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-
-    // Masa üstü altın sikkeler
-    if(t.tipCoins > 0){
-      ctx.fillStyle = '#fbbf24';
-      ctx.strokeStyle = '#92400e';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(14, 4, 8, 0, Math.PI*2);
-      ctx.arc(19, 0, 8, 0, Math.PI*2);
-      ctx.fill(); ctx.stroke();
-    }
-
-    // Sipariş Balonu veya Tabak
-    if(t.state === 'ordering' || t.state === 'ordered' || t.state === 'food_ready'){
-      ctx.fillStyle = t.state === 'ordering' ? '#ffffff' : 'rgba(255,255,255,0.8)';
-      ctx.strokeStyle = t.isVip ? '#f59e0b' : '#3b82f6';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.roundRect(-20, -56, 40, 32, 9); ctx.fill(); ctx.stroke();
-      ctx.font = '20px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(DISHES[t.dishIdx].icon, 0, -33);
-    } else if(t.state === 'eating'){
-      ctx.font = '20px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(DISHES[t.dishIdx].icon, 0, 5);
-    }
-    ctx.restore();
-  });
-
-  // 5. Garson Kedilerin Hareketi (Perspektif Ölçekli)
-  const wSpd = (155 + (st.walkSpd - 1) * 34) * (turboTimer > 0 ? 1.8 : 1);
-
-  waiters.forEach((w, idx) => {
-    if(w.x === 0 && w.y === 0){ w.x = W * (0.35 + idx * 0.1); w.y = cy + 28; }
-    let tx = w.x, ty = w.y;
-
-    if(w.state === 'idle'){
-      if(readyCounter.length > 0){
-        const food = readyCounter.shift();
-        w.targetTable = food.tableId;
-        w.dishIdx = food.dishIdx;
-        w.isVip = food.isVip;
-        w.state = 'deliver_food';
-      } else {
-        const ordTable = tables.find(t => t.state === 'ordering');
-        if(ordTable){
-          ordTable.state = 'ordered';
-          w.targetTable = ordTable.id;
-          w.dishIdx = ordTable.dishIdx;
-          w.isVip = ordTable.isVip;
-          w.state = 'take_order';
-        } else {
-          tx = W * (0.25 + (idx % 5) * 0.12);
-          ty = cy + 32;
+    // Büyüme ilerlemesi
+    if(p.type === 'field' && p.state === 'growing'){
+      p.progress += dt * (p.watered ? 2 : 1);
+      if(p.progress >= p.maxTime){ p.progress = p.maxTime; p.state = 'ready'; }
+    } else if((p.type === 'tree' || p.type === 'animal') && p.progress < p.maxTime){
+      p.progress += dt;
+      if(p.progress >= p.maxTime){
+        p.progress = p.maxTime;
+        // Yardımcı kedi aktifse otomatik toplar
+        if(st.helperCat){
+          st.inv[p.item] = (st.inv[p.item] || 0) + 1;
+          p.progress = 0;
         }
       }
-    } else if(w.state === 'take_order'){
-      const tPos = getTablePos(w.targetTable);
-      tx = tPos.x; ty = tPos.y - 24;
-      if(Math.hypot(tx - w.x, ty - w.y) < 14) w.state = 'to_kitchen_order';
-    } else if(w.state === 'to_kitchen_order'){
-      tx = W * 0.5 + ((idx % 3) - 1) * 45;
-      ty = cy + 24;
-      if(Math.hypot(tx - w.x, ty - w.y) < 14){
-        cookQueue.push({
-          tableId: w.targetTable, dishIdx: w.dishIdx,
-          progress: 0, maxTime: DISHES[w.dishIdx].cookTime, isVip: w.isVip
-        });
-        w.state = 'idle';
+    }
+
+    // Yardımcı kedi tarla hasadını da otomatik toplar
+    if(st.helperCat && p.type === 'field' && p.state === 'ready'){
+      st.inv[p.seed] = (st.inv[p.seed] || 0) + 1;
+      p.state = 'plowed';
+      p.progress = 0;
+      p.watered = false;
+    }
+
+    // Parsel Zemin Rengi
+    let fill = '#4ade80', stroke = '#16a34a';
+    if(p.type === 'field'){
+      if(p.state === 'plowed'){ fill = '#78350f'; stroke = '#451a03'; }
+      else if(p.state === 'growing' || p.state === 'ready'){
+        fill = p.watered ? '#451a03' : '#713f12';
+        stroke = p.state === 'ready' ? '#facc15' : '#92400e';
       }
-    } else if(w.state === 'deliver_food'){
-      const tPos = getTablePos(w.targetTable);
-      tx = tPos.x; ty = tPos.y - 24;
-      if(Math.hypot(tx - w.x, ty - w.y) < 14){
-        const t = tables[w.targetTable];
-        if(t){ t.state = 'eating'; t.eatTimer = 0; }
-        w.state = 'idle';
+    } else {
+      fill = '#86efac'; stroke = '#15803d';
+    }
+
+    drawIsoDiamond(pos.x, pos.y, pos.tw, pos.th, fill, stroke);
+
+    // Sürülmüş toprak çizgileri
+    if(p.type === 'field' && p.state !== 'grass'){
+      ctx.strokeStyle = 'rgba(0,0,0,0.28)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pos.x - pos.tw*0.2, pos.y - pos.th*0.1);
+      ctx.lineTo(pos.x + pos.tw*0.1, pos.y + pos.th*0.15);
+      ctx.moveTo(pos.x - pos.tw*0.05, pos.y - pos.th*0.22);
+      ctx.lineTo(pos.x + pos.tw*0.25, pos.y + pos.th*0.03);
+      ctx.stroke();
+    }
+
+    // Ekin, Ağaç veya Hayvan Görseli
+    ctx.textAlign = 'center';
+    if(p.type === 'field'){
+      if(p.state === 'growing'){
+        const ratio = p.progress / p.maxTime;
+        const size = Math.floor(14 + ratio * 16);
+        ctx.font = `${size}px sans-serif`;
+        ctx.fillText(ratio < 0.5 ? '🌱' : ITEMS[p.seed].icon, pos.x, pos.y + 4);
+        // İlerleme çubuğu
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillRect(pos.x - 18, pos.y + 10, 36, 5);
+        ctx.fillStyle = p.watered ? '#38bdf8' : '#facc15';
+        ctx.fillRect(pos.x - 17, pos.y + 11, 34 * ratio, 3);
+      } else if(p.state === 'ready'){
+        const bounce = Math.sin(now * 0.008) * 3;
+        ctx.font = '30px sans-serif';
+        ctx.fillText(ITEMS[p.seed].icon, pos.x, pos.y + 4 + bounce);
+      }
+    } else if(p.type === 'tree'){
+      ctx.font = '34px sans-serif';
+      ctx.fillText('🌳', pos.x, pos.y + 4);
+      if(p.progress >= p.maxTime){
+        const b = Math.sin(now * 0.008) * 3;
+        ctx.font = '20px sans-serif';
+        ctx.fillText(ITEMS[p.item].icon, pos.x + 12, pos.y - 8 + b);
+      }
+    } else if(p.type === 'animal'){
+      const b = p.progress >= p.maxTime ? Math.sin(now * 0.008) * 3 : 0;
+      ctx.font = '30px sans-serif';
+      ctx.fillText(p.buildId === 'chicken_coop' ? '🐔' : '🐄', pos.x, pos.y + 4 + b);
+      if(p.progress >= p.maxTime){
+        ctx.font = '18px sans-serif';
+        ctx.fillText(ITEMS[p.item].icon, pos.x + 14, pos.y - 8 + b);
       }
     }
-
-    const dx = tx - w.x, dy = ty - w.y;
-    const dist = Math.hypot(dx, dy);
-    if(dist > 2){
-      w.x += (dx / dist) * wSpd * dt;
-      w.y += (dy / dist) * wSpd * dt;
-      w.phase += dt * 18;
-    }
-
-    // Y konumuna göre perspektif büyüme (aşağı indikçe büyür)
-    const pScale = 0.85 + Math.max(0, (w.y - cy) / (H - cy)) * 0.35;
-    const bounce = dist > 2 ? Math.abs(Math.sin(w.phase)) * 6 : 0;
-
-    ctx.save();
-    ctx.translate(w.x, w.y - bounce);
-    ctx.scale(pScale, pScale);
-
-    ctx.fillStyle = 'rgba(0,0,0,0.42)';
-    ctx.beginPath(); ctx.ellipse(0, 38 + bounce, 20, 7, 0, 0, Math.PI*2); ctx.fill();
-
-    if(dist > 2) ctx.rotate(Math.sin(w.phase) * 0.12);
-    drawCatSprite(0, 0, 86, dx < 0, 'none');
-
-    if(w.state === 'to_kitchen_order'){
-      ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('📝', 22, 0);
-    } else if(w.state === 'deliver_food'){
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.ellipse(22, 6, 15, 7, 0, 0, Math.PI*2); ctx.fill();
-      ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(DISHES[w.dishIdx].icon, 22, 4);
-    }
-    ctx.restore();
   });
 
-  // 6. Uçuşan Bahşiş Yazıları
+  // 4. Çiftçi Kedinin Hareketi ve Çizimi
+  const dx = farmer.tx - farmer.x, dy = farmer.ty - farmer.y;
+  const dist = Math.hypot(dx, dy);
+  if(dist > 3){
+    farmer.x += (dx / dist) * 190 * dt;
+    farmer.y += (dy / dist) * 190 * dt;
+    farmer.phase += dt * 16;
+  } else if(farmer.actionTimer > 0){
+    farmer.actionTimer -= dt;
+    farmer.phase += dt * 18;
+  }
+  drawFarmerCat(farmer.x, farmer.y, dist > 3 || farmer.actionTimer > 0);
+
+  // 5. Uçuşan Bildirimler
   for(let k = popups.length - 1; k >= 0; k--){
     const p = popups[k];
-    p.y -= dt * 36; p.a -= dt * 1.1;
+    p.y -= dt * 32; p.a -= dt * 0.9;
     if(p.a <= 0){ popups.splice(k, 1); continue; }
     ctx.save(); ctx.globalAlpha = p.a;
-    ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
-    ctx.font = '900 17px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
+    ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center';
     ctx.strokeText(p.txt, p.x, p.y); ctx.fillText(p.txt, p.x, p.y);
     ctx.restore();
   }
 
   // HUD Güncelle
-  document.getElementById('cash').innerText = fmt(st.cash);
-  document.getElementById('branchBadge').innerText = `${st.branch}. Şube`;
-  document.getElementById('chefCnt').innerText = st.chefs;
-  document.getElementById('waiterCnt').innerText = st.waiters;
-  document.getElementById('tableCnt').innerText = st.tables;
+  document.getElementById('cash').innerText = Math.floor(st.cash);
+  document.getElementById('lvl').innerText = st.lvl;
+  document.getElementById('xp').innerText = st.xp;
+  document.getElementById('maxXp').innerText = st.lvl * 100;
 
-  const rating = Math.min(5.0, 4.4 + (st.chefs + st.waiters + st.branch + st.cashier) * 0.04).toFixed(1);
-  document.getElementById('ratingTxt').innerText = rating;
-
-  let tipSum = 0;
-  tables.forEach(t => tipSum += t.tipCoins);
-  document.getElementById('tipPool').innerText = fmt(tipSum);
+  let totalBarn = 0;
+  for(let k in st.inv) totalBarn += st.inv[k];
+  document.getElementById('barnCnt').innerText = totalBarn;
 }
 requestAnimationFrame(loop);
 setInterval(save, 5000);
