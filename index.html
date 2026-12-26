@@ -3,10 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Nexa Star - Gold Airdrop</title>
+<title>Nexa Star | Official Airdrop</title>
 <script src="https://telegram.org"></script>
+<link href="https://googleapis.com" rel="stylesheet">
 <style>
-  @import url('https://googleapis.com');
+  :root {
+    --bg-main: #f4f7fb;
+    --bg-card: #ffffff;
+    --primary: #0284c7;
+    --primary-light: #e0f2fe;
+    --accent: #f59e0b;
+    --accent-light: #fef3c7;
+    --text-dark: #0f172a;
+    --text-muted: #64748b;
+    --border-soft: #e2e8f0;
+    --success: #10b981;
+  }
 
   * {
     box-sizing: border-box;
@@ -14,723 +26,710 @@
     padding: 0;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
-    font-family: 'Fredoka', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
   }
 
   body {
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-    background: linear-gradient(180deg, #4facfe 0%, #8fd3f4 55%, #a8e063 55%, #56ab2f 100%);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    background-color: var(--bg-main);
+    color: var(--text-dark);
+    min-height: 100vh;
+    padding-bottom: 92px;
+    overflow-x: hidden;
     position: relative;
   }
 
-  /* Hareketli Bulutlar */
-  .cloud {
-    position: absolute;
-    background: rgba(255, 255, 255, 0.85);
-    border-radius: 50px;
-    animation: floatCloud linear infinite;
-    z-index: 1;
+  /* Üst Arka Plan Yumuşak Işık Animasyonu */
+  .ambient-glow {
+    position: fixed;
+    top: -120px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 140vw;
+    height: 320px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(250, 204, 21, 0.12) 45%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+    animation: breatheGlow 6s ease-in-out infinite alternate;
   }
-  .cloud::before, .cloud::after {
-    content: '';
-    position: absolute;
-    background: rgba(255, 255, 255, 0.85);
-    border-radius: 50%;
-  }
-  .c1 { width: 90px; height: 30px; top: 8%; left: -100px; animation-duration: 28s; }
-  .c1::before { width: 45px; height: 45px; top: -22px; left: 12px; }
-  .c1::after { width: 35px; height: 35px; top: -15px; right: 12px; }
-
-  .c2 { width: 120px; height: 36px; top: 20%; left: -140px; animation-duration: 38s; animation-delay: 8s; }
-  .c2::before { width: 55px; height: 55px; top: -28px; left: 18px; }
-  .c2::after { width: 42px; height: 42px; top: -18px; right: 18px; }
-
-  @keyframes floatCloud {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(calc(100vw + 200px)); }
+  @keyframes breatheGlow {
+    0% { transform: translateX(-50%) scale(1); }
+    100% { transform: translateX(-50%) scale(1.08); }
   }
 
-  /* Güneş */
-  .sun {
-    position: absolute;
-    top: 25px;
-    right: 25px;
-    width: 56px;
-    height: 56px;
-    background: radial-gradient(circle, #fff799 20%, #ffd200 100%);
-    border-radius: 50%;
-    box-shadow: 0 0 30px #ffd200;
-    animation: pulseSun 4s infinite alternate;
-    z-index: 1;
-  }
-  @keyframes pulseSun {
-    0% { transform: scale(1); }
-    100% { transform: scale(1.08); }
-  }
-
-  /* Üst Bilgi Paneli */
-  .top-bar {
+  .container {
     position: relative;
-    z-index: 10;
-    padding: 14px 16px;
+    z-index: 2;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* Üst Profil Barı */
+  .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    margin-bottom: 18px;
   }
 
-  .brand-badge {
-    background: #fff;
-    padding: 6px 14px;
-    border-radius: 20px;
-    box-shadow: 0 4px 0 #d0e8f2;
+  .user-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-card);
+    padding: 6px 14px 6px 6px;
+    border-radius: 99px;
+    border: 1px solid var(--border-soft);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+  }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .user-name {
+    font-size: 13px;
     font-weight: 700;
-    color: #1e6091;
-    font-size: 15px;
+    color: var(--text-dark);
+  }
+
+  .status-pill {
     display: flex;
     align-items: center;
     gap: 6px;
-  }
-
-  .balance-card {
-    background: #fff9db;
-    border: 3px solid #fcc419;
-    padding: 6px 16px;
-    border-radius: 24px;
-    box-shadow: 0 4px 0 #e67700;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 18px;
+    background: #ecfdf5;
+    color: #059669;
+    border: 1px solid #a7f3d0;
+    padding: 6px 12px;
+    border-radius: 99px;
+    font-size: 11px;
     font-weight: 700;
-    color: #b35900;
   }
 
-  /* Orta Oyun Sahnesi */
-  .game-stage {
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    background: #10b981;
+    border-radius: 50%;
+    animation: pulseRing 1.8s infinite;
+  }
+  @keyframes pulseRing {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+    70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+
+  /* Ana Airdrop Bakiye Kartı */
+  .hero-card {
+    background: linear-gradient(145deg, #ffffff 0%, #f0f9ff 100%);
+    border: 1.5px solid #bae6fd;
+    border-radius: 26px;
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(2, 132, 199, 0.08);
+    margin-bottom: 18px;
     position: relative;
-    flex: 1;
-    width: 100%;
-    z-index: 5;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    padding-bottom: 24px;
-  }
-
-  /* Uçan Goblinler Katmanı */
-  #goblin-layer {
-    position: absolute;
-    top: 10%;
-    left: 0;
-    width: 100%;
-    height: 45%;
-    pointer-events: none;
     overflow: hidden;
   }
 
-  .goblin-runner {
-    position: absolute;
-    left: -80px;
+  /* Dönen Yıldız Amblemi */
+  .token-emblem {
     width: 68px;
     height: 68px;
-    animation: flyAcross linear forwards;
-  }
-
-  @keyframes flyAcross {
-    0% { transform: translateX(0) translateY(0); }
-    25% { transform: translateX(28vw) translateY(-12px); }
-    50% { transform: translateX(55vw) translateY(4px); }
-    75% { transform: translateX(82vw) translateY(-10px); }
-    100% { transform: translateX(calc(100vw + 100px)) translateY(0); }
-  }
-
-  /* Düşen Altın Efekti */
-  .falling-coin {
-    position: absolute;
-    width: 24px;
-    height: 24px;
-    background: radial-gradient(circle at 30% 30%, #fff3bf, #fab005);
-    border: 2px solid #e67700;
-    border-radius: 50%;
+    margin: 0 auto 12px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
     display: flex;
     align-items: center;
     justify-content: center;
+    font-size: 32px;
+    box-shadow: 0 10px 20px rgba(245, 158, 11, 0.25);
+    animation: floatToken 3.5s ease-in-out infinite;
+  }
+  @keyframes floatToken {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .hero-label {
     font-size: 12px;
-    font-weight: bold;
-    color: #9c4200;
-    z-index: 8;
-    animation: dropToJar 0.85s ease-in forwards;
-  }
-
-  @keyframes dropToJar {
-    0% { transform: translateY(0) scale(1); opacity: 1; }
-    100% { transform: translateY(150px) scale(0.7); opacity: 0; }
-  }
-
-  .floating-plus {
-    position: absolute;
     font-weight: 700;
-    color: #fff;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .hero-balance {
+    font-size: 38px;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin: 4px 0 8px;
+    letter-spacing: -0.5px;
+  }
+
+  .hero-balance span {
     font-size: 18px;
-    pointer-events: none;
-    animation: floatUp 1s ease-out forwards;
-    z-index: 15;
+    color: var(--primary);
+    font-weight: 800;
   }
 
-  @keyframes floatUp {
-    0% { transform: translateY(0); opacity: 1; }
-    100% { transform: translateY(-45px); opacity: 0; }
+  /* Airdrop İlerleme Çubuğu */
+  .progress-wrap {
+    margin-top: 14px;
+    text-align: left;
   }
-
-  /* Altın Kavanozu */
-  .jar-wrapper {
-    position: relative;
-    width: 150px;
-    height: 170px;
-    cursor: pointer;
-    transition: transform 0.1s;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  .jar-wrapper:active {
-    transform: scale(0.94);
-  }
-
-  .jar-body {
-    width: 126px;
-    height: 140px;
-    background: rgba(255, 255, 255, 0.45);
-    border: 4px solid #ffffff;
-    border-radius: 24px 24px 36px 36px;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 10px 20px rgba(0,0,0,0.15), inset 0 0 15px rgba(255,255,255,0.7);
-  }
-
-  .jar-lid {
-    width: 104px;
-    height: 18px;
-    background: #d97706;
-    border: 3px solid #92400e;
-    border-radius: 8px;
-    margin-bottom: -4px;
-    z-index: 2;
-  }
-
-  .gold-fill {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 20%;
-    background: linear-gradient(180deg, #ffe066 0%, #fcc419 50%, #f59f00 100%);
-    transition: height 0.4s ease;
-    border-top: 3px solid #fff3bf;
-  }
-
-  .collect-btn {
-    margin-top: 12px;
-    background: linear-gradient(180deg, #ffec99 0%, #fcc419 100%);
-    border: 3px solid #fff;
-    box-shadow: 0 4px 0 #d97706;
-    color: #7c2d12;
-    font-weight: 700;
-    font-size: 16px;
-    padding: 10px 26px;
-    border-radius: 25px;
-    cursor: pointer;
-    transition: transform 0.1s;
-  }
-  .collect-btn:active {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 #d97706;
-  }
-
-  /* Alt Menü */
-  .bottom-nav {
-    position: relative;
-    z-index: 20;
-    background: #ffffff;
-    border-top: 3px solid #e2e8f0;
-    padding: 10px 12px 16px;
-    display: flex;
-    justify-content: space-around;
-    border-radius: 24px 24px 0 0;
-    box-shadow: 0 -4px 15px rgba(0,0,0,0.08);
-  }
-
-  .nav-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    background: #f1f5f9;
-    border: none;
-    padding: 8px 14px;
-    border-radius: 16px;
-    color: #475569;
-    font-weight: 600;
-    font-size: 13px;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  .nav-item.active {
-    background: #e0f2fe;
-    color: #0284c7;
-    transform: translateY(-2px);
-  }
-
-  /* Modal Pencereler */
-  .modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.55);
-    backdrop-filter: blur(3px);
-    z-index: 50;
-    display: none;
-    align-items: flex-end;
-    justify-content: center;
-  }
-  .modal-overlay.open {
-    display: flex;
-  }
-
-  .modal-box {
-    background: #ffffff;
-    width: 100%;
-    max-width: 480px;
-    border-radius: 28px 28px 0 0;
-    padding: 20px;
-    max-height: 78vh;
-    overflow-y: auto;
-    animation: slideUp 0.25s ease-out;
-  }
-  @keyframes slideUp {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
-  }
-
-  .modal-header {
+  .progress-meta {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-    padding-bottom: 10px;
-    border-bottom: 2px solid #f1f5f9;
-  }
-  .modal-title {
-    font-size: 20px;
+    font-size: 11px;
     font-weight: 700;
-    color: #1e293b;
+    color: var(--text-muted);
+    margin-bottom: 6px;
   }
-  .close-btn {
-    background: #f1f5f9;
-    border: none;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    font-weight: 700;
-    color: #64748b;
-    cursor: pointer;
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    width: 68%;
+    height: 100%;
+    background: linear-gradient(90deg, #0ea5e9, #38bdf8, #f59e0b);
+    background-size: 200% 100%;
+    border-radius: 99px;
+    animation: shimmerBar 3s linear infinite;
+  }
+  @keyframes shimmerBar {
+    0% { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
   }
 
-  .card-item {
-    background: #f8fafc;
-    border: 2px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 12px 14px;
+  /* Günlük Check-in Kartı */
+  .checkin-banner {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 20px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+  }
+
+  .checkin-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .checkin-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--accent-light);
+    color: #d97706;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+
+  .checkin-info h4 {
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .checkin-info p {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  /* Sekme İçerikleri */
+  .tab-view {
+    display: none;
+    animation: fadeSlide 0.25s ease-out;
+  }
+  .tab-view.active {
+    display: block;
+  }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: var(--text-dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Görev & Liste Kartları */
+  .task-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 14px;
     margin-bottom: 10px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: transform 0.15s;
   }
-  .card-info h4 {
-    font-size: 15px;
-    color: #0f172a;
-    margin-bottom: 3px;
-  }
-  .card-info p {
-    font-size: 12px;
-    color: #64748b;
+  .task-card:active {
+    transform: scale(0.985);
   }
 
-  .action-btn {
-    background: #22c55e;
+  .task-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .task-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: var(--primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .task-meta h4 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .task-meta span {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  /* Butonlar */
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #0369a1);
     color: #fff;
     border: none;
-    padding: 8px 14px;
     border-radius: 12px;
+    padding: 9px 16px;
+    font-size: 12px;
     font-weight: 700;
-    font-size: 13px;
     cursor: pointer;
-    box-shadow: 0 3px 0 #15803d;
+    box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25);
+    transition: opacity 0.2s, transform 0.1s;
+    white-space: nowrap;
   }
-  .action-btn:disabled {
-    background: #cbd5e1;
+  .btn-primary:active {
+    transform: scale(0.95);
+  }
+  .btn-primary:disabled {
+    background: #e2e8f0;
+    color: #94a3b8;
     box-shadow: none;
     cursor: default;
   }
 
+  .btn-gold {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 9px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(245, 158, 11, 0.25);
+  }
+  .btn-gold:disabled {
+    background: #e2e8f0;
+    color: #94a3b8;
+    box-shadow: none;
+  }
+
+  /* Referans İstatistik Kutuları */
+  .ref-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .ref-stat {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 14px;
+    text-align: center;
+  }
+  .ref-stat small {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .ref-stat strong {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text-dark);
+  }
+
+  /* Cüzdan Kartı */
+  .wallet-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 20px;
+    padding: 18px;
+  }
   .wallet-input {
     width: 100%;
-    padding: 10px 12px;
-    border: 2px solid #cbd5e1;
-    border-radius: 12px;
-    margin: 10px 0;
+    padding: 12px 14px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 14px;
     font-size: 13px;
+    font-weight: 600;
+    margin: 12px 0;
+    outline: none;
+    background: #f8fafc;
+  }
+  .wallet-input:focus {
+    border-color: var(--primary);
+    background: #fff;
+  }
+
+  /* Alt Sabit Navigasyon */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-soft);
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 8px 18px;
+    z-index: 30;
+  }
+
+  .nav-btn {
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 14px;
+    border-radius: 12px;
+    transition: all 0.2s;
+  }
+  .nav-btn .ico {
+    font-size: 20px;
+  }
+  .nav-btn.active {
+    color: var(--primary);
+    background: var(--primary-light);
+  }
+
+  /* Bildirim Toast */
+  .toast {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 100;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
   }
 </style>
 </head>
 <body>
 
-  <!-- Gökyüzü Efektleri -->
-  <div class="sun"></div>
-  <div class="cloud c1"></div>
-  <div class="cloud c2"></div>
+  <div class="ambient-glow"></div>
+  <div class="toast" id="toast">İşlem Başarılı!</div>
 
-  <!-- Üst Panel -->
-  <div class="top-bar">
-    <div class="brand-badge">⭐ Nexa Star</div>
-    <div class="balance-card">
-      <span>🪙</span>
-      <span id="balance-display">0</span>
+  <div class="container">
+    <!-- Üst Bilgi -->
+    <header class="header">
+      <div class="user-chip">
+        <div class="avatar" id="avatar-letter">N</div>
+        <span class="user-name" id="display-name">Nexa Üyesi</span>
+      </div>
+      <div class="status-pill">
+        <span class="pulse-dot"></span>
+        <span>Airdrop Aktif</span>
+      </div>
+    </header>
+
+    <!-- Ana Bakiye Alanı -->
+    <section class="hero-card">
+      <div class="token-emblem">⭐</div>
+      <div class="hero-label">Toplam Airdrop Bakiyesi</div>
+      <div class="hero-balance"><span id="balance-num">0</span> <span>NEXA</span></div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span>Airdrop Havuz Doluluğu</span>
+          <span>%68 Tamamlandı</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Günlük Ödül Şeridi -->
+    <section class="checkin-banner">
+      <div class="checkin-left">
+        <div class="checkin-icon">📅</div>
+        <div class="checkin-info">
+          <h4>Günlük Katılım Ödülü</h4>
+          <p>Her gün giriş yap, +500 NEXA al</p>
+        </div>
+      </div>
+      <button class="btn-gold" id="btn-daily" onclick="claimDaily()">Ödülü Al</button>
+    </section>
+
+    <!-- SEKME 1: GÖREVLER -->
+    <div class="tab-view active" id="tab-tasks">
+      <div class="section-title">
+        <span>Sosyal & Topluluk Görevleri</span>
+        <span style="font-size:12px; color:#0284c7;" id="task-counter">0/5</span>
+      </div>
+      <div id="tasks-wrapper"></div>
     </div>
-  </div>
 
-  <!-- Orta Oyun Alanı -->
-  <div class="game-stage" id="game-stage">
-    <div id="goblin-layer"></div>
+    <!-- SEKME 2: ARKADAŞ DAVETİ -->
+    <div class="tab-view" id="tab-friends">
+      <div class="section-title">
+        <span>Referans Programı</span>
+      </div>
 
-    <div class="jar-wrapper" onclick="manualTap(event)">
-      <div class="jar-lid"></div>
-      <div class="jar-body">
-        <div class="gold-fill" id="jar-fill"></div>
+      <div class="ref-grid">
+        <div class="ref-stat">
+          <small>DAVET EDİLEN</small>
+          <strong id="ref-count">0</strong>
+        </div>
+        <div class="ref-stat">
+          <small>REFERANS ÖDÜLÜ</small>
+          <strong id="ref-earned">0 NEXA</strong>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="task-left">
+          <div class="task-icon">🎁</div>
+          <div class="task-meta">
+            <h4>Arkadaşını Davet Et</h4>
+            <span>Kişi başı +1.500 NEXA kazan</span>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="copyReferral()">Linki Kopyala</button>
       </div>
     </div>
 
-    <button class="collect-btn" onclick="collectJar()">
-      Kavanozu Topla (<span id="jar-amount">0</span>)
-    </button>
+    <!-- SEKME 3: CÜZDAN & DAĞITIM -->
+    <div class="tab-view" id="tab-wallet">
+      <div class="section-title">
+        <span>Airdrop Dağıtım Cüzdanı</span>
+      </div>
+
+      <div class="wallet-card">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+          <div class="task-icon" style="background:#fef3c7;">💎</div>
+          <div>
+            <h4 style="font-size:15px; font-weight:800;">TON / USDT (TRC20) Adresi</h4>
+            <p style="font-size:12px; color:#64748b;">Telegram Stars gerekmez. TGE dağıtımı bu cüzdana yapılır.</p>
+          </div>
+        </div>
+
+        <input type="text" id="wallet-field" class="wallet-input" placeholder="UQ... (TON) veya T... (TRC20) adresiniz">
+        <button class="btn-primary" style="width:100%; padding:12px; font-size:13px;" onclick="saveWalletAddress()">Cüzdan Adresini Kaydet</button>
+      </div>
+    </div>
   </div>
 
-  <!-- Alt Navigasyon -->
-  <div class="bottom-nav">
-    <button class="nav-item active" onclick="closeModals()">
-      <span>🏡</span>
-      <span>Maden</span>
-    </button>
-    <button class="nav-item" onclick="openModal('tasks-modal')">
-      <span>📋</span>
+  <!-- Alt Menü -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('tasks', this)">
+      <span class="ico">✅</span>
       <span>Görevler</span>
     </button>
-    <button class="nav-item" onclick="openModal('shop-modal')">
-      <span>⚡</span>
-      <span>Yükselt</span>
+    <button class="nav-btn" onclick="switchTab('friends', this)">
+      <span class="ico">👥</span>
+      <span>Davet Et</span>
     </button>
-    <button class="nav-item" onclick="openModal('invite-modal')">
-      <span>🎁</span>
-      <span>Davet & Çekim</span>
+    <button class="nav-btn" onclick="switchTab('wallet', this)">
+      <span class="ico">👛</span>
+      <span>Cüzdan</span>
     </button>
-  </div>
-
-  <!-- Görevler Modalı -->
-  <div class="modal-overlay" id="tasks-modal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span class="modal-title">Günlük & Sosyal Görevler</span>
-        <button class="close-btn" onclick="closeModals()">✕</button>
-      </div>
-      <div id="tasks-list"></div>
-    </div>
-  </div>
-
-  <!-- Yükseltme / Mağaza Modalı -->
-  <div class="modal-overlay" id="shop-modal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span class="modal-title">Goblin & Kavanoz Güçlendir</span>
-        <button class="close-btn" onclick="closeModals()">✕</button>
-      </div>
-      <div class="card-item">
-        <div class="card-info">
-          <h4>Goblin Altın Değeri (Sv. <span id="lvl-power">1</span>)</h4>
-          <p>Her düşen altın +<span id="next-power">10</span> puan kazandırır</p>
-        </div>
-        <button class="action-btn" id="btn-power" onclick="upgradePower()">100 🪙</button>
-      </div>
-      <div class="card-item">
-        <div class="card-info">
-          <h4>Kavanoz Kapasitesi (Sv. <span id="lvl-cap">1</span>)</h4>
-          <p>Maksimum birikim kapasitesini artırır</p>
-        </div>
-        <button class="action-btn" id="btn-cap" onclick="upgradeCapacity()">150 🪙</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Davet & Airdrop Cüzdan Modalı -->
-  <div class="modal-overlay" id="invite-modal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span class="modal-title">Arkadaş Daveti & Airdrop</span>
-        <button class="close-btn" onclick="closeModals()">✕</button>
-      </div>
-      <div class="card-item">
-        <div class="card-info">
-          <h4>Davet Linkini Kopyala</h4>
-          <p>Her arkadaşın için anında +500 Nexa Altını kazan</p>
-        </div>
-        <button class="action-btn" onclick="copyInvite()">Kopyala</button>
-      </div>
-
-      <div style="margin-top: 16px;">
-        <h4 style="font-size: 15px; color: #1e293b;">TON / USDT Airdrop Cüzdanı</h4>
-        <p style="font-size: 12px; color: #64748b; margin-top: 4px;">
-          Telegram Stars gerekmez. Dağıtım için TON veya TRC20 adresini kaydet:
-        </p>
-        <input type="text" id="wallet-address" class="wallet-input" placeholder="UQ... veya T... cüzdan adresiniz">
-        <button class="action-btn" style="width: 100%; padding: 12px;" onclick="saveWallet()">Cüzdanı Kaydet</button>
-      </div>
-    </div>
-  </div>
+  </nav>
 
 <script>
   const tg = window.Telegram?.WebApp;
+  let user = { id: '10001', first_name: 'Nexa Üyesi' };
+
   if (tg) {
     tg.ready();
     tg.expand();
+    if (tg.initDataUnsafe?.user) {
+      user = tg.initDataUnsafe.user;
+    }
   }
 
-  // Oyun Durumu (LocalStorage ile kalıcı)
-  let state = JSON.parse(localStorage.getItem('nexaStarSave')) || {
-    balance: 0,
-    jarGold: 0,
-    powerLevel: 1,
-    capLevel: 1,
-    completedTasks: [],
+  document.getElementById('display-name').innerText = user.first_name || 'Nexa Üyesi';
+  document.getElementById('avatar-letter').innerText = (user.first_name || 'N')[0].toUpperCase();
+
+  let store = JSON.parse(localStorage.getItem('nexaPureAirdrop_v1')) || {
+    balance: 250,
+    lastDaily: '',
+    completed: [],
+    refs: 0,
     wallet: ''
   };
 
-  const tasksData = [
-    { id: 'daily', title: 'Günlük Giriş Ödülü', reward: 250, url: '' },
-    { id: 'tg_channel', title: 'Nexa Star Duyuru Kanalına Katıl', reward: 500, url: 'https://t.me' },
-    { id: 'x_follow', title: 'Resmi X (Twitter) Hesabını Takip Et', reward: 400, url: 'https://x.com' },
-    { id: 'ad_watch', title: 'Sponsor Bağlantıyı Ziyaret Et', reward: 300, url: 'https://telegram.org' }
+  const airdropTasks = [
+    { id: 'tg_news', icon: '📢', title: 'Nexa Star Duyuru Kanalına Katıl', reward: 1000, url: 'https://t.me' },
+    { id: 'tg_chat', icon: '💬', title: 'Topluluk Sohbet Grubuna Katıl', reward: 800, url: 'https://t.me' },
+    { id: 'x_official', icon: '🐦', title: 'Resmi X (Twitter) Hesabını Takip Et', reward: 1000, url: 'https://x.com' },
+    { id: 'x_repost', icon: '🔁', title: 'Sabitlenmiş Airdrop Gönderisini Beğen', reward: 600, url: 'https://x.com' },
+    { id: 'partner_web', icon: '🌐', title: 'Nexa Ekosistem Sayfasını Ziyaret Et', reward: 500, url: 'https://telegram.org' }
   ];
 
-  function saveState() {
-    localStorage.setItem('nexaStarSave', JSON.stringify(state));
-    updateUI();
+  function save() {
+    localStorage.setItem('nexaPureAirdrop_v1', JSON.stringify(store));
+    render();
   }
 
-  function getGoldPerDrop() {
-    return state.powerLevel * 10;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
   }
 
-  function getJarCapacity() {
-    return state.capLevel * 200;
-  }
+  function render() {
+    document.getElementById('balance-num').innerText = store.balance.toLocaleString();
 
-  function updateUI() {
-    document.getElementById('balance-display').innerText = state.balance.toLocaleString();
-    document.getElementById('jar-amount').innerText = `${state.jarGold} / ${getJarCapacity()}`;
-
-    const fillPercent = Math.min(100, (state.jarGold / getJarCapacity()) * 100);
-    document.getElementById('jar-fill').style.height = fillPercent + '%';
-
-    document.getElementById('lvl-power').innerText = state.powerLevel;
-    document.getElementById('next-power').innerText = (state.powerLevel + 1) * 10;
-    const powerCost = state.powerLevel * 100;
-    const btnPower = document.getElementById('btn-power');
-    btnPower.innerText = `${powerCost} 🪙`;
-    btnPower.disabled = state.balance < powerCost;
-
-    document.getElementById('lvl-cap').innerText = state.capLevel;
-    const capCost = state.capLevel * 150;
-    const btnCap = document.getElementById('btn-cap');
-    btnCap.innerText = `${capCost} 🪙`;
-    btnCap.disabled = state.balance < capCost;
-
-    if (state.wallet) {
-      document.getElementById('wallet-address').value = state.wallet;
+    const today = new Date().toDateString();
+    const dailyBtn = document.getElementById('btn-daily');
+    if (store.lastDaily === today) {
+      dailyBtn.innerText = 'Alındı ✓';
+      dailyBtn.disabled = true;
+    } else {
+      dailyBtn.innerText = '+500 Al';
+      dailyBtn.disabled = false;
     }
 
-    renderTasks();
-  }
+    document.getElementById('task-counter').innerText = `${store.completed.length}/${airdropTasks.length}`;
+    const wrap = document.getElementById('tasks-wrapper');
+    wrap.innerHTML = '';
 
-  // Yeşil Goblin SVG Oluşturucu ve Uçuş Animasyonu
-  function spawnGoblin() {
-    const layer = document.getElementById('goblin-layer');
-    const goblin = document.createElement('div');
-    goblin.className = 'goblin-runner';
-    goblin.style.top = (10 + Math.random() * 45) + '%';
-    const duration = 4.5 + Math.random() * 1.5;
-    goblin.style.animationDuration = duration + 's';
-
-    goblin.innerHTML = `
-      <svg viewBox="0 0 100 100" width="68" height="68">
-        <!-- Kanat -->
-        <ellipse cx="35" cy="30" rx="16" ry="9" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2" transform="rotate(-25 35 30)"/>
-        <!-- Goblin Gövde & Kafa -->
-        <circle cx="52" cy="45" r="22" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
-        <!-- Sivri Kulak -->
-        <polygon points="30,40 14,32 28,50" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
-        <!-- Gözler -->
-        <circle cx="60" cy="40" r="5" fill="#fff"/>
-        <circle cx="62" cy="40" r="2.5" fill="#0f172a"/>
-        <!-- Gülümseme -->
-        <path d="M 52 53 Q 60 59 68 52" stroke="#14532d" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <!-- Taşıdığı Altın Kesesi -->
-        <circle cx="52" cy="76" r="14" fill="#facc15" stroke="#b45309" stroke-width="3"/>
-        <text x="52" y="81" font-size="14" font-weight="bold" text-anchor="middle" fill="#78350f">$</text>
-      </svg>
-    `;
-
-    layer.appendChild(goblin);
-
-    // Ortaya geldiğinde kavanoza altın bırak
-    setTimeout(() => {
-      dropCoinFromGoblin();
-    }, duration * 480);
-
-    setTimeout(() => {
-      goblin.remove();
-    }, duration * 1000);
-  }
-
-  function dropCoinFromGoblin() {
-    const stage = document.getElementById('game-stage');
-    const coin = document.createElement('div');
-    coin.className = 'falling-coin';
-    coin.innerText = '★';
-    coin.style.left = 'calc(50% - 12px)';
-    coin.style.top = '35%';
-    stage.appendChild(coin);
-
-    setTimeout(() => {
-      coin.remove();
-      addGoldToJar(getGoldPerDrop());
-    }, 800);
-  }
-
-  function addGoldToJar(amount) {
-    const cap = getJarCapacity();
-    if (state.jarGold < cap) {
-      state.jarGold = Math.min(cap, state.jarGold + amount);
-      showFloatingText(`+${amount}`, '50%', '55%');
-      saveState();
-    }
-  }
-
-  function manualTap(e) {
-    const gain = Math.max(1, Math.floor(getGoldPerDrop() / 2));
-    addGoldToJar(gain);
-  }
-
-  function showFloatingText(text, left, top) {
-    const stage = document.getElementById('game-stage');
-    const el = document.createElement('div');
-    el.className = 'floating-plus';
-    el.innerText = text;
-    el.style.left = left;
-    el.style.top = top;
-    stage.appendChild(el);
-    setTimeout(() => el.remove(), 950);
-  }
-
-  function collectJar() {
-    if (state.jarGold <= 0) return;
-    state.balance += state.jarGold;
-    showFloatingText(`+${state.jarGold} 🪙`, '45%', '48%');
-    state.jarGold = 0;
-    saveState();
-  }
-
-  function upgradePower() {
-    const cost = state.powerLevel * 100;
-    if (state.balance >= cost) {
-      state.balance -= cost;
-      state.powerLevel++;
-      saveState();
-    }
-  }
-
-  function upgradeCapacity() {
-    const cost = state.capLevel * 150;
-    if (state.balance >= cost) {
-      state.balance -= cost;
-      state.capLevel++;
-      saveState();
-    }
-  }
-
-  function renderTasks() {
-    const container = document.getElementById('tasks-list');
-    container.innerHTML = '';
-    tasksData.forEach(task => {
-      const isDone = state.completedTasks.includes(task.id);
-      const div = document.createElement('div');
-      div.className = 'card-item';
-      div.innerHTML = `
-        <div class="card-info">
-          <h4>${task.title}</h4>
-          <p>Ödül: +${task.reward} 🪙</p>
+    airdropTasks.forEach(item => {
+      const done = store.completed.includes(item.id);
+      const card = document.createElement('div');
+      card.className = 'task-card';
+      card.innerHTML = `
+        <div class="task-left">
+          <div class="task-icon">${item.icon}</div>
+          <div class="task-meta">
+            <h4>${item.title}</h4>
+            <span>+${item.reward.toLocaleString()} NEXA</span>
+          </div>
         </div>
-        <button class="action-btn" ${isDone ? 'disabled' : ''} onclick="completeTask('${task.id}', ${task.reward}, '${task.url}')">
-          ${isDone ? 'Alındı ✓' : 'Tamamla'}
+        <button class="btn-primary" ${done ? 'disabled' : ''} onclick="doTask('${item.id}', ${item.reward}, '${item.url}')">
+          ${done ? 'Tamam ✓' : 'Katıl'}
         </button>
       `;
-      container.appendChild(div);
+      wrap.appendChild(card);
     });
+
+    document.getElementById('ref-count').innerText = store.refs;
+    document.getElementById('ref-earned').innerText = `${(store.refs * 1500).toLocaleString()} NEXA`;
+
+    if (store.wallet) {
+      document.getElementById('wallet-field').value = store.wallet;
+    }
   }
 
-  function completeTask(id, reward, url) {
-    if (state.completedTasks.includes(id)) return;
+  function claimDaily() {
+    const today = new Date().toDateString();
+    if (store.lastDaily === today) return;
+    store.lastDaily = today;
+    store.balance += 500;
+    if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    showToast('+500 NEXA günlük ödül eklendi!');
+    save();
+  }
+
+  function doTask(id, reward, url) {
+    if (store.completed.includes(id)) return;
     if (url) window.open(url, '_blank');
-    state.completedTasks.push(id);
-    state.balance += reward;
-    saveState();
+    store.completed.push(id);
+    store.balance += reward;
+    if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    showToast(`+${reward} NEXA görev ödülü kazanıldı!`);
+    save();
   }
 
-  function copyInvite() {
-    const userId = tg?.initDataUnsafe?.user?.id || '12345';
-    const inviteLink = `https://t.me{userId}`;
-    navigator.clipboard.writeText(inviteLink);
-    alert('Davet linkin kopyalandı:\n' + inviteLink);
+  function copyReferral() {
+    const link = `https://t.me{user.id || '10001'}`;
+    if (navigator.clipboard) navigator.clipboard.writeText(link);
+    showToast('Davet bağlantısı panoya kopyalandı!');
   }
 
-  function saveWallet() {
-    const addr = document.getElementById('wallet-address').value.trim();
-    if (addr.length < 10) {
-      alert('Lütfen geçerli bir TON veya USDT cüzdan adresi girin.');
+  function saveWalletAddress() {
+    const addr = document.getElementById('wallet-field').value.trim();
+    if (addr.length < 12) {
+      showToast('Geçerli bir TON veya TRC20 adresi girin.');
       return;
     }
-    state.wallet = addr;
-    saveState();
-    alert('Cüzdan adresiniz airdrop dağıtımı için kaydedildi!');
+    store.wallet = addr;
+    if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    showToast('Cüzdan adresiniz kaydedildi!');
+    save();
   }
 
-  function openModal(id) {
-    closeModals();
-    document.getElementById(id).classList.add('open');
+  function switchTab(tabName, btn) {
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tabName).classList.add('active');
+    btn.classList.add('active');
   }
 
-  function closeModals() {
-    document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
-  }
-
-  // Başlatma
-  updateUI();
-  spawnGoblin();
-  setInterval(spawnGoblin, 2800);
+  render();
 </script>
 </body>
 </html>
