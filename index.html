@@ -3,40 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MicroTap Vault</title>
+  <title>NexaStar Referral Vault</title>
   <script src="https://telegram.org"></script>
   <style>
     :root {
-      --bg: #0b0f19;
+      --bg: #090d16;
       --card: rgba(255, 255, 255, 0.05);
       --border: rgba(255, 255, 255, 0.1);
       --accent: #38bdf8;
       --gold: #facc15;
       --green: #22c55e;
+      --red: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 76px; }
-    
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 78px; }
+
     /* Header */
-    .header { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); background: rgba(11,15,25,0.9); position: sticky; top: 0; z-index: 10; }
-    .user-badge { font-size: 13px; color: var(--muted); }
-    .user-badge strong { color: var(--text); display: block; font-size: 14px; }
-    .balances { display: flex; gap: 10px; }
-    .pill { background: var(--card); border: 1px solid var(--border); padding: 6px 10px; border-radius: 10px; font-size: 12px; text-align: right; }
-    .pill span { display: block; font-size: 10px; color: var(--muted); }
-    .pill strong { color: var(--gold); font-size: 13px; }
+    .header { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); background: rgba(9,13,22,0.95); position: sticky; top: 0; z-index: 20; }
+    .user-badge span { font-size: 11px; color: var(--muted); display: block; }
+    .user-badge strong { font-size: 14px; color: var(--text); }
+    .balances { display: flex; gap: 8px; }
+    .pill { background: var(--card); border: 1px solid var(--border); padding: 6px 10px; border-radius: 10px; text-align: right; }
+    .pill span { display: block; font-size: 9px; color: var(--muted); letter-spacing: 0.5px; }
+    .pill strong { font-size: 13px; color: var(--gold); }
     .pill.usd strong { color: var(--green); }
 
     /* Sections */
-    .section { display: none; padding: 16px; flex: 1; flex-direction: column; gap: 14px; }
+    .section { display: none; padding: 14px; flex: 1; flex-direction: column; gap: 12px; }
     .section.active { display: flex; }
 
     /* Tap Area */
-    .tap-container { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+    .tap-container { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 10px 0; }
     .tap-btn {
-      width: 190px; height: 190px; border-radius: 50%;
+      width: 185px; height: 185px; border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7 65%, #0369a1);
       border: 6px solid rgba(56, 189, 248, 0.25);
       box-shadow: 0 0 35px rgba(56, 189, 248, 0.25);
@@ -44,51 +45,67 @@
       cursor: pointer; transition: transform 0.08s ease;
     }
     .tap-btn:active { transform: scale(0.94); }
-    .tap-btn .icon { font-size: 48px; }
-    .tap-btn .rate { font-size: 12px; margin-top: 6px; font-weight: 600; color: #e0f2fe; }
+    .tap-btn .icon { font-size: 46px; }
+    .tap-btn .rate { font-size: 12px; margin-top: 6px; font-weight: 700; color: #e0f2fe; }
 
-    /* Energy Bar */
-    .energy-box { width: 100%; max-width: 320px; background: var(--card); padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
+    /* Energy */
+    .energy-box { width: 100%; max-width: 340px; background: var(--card); padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
     .energy-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; color: var(--muted); }
     .bar-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
     .bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8); width: 100%; transition: width 0.2s; }
 
-    /* Cards & Forms */
+    /* Cards & Inputs */
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-    .card h3 { font-size: 15px; margin-bottom: 6px; }
-    .card p { font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
+    .card h3 { font-size: 15px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .card p { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.45; }
     .input-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-    input, select {
+    input {
       width: 100%; padding: 11px 12px; border-radius: 10px;
-      background: rgba(0,0,0,0.35); border: 1px solid var(--border);
-      color: var(--text); font-size: 13px; outline: none;
+      background: rgba(0,0,0,0.4); border: 1px solid var(--border);
+      color: var(--text); font-size: 13px; outline: none; user-select: text;
     }
     .btn {
-      width: 100%; padding: 12px; border-radius: 10px; border: none;
-      background: var(--accent); color: #0b0f19; font-weight: 700; font-size: 13px; cursor: pointer;
+      width: 100%; padding: 11px; border-radius: 10px; border: none;
+      background: var(--accent); color: #090d16; font-weight: 700; font-size: 13px; cursor: pointer;
     }
     .btn.green { background: var(--green); color: #052e16; }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .wallet-box { background: rgba(0,0,0,0.4); padding: 10px; border-radius: 8px; font-family: monospace; font-size: 11px; word-break: break-all; margin-bottom: 10px; border: 1px dashed var(--border); }
+    .btn.red { background: var(--red); color: #fff; }
+    .btn.gold { background: var(--gold); color: #090d16; }
+    .btn.sm { padding: 6px 10px; font-size: 11px; width: auto; }
+    .wallet-box { background: rgba(0,0,0,0.45); padding: 10px; border-radius: 8px; font-family: monospace; font-size: 11px; word-break: break-all; margin-bottom: 10px; border: 1px dashed var(--border); color: #e2e8f0; user-select: text; }
+
+    /* Stats Grid */
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    .stat-item { background: rgba(0,0,0,0.35); border: 1px solid var(--border); padding: 10px; border-radius: 10px; text-align: center; }
+    .stat-item span { font-size: 10px; color: var(--muted); display: block; }
+    .stat-item strong { font-size: 15px; color: var(--accent); }
+
+    /* Admin Items */
+    .req-item { background: rgba(0,0,0,0.38); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 12px; line-height: 1.5; }
+    .req-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .badge { display: inline-block; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+    .badge.pending { background: rgba(250, 204, 21, 0.2); color: var(--gold); }
+    .badge.approved, .badge.paid { background: rgba(34, 197, 94, 0.2); color: var(--green); }
+    .badge.rejected { background: rgba(239, 68, 68, 0.2); color: var(--red); }
 
     /* Bottom Nav */
     .nav {
       position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
       background: #0f172a; border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr);
+      display: flex; justify-content: space-around; z-index: 30;
     }
     .nav button {
-      background: none; border: none; color: var(--muted);
+      flex: 1; background: none; border: none; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-size: 11px; gap: 4px; cursor: pointer;
+      font-size: 10px; gap: 4px; cursor: pointer;
     }
-    .nav button.active { color: var(--accent); font-weight: 600; }
+    .nav button.active { color: var(--accent); font-weight: 700; }
 
     /* Toast */
     .toast {
-      position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
       background: #1e293b; border: 1px solid var(--accent); color: #fff;
-      padding: 8px 16px; border-radius: 20px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 50;
+      padding: 8px 16px; border-radius: 20px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 50; white-space: nowrap;
     }
     .toast.show { opacity: 1; }
   </style>
@@ -97,8 +114,8 @@
 
   <div class="header">
     <div class="user-badge">
-      <span>Player</span>
-      <strong id="username">Guest</strong>
+      <span id="roleLabel">Verified Member</span>
+      <strong id="username">Loading...</strong>
     </div>
     <div class="balances">
       <div class="pill">
@@ -124,34 +141,43 @@
 
       <div class="energy-box">
         <div class="energy-top">
-          <span>Energy</span>
+          <span>Mining Energy</span>
           <span id="energyText">100 / 100</span>
         </div>
         <div class="bar-bg">
           <div class="bar-fill" id="energyBar"></div>
         </div>
       </div>
+
+      <div class="card" style="width:100%; max-width:340px;">
+        <h3>Tap Power Upgrade</h3>
+        <p>Yield: <strong id="currentYieldText">0.0005</strong> PTS/tap • Cost: <strong id="upgradeCostText">0.50</strong> USDT</p>
+        <button class="btn" onclick="buyUpgrade()">Upgrade Power (+0.0005)</button>
+      </div>
     </div>
   </div>
 
-  <!-- TAB 2: DEPOSIT -->
-  <div id="tab-deposit" class="section">
+  <!-- TAB 2: REFERRAL HUB -->
+  <div id="tab-ref" class="section">
     <div class="card">
-      <h3>Deposit USDT (Top-Up)</h3>
-      <p>Send USDT (TRC20 / BEP20) to the vault address below, enter the amount & Transaction Hash (TXID), and submit for verification.</p>
-      <div class="wallet-box" id="adminWallet">TYourAdminWalletAddressHere123456789</div>
-      <button class="btn" style="margin-bottom:12px;" onclick="copyWallet()">Copy Wallet Address</button>
-
-      <div class="input-group">
-        <input type="number" id="depAmount" placeholder="Amount in USDT (Min: 1.00)" min="1" step="0.1" />
-        <input type="text" id="depTxid" placeholder="Transaction Hash (TXID)" />
+      <h3>Partner Referral Program</h3>
+      <p>Earn massive rewards by inviting friends! Get <strong>+0.25 USDT</strong> instant bonus per active invite + <strong>15% Level 1</strong> & <strong>5% Level 2</strong> commission on all friend deposits.</p>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span>Level 1 Invites</span>
+          <strong id="l1Count">0</strong>
+        </div>
+        <div class="stat-item">
+          <span>Level 2 Team</span>
+          <strong id="l2Count">0</strong>
+        </div>
+        <div class="stat-item" style="grid-column: span 2;">
+          <span>Total Referral Earnings</span>
+          <strong id="refEarnedDisplay" style="color:var(--green);">0.00 USDT</strong>
+        </div>
       </div>
-      <button class="btn green" onclick="submitDeposit()">Submit Deposit Request</button>
-    </div>
-
-    <div class="card">
-      <h3>Recent Deposit Requests</h3>
-      <div id="depositHistory" style="font-size:12px; color:var(--muted);">No deposits yet.</div>
+      <div class="wallet-box" id="refLink">Loading link...</div>
+      <button class="btn green" onclick="copyRef()">Copy Partner Invite Link</button>
     </div>
   </div>
 
@@ -159,12 +185,12 @@
   <div id="tab-exchange" class="section">
     <div class="card">
       <h3>Swap Points to USDT</h3>
-      <p>Exchange Rate: <strong>10,000 Points = 1.00 USDT</strong><br>Minimum swap: 100 Points</p>
+      <p>Rate: <strong>10,000 Points = 1.00 USDT</strong> (Min: 100 Points)</p>
       <div class="input-group">
-        <input type="number" id="swapPoints" placeholder="Enter Points to swap" oninput="calcSwap()" />
+        <input type="number" id="swapPoints" placeholder="Enter Points amount" oninput="calcSwap()" />
       </div>
-      <p id="swapPreview" style="color:var(--green); font-weight:600;">You will receive: 0.0000 USDT</p>
-      <button class="btn" onclick="executeSwap()">Exchange Now</button>
+      <p id="swapPreview" style="color:var(--green); font-weight:600;">Receive: 0.0000 USDT</p>
+      <button class="btn" onclick="executeSwap()">Convert Points to USDT</button>
     </div>
 
     <div class="card">
@@ -173,68 +199,202 @@
       <div class="input-group">
         <input type="number" id="buyUsdt" placeholder="Enter USDT amount" oninput="calcBuyPoints()" />
       </div>
-      <p id="buyPreview" style="color:var(--gold); font-weight:600;">You will receive: 0 Points</p>
-      <button class="btn green" onclick="executeBuyPoints()">Convert USDT to Points</button>
+      <p id="buyPreview" style="color:var(--gold); font-weight:600;">Receive: 0 Points</p>
+      <button class="btn green" onclick="executeBuyPoints()">Buy Points</button>
     </div>
   </div>
 
-  <!-- TAB 4: UPGRADES & REFERRAL -->
-  <div id="tab-more" class="section">
+  <!-- TAB 4: WALLET (DEPOSIT & WITHDRAW) -->
+  <div id="tab-wallet" class="section">
     <div class="card">
-      <h3>Tap Power Upgrade</h3>
-      <p>Current yield: <strong id="currentYieldText">0.0005</strong> PTS/tap.<br>Upgrade cost: <strong id="upgradeCostText">0.50</strong> USDT</p>
-      <button class="btn" onclick="buyUpgrade()">Upgrade Tap Power (+0.0005)</button>
+      <h3>Deposit USDT (TRC20 / BEP20)</h3>
+      <p>Send USDT to the address below and submit your TXID for verification.</p>
+      <div class="wallet-box" id="adminWallet">Loading wallet...</div>
+      <button class="btn" style="margin-bottom:10px;" onclick="copyWallet()">Copy Deposit Address</button>
+      <div class="input-group">
+        <input type="number" id="depAmount" placeholder="Amount in USDT (Min: 1.00)" min="1" step="0.1" />
+        <input type="text" id="depTxid" placeholder="Transaction Hash (TXID)" />
+      </div>
+      <button class="btn green" onclick="submitDeposit()">Submit Deposit</button>
     </div>
 
     <div class="card">
-      <h3>Invite Friends</h3>
-      <p>Share your link and earn 5% commission on friend deposits.</p>
-      <div class="wallet-box" id="refLink">https://t.me</div>
-      <button class="btn" onclick="copyRef()">Copy Referral Link</button>
+      <h3>Withdraw USDT & Save Wallet</h3>
+      <p>Minimum withdrawal: <strong>2.00 USDT</strong>. Your wallet address is saved to your profile.</p>
+      <div class="input-group">
+        <input type="text" id="wdWallet" placeholder="Your USDT (TRC20 / BEP20) Address" />
+        <input type="number" id="wdAmount" placeholder="Amount in USDT (Min: 2.00)" min="2" step="0.1" />
+      </div>
+      <button class="btn" onclick="submitWithdraw()">Request Withdrawal</button>
+    </div>
+  </div>
+
+  <!-- TAB 5: ADMIN PANEL (Tuncay3615 ONLY) -->
+  <div id="tab-admin" class="section">
+    <div class="card">
+      <h3>Admin Control Center <span style="font-size:11px; color:var(--green);">@Tuncay3615</span></h3>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span>Total Members</span>
+          <strong id="admTotalUsers">0</strong>
+        </div>
+        <div class="stat-item">
+          <span>Total Member USDT</span>
+          <strong id="admTotalUsdt" style="color:var(--gold);">0.00</strong>
+        </div>
+        <div class="stat-item">
+          <span>Approved Deposits</span>
+          <strong id="admApprovedDeps" style="color:var(--green);">0.00 USDT</strong>
+        </div>
+        <div class="stat-item">
+          <span>Pending Requests</span>
+          <strong id="admPendingCount" style="color:var(--red);">0</strong>
+        </div>
+      </div>
+      <button class="btn" onclick="loadAdminData()">🔄 Refresh All Live Data</button>
+    </div>
+
+    <div class="card">
+      <h3>All Members, Balances & Wallets</h3>
+      <p>View every player's Points, USDT, saved wallet, and referral stats.</p>
+      <div id="admUsersList"><p>Loading members...</p></div>
+    </div>
+
+    <div class="card">
+      <h3>All Deposit Logs (How They Deposited)</h3>
+      <p>Shows pending and completed deposits with TXID hashes.</p>
+      <div id="admDepositsList"><p>Loading deposits...</p></div>
+    </div>
+
+    <div class="card">
+      <h3>All Withdrawal Logs</h3>
+      <div id="admWithdrawalsList"><p>Loading withdrawals...</p></div>
     </div>
   </div>
 
   <!-- NAVIGATION -->
-  <div class="nav">
+  <div class="nav" id="bottomNav">
     <button class="active" onclick="switchTab('tap', this)"><span>💎</span>Tap</button>
-    <button onclick="switchTab('deposit', this)"><span>💳</span>Deposit</button>
-    <button onclick="switchTab('exchange', this)"><span>🔄</span>Exchange</button>
-    <button onclick="switchTab('more', this)"><span>⚡</span>Boost & Ref</button>
+    <button onclick="switchTab('ref', this)"><span>🤝</span>Partners</button>
+    <button onclick="switchTab('exchange', this)"><span>🔄</span>Swap</button>
+    <button onclick="switchTab('wallet', this)"><span>💳</span>Wallet</button>
+    <button id="adminNavBtn" style="display:none; color:#facc15;" onclick="switchTab('admin', this)"><span>🛡️</span>Admin</button>
   </div>
 
   <script>
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    // CONFIGURATION (Low Yield Settings)
+    // CONFIGURATION
     const CONFIG = {
-      baseTapReward: 0.0005,      // Very low reward per tap
-      maxEnergy: 100,
-      energyRegenPerSec: 1,
-      pointsPerUsdtSwap: 10000,   // 10,000 Points = 1 USDT
-      pointsPerUsdtBuy: 8000,     // 1 USDT = 8,000 Points
+      dbUrl: "https://firebaseio.com",
+      adminUsername: "Tuncay3615",
+      botUsername: "YourBotUsername",       // Bot kullanıcı adınız (@ olmadan)
+      miniAppShortName: "app",              // BotFather /newapp kısa adı
       adminWallet: "TYourAdminWalletAddressHere123456789",
-      botUsername: "YourBotUsername"
+      baseTapReward: 0.0005,
+      maxEnergy: 100,
+      pointsPerUsdtSwap: 10000,
+      pointsPerUsdtBuy: 8000,
+      signupBonusUsdt: 0.25,
+      l1DepositPercent: 0.15,
+      l2DepositPercent: 0.05
     };
 
-    // STATE
-    let state = JSON.parse(localStorage.getItem("microTapState")) || {
+    // IDENTIFY USER & ADMIN STATUS
+    const tgUser = tg?.initDataUnsafe?.user;
+    const urlParams = new URLSearchParams(window.location.search);
+    const userId = String(tgUser?.id || urlParams.get("uid") || "guest_" + (localStorage.getItem("ns_guest_id") || Math.floor(1000 + Math.random() * 9000)));
+    if (!tgUser?.id) localStorage.setItem("ns_guest_id", userId.replace("guest_", ""));
+
+    const username = tgUser?.username || "";
+    const displayName = username ? "@" + username : (tgUser?.first_name || "User #" + userId);
+    const isAdmin = (username.toLowerCase() === CONFIG.adminUsername.toLowerCase()) || (urlParams.get("admin") === CONFIG.adminUsername);
+
+    const startParam = String(tg?.initDataUnsafe?.start_param || urlParams.get("startapp") || urlParams.get("ref") || "").trim();
+
+    let userData = {
+      id: userId,
+      name: displayName,
       points: 0,
       usdt: 0,
-      energy: 100,
       tapLevel: 1,
-      deposits: []
+      wallet: "",
+      referredBy: "",
+      l1Count: 0,
+      l2Count: 0,
+      refEarned: 0
     };
+    let energy = CONFIG.maxEnergy;
 
-    // INIT USER
-    const user = tg?.initDataUnsafe?.user;
-    const userId = user?.id || "guest_" + Math.floor(Math.random() * 9999);
-    document.getElementById("username").innerText = user?.username ? "@" + user.username : (user?.first_name || "Player #" + userId);
-    document.getElementById("adminWallet").innerText = CONFIG.adminWallet;
-    document.getElementById("refLink").innerText = `https://t.me{CONFIG.botUsername}?start=${userId}`;
+    // FIREBASE REST HELPERS
+    async function fbGet(path) {
+      try {
+        const res = await fetch(`${CONFIG.dbUrl}/${path}.json`);
+        return await res.json();
+      } catch (e) { return null; }
+    }
 
-    function saveState() {
-      localStorage.setItem("microTapState", JSON.stringify(state));
+    async function fbPatch(path, data) {
+      try {
+        await fetch(`${CONFIG.dbUrl}/${path}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+      } catch (e) {}
+    }
+
+    async function fbPost(path, data) {
+      try {
+        await fetch(`${CONFIG.dbUrl}/${path}.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+      } catch (e) {}
+    }
+
+    // INIT APP
+    async function initApp() {
+      document.getElementById("username").innerText = displayName;
+      document.getElementById("adminWallet").innerText = CONFIG.adminWallet;
+      document.getElementById("refLink").innerText = `https://t.me{CONFIG.botUsername}/${CONFIG.miniAppShortName}?startapp=${userId}`;
+
+      if (isAdmin) {
+        document.getElementById("adminNavBtn").style.display = "flex";
+        document.getElementById("roleLabel").innerText = "Administrator";
+        document.getElementById("roleLabel").style.color = "#facc15";
+      }
+
+      const existing = await fbGet(`users/${userId}`);
+      if (existing) {
+        userData = { ...userData, ...existing };
+        if (userData.wallet) document.getElementById("wdWallet").value = userData.wallet;
+        await fbPatch(`users/${userId}`, { name: displayName, lastSeen: Date.now() });
+      } else {
+        let validRef = "";
+        if (startParam && startParam !== userId) {
+          const refUser = await fbGet(`users/${startParam}`);
+          if (refUser) {
+            validRef = startParam;
+            const newL1Count = (refUser.l1Count || 0) + 1;
+            const newRefUsdt = Number(((refUser.usdt || 0) + CONFIG.signupBonusUsdt).toFixed(4));
+            const newRefEarned = Number(((refUser.refEarned || 0) + CONFIG.signupBonusUsdt).toFixed(4));
+            await fbPatch(`users/${validRef}`, { l1Count: newL1Count, usdt: newRefUsdt, refEarned: newRefEarned });
+
+            if (refUser.referredBy) {
+              const l2User = await fbGet(`users/${refUser.referredBy}`);
+              if (l2User) {
+                await fbPatch(`users/${refUser.referredBy}`, { l2Count: (l2User.l2Count || 0) + 1 });
+              }
+            }
+          }
+        }
+        userData.referredBy = validRef;
+        userData.createdAt = Date.now();
+        await fbPatch(`users/${userId}`, userData);
+      }
       updateUI();
     }
 
@@ -242,131 +402,328 @@
       const t = document.getElementById("toast");
       t.innerText = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2200);
+      setTimeout(() => t.classList.remove("show"), 2300);
     }
 
     function getTapReward() {
-      return Number((CONFIG.baseTapReward * state.tapLevel).toFixed(4));
+      return Number((CONFIG.baseTapReward * (userData.tapLevel || 1)).toFixed(4));
     }
 
     function getUpgradeCost() {
-      return Number((0.5 * state.tapLevel).toFixed(2));
+      return Number((0.5 * (userData.tapLevel || 1)).toFixed(2));
     }
 
     function updateUI() {
-      document.getElementById("pointsDisplay").innerText = state.points.toFixed(4);
-      document.getElementById("usdtDisplay").innerText = state.usdt.toFixed(2);
-      document.getElementById("energyText").innerText = `${state.energy} / ${CONFIG.maxEnergy}`;
-      document.getElementById("energyBar").style.width = `${(state.energy / CONFIG.maxEnergy) * 100}%`;
+      document.getElementById("pointsDisplay").innerText = Number(userData.points || 0).toFixed(4);
+      document.getElementById("usdtDisplay").innerText = Number(userData.usdt || 0).toFixed(2);
+      document.getElementById("energyText").innerText = `${energy} / ${CONFIG.maxEnergy}`;
+      document.getElementById("energyBar").style.width = `${(energy / CONFIG.maxEnergy) * 100}%`;
       document.getElementById("tapRateLabel").innerText = `+${getTapReward().toFixed(4)} PTS / TAP`;
       document.getElementById("currentYieldText").innerText = getTapReward().toFixed(4);
       document.getElementById("upgradeCostText").innerText = getUpgradeCost().toFixed(2);
-
-      const histEl = document.getElementById("depositHistory");
-      if (state.deposits.length > 0) {
-        histEl.innerHTML = state.deposits.map(d => 
-          `<div style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
-            <strong>+${d.amount} USDT</strong> - <span style="color:#facc15">${d.status}</span><br>
-            <small>TXID: ${d.txid.slice(0, 14)}...</small>
-          </div>`
-        ).join("");
-      }
+      document.getElementById("l1Count").innerText = userData.l1Count || 0;
+      document.getElementById("l2Count").innerText = userData.l2Count || 0;
+      document.getElementById("refEarnedDisplay").innerText = `${Number(userData.refEarned || 0).toFixed(2)} USDT`;
     }
 
-    // TAP ACTION
+    // TAP
+    let syncTimer = null;
     document.getElementById("tapBtn").addEventListener("click", () => {
-      if (state.energy <= 0) {
-        showToast("Out of energy! Wait for recharge.");
-        return;
-      }
-      state.energy -= 1;
-      state.points = Number((state.points + getTapReward()).toFixed(4));
+      if (energy <= 0) return showToast("Out of energy! Wait for recharge.");
+      energy -= 1;
+      userData.points = Number(((userData.points || 0) + getTapReward()).toFixed(4));
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
-      saveState();
+      updateUI();
+
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        fbPatch(`users/${userId}`, { points: userData.points });
+      }, 700);
     });
 
-    // ENERGY REGEN
     setInterval(() => {
-      if (state.energy < CONFIG.maxEnergy) {
-        state.energy = Math.min(CONFIG.maxEnergy, state.energy + CONFIG.energyRegenPerSec);
-        saveState();
+      if (energy < CONFIG.maxEnergy) {
+        energy += 1;
+        updateUI();
       }
     }, 1500);
 
-    // DEPOSIT
-    function copyWallet() {
-      navigator.clipboard.writeText(CONFIG.adminWallet);
-      showToast("Wallet address copied!");
+    // UPGRADE
+    async function buyUpgrade() {
+      const cost = getUpgradeCost();
+      if ((userData.usdt || 0) < cost) return showToast(`Need ${cost} USDT to upgrade!`);
+      userData.usdt = Number((userData.usdt - cost).toFixed(4));
+      userData.tapLevel = (userData.tapLevel || 1) + 1;
+      updateUI();
+      await fbPatch(`users/${userId}`, { usdt: userData.usdt, tapLevel: userData.tapLevel });
+      showToast(`Upgraded to Level ${userData.tapLevel}!`);
     }
 
-    function submitDeposit() {
-      const amount = parseFloat(document.getElementById("depAmount").value);
-      const txid = document.getElementById("depTxid").value.trim();
-      if (!amount || amount < 1) return showToast("Minimum deposit is 1.00 USDT");
-      if (txid.length < 10) return showToast("Enter a valid Transaction Hash");
-
-      state.deposits.unshift({ amount, txid, status: "Pending Verification" });
-      document.getElementById("depAmount").value = "";
-      document.getElementById("depTxid").value = "";
-      saveState();
-      showToast("Deposit submitted for review!");
-    }
-
-    // EXCHANGE: POINTS -> USDT
+    // EXCHANGE
     function calcSwap() {
       const pts = parseFloat(document.getElementById("swapPoints").value) || 0;
-      const usdt = pts / CONFIG.pointsPerUsdtSwap;
-      document.getElementById("swapPreview").innerText = `You will receive: ${usdt.toFixed(4)} USDT`;
+      document.getElementById("swapPreview").innerText = `Receive: ${(pts / CONFIG.pointsPerUsdtSwap).toFixed(4)} USDT`;
     }
 
-    function executeSwap() {
+    async function executeSwap() {
       const pts = parseFloat(document.getElementById("swapPoints").value);
       if (!pts || pts < 100) return showToast("Minimum swap is 100 Points");
-      if (pts > state.points) return showToast("Insufficient Points");
+      if (pts > (userData.points || 0)) return showToast("Insufficient Points");
 
-      const usdt = pts / CONFIG.pointsPerUsdtSwap;
-      state.points = Number((state.points - pts).toFixed(4));
-      state.usdt = Number((state.usdt + usdt).toFixed(4));
+      const usdtGain = pts / CONFIG.pointsPerUsdtSwap;
+      userData.points = Number((userData.points - pts).toFixed(4));
+      userData.usdt = Number(((userData.usdt || 0) + usdtGain).toFixed(4));
       document.getElementById("swapPoints").value = "";
       calcSwap();
-      saveState();
-      showToast(`Swapped for ${usdt.toFixed(4)} USDT!`);
+      updateUI();
+      await fbPatch(`users/${userId}`, { points: userData.points, usdt: userData.usdt });
+      showToast(`Swapped for ${usdtGain.toFixed(4)} USDT!`);
     }
 
-    // EXCHANGE: USDT -> POINTS
     function calcBuyPoints() {
       const usdt = parseFloat(document.getElementById("buyUsdt").value) || 0;
-      const pts = usdt * CONFIG.pointsPerUsdtBuy;
-      document.getElementById("buyPreview").innerText = `You will receive: ${pts.toFixed(0)} Points`;
+      document.getElementById("buyPreview").innerText = `Receive: ${(usdt * CONFIG.pointsPerUsdtBuy).toFixed(0)} Points`;
     }
 
-    function executeBuyPoints() {
+    async function executeBuyPoints() {
       const usdt = parseFloat(document.getElementById("buyUsdt").value);
       if (!usdt || usdt <= 0) return showToast("Enter a valid USDT amount");
-      if (usdt > state.usdt) return showToast("Insufficient USDT balance");
+      if (usdt > (userData.usdt || 0)) return showToast("Insufficient USDT balance");
 
-      const pts = usdt * CONFIG.pointsPerUsdtBuy;
-      state.usdt = Number((state.usdt - usdt).toFixed(4));
-      state.points = Number((state.points + pts).toFixed(4));
+      const ptsGain = usdt * CONFIG.pointsPerUsdtBuy;
+      userData.usdt = Number((userData.usdt - usdt).toFixed(4));
+      userData.points = Number(((userData.points || 0) + ptsGain).toFixed(4));
       document.getElementById("buyUsdt").value = "";
       calcBuyPoints();
-      saveState();
-      showToast(`Received ${pts.toFixed(0)} Points!`);
+      updateUI();
+      await fbPatch(`users/${userId}`, { points: userData.points, usdt: userData.usdt });
+      showToast(`Received ${ptsGain.toFixed(0)} Points!`);
     }
 
-    // UPGRADE & REF
-    function buyUpgrade() {
-      const cost = getUpgradeCost();
-      if (state.usdt < cost) return showToast(`Need ${cost} USDT to upgrade!`);
-      state.usdt = Number((state.usdt - cost).toFixed(4));
-      state.tapLevel += 1;
-      saveState();
-      showToast(`Upgraded to Level ${state.tapLevel}!`);
+    // DEPOSIT & WITHDRAW
+    function copyWallet() {
+      navigator.clipboard.writeText(CONFIG.adminWallet);
+      showToast("Deposit wallet copied!");
     }
 
     function copyRef() {
       navigator.clipboard.writeText(document.getElementById("refLink").innerText);
-      showToast("Referral link copied!");
+      showToast("Partner link copied!");
+    }
+
+    async function submitDeposit() {
+      const amount = parseFloat(document.getElementById("depAmount").value);
+      const txid = document.getElementById("depTxid").value.trim();
+      if (!amount || amount < 1) return showToast("Minimum deposit is 1.00 USDT");
+      if (txid.length < 6) return showToast("Enter valid Transaction Hash");
+
+      await fbPost("deposits", {
+        userId,
+        userName: displayName,
+        amount,
+        txid,
+        method: "USDT (TRC20/BEP20)",
+        status: "pending",
+        timestamp: Date.now()
+      });
+      document.getElementById("depAmount").value = "";
+      document.getElementById("depTxid").value = "";
+      showToast("Deposit submitted for Admin approval!");
+    }
+
+    async function submitWithdraw() {
+      const amount = parseFloat(document.getElementById("wdAmount").value);
+      const wallet = document.getElementById("wdWallet").value.trim();
+      if (wallet.length < 10) return showToast("Enter a valid USDT wallet address");
+      if (!amount || amount < 2) return showToast("Minimum withdrawal is 2.00 USDT");
+      if (amount > (userData.usdt || 0)) return showToast("Insufficient USDT balance");
+
+      userData.usdt = Number((userData.usdt - amount).toFixed(4));
+      userData.wallet = wallet;
+      updateUI();
+      await fbPatch(`users/${userId}`, { usdt: userData.usdt, wallet: wallet });
+
+      await fbPost("withdrawals", {
+        userId,
+        userName: displayName,
+        amount,
+        wallet,
+        status: "pending",
+        timestamp: Date.now()
+      });
+      document.getElementById("wdAmount").value = "";
+      showToast("Withdrawal request submitted!");
+    }
+
+    // ADMIN PANEL FUNCTIONS
+    function formatDate(ts) {
+      if (!ts) return "N/A";
+      return new Date(ts).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+    }
+
+    async function loadAdminData() {
+      if (!isAdmin) return;
+      const [users, deposits, withdrawals] = await Promise.all([
+        fbGet("users"),
+        fbGet("deposits"),
+        fbGet("withdrawals")
+      ]);
+
+      const userList = users ? Object.values(users) : [];
+      const depEntries = deposits ? Object.entries(deposits).reverse() : [];
+      const wdEntries = withdrawals ? Object.entries(withdrawals).reverse() : [];
+
+      document.getElementById("admTotalUsers").innerText = userList.length;
+      const totalUsdt = userList.reduce((acc, u) => acc + Number(u.usdt || 0), 0);
+      document.getElementById("admTotalUsdt").innerText = totalUsdt.toFixed(2);
+
+      const approvedDepsSum = depEntries
+        .filter(([_, d]) => d.status === "approved")
+        .reduce((acc, [_, d]) => acc + Number(d.amount || 0), 0);
+      document.getElementById("admApprovedDeps").innerText = approvedDepsSum.toFixed(2) + " USDT";
+
+      const pendingCount = depEntries.filter(([_, d]) => d.status === "pending").length +
+                           wdEntries.filter(([_, w]) => w.status === "pending").length;
+      document.getElementById("admPendingCount").innerText = pendingCount;
+
+      // 1. ALL MEMBERS LIST
+      const usersEl = document.getElementById("admUsersList");
+      usersEl.innerHTML = userList.length ? userList.map(u => `
+        <div class="req-item">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>${u.name || "Unknown"}</strong>
+            <span style="color:var(--muted); font-size:11px;">ID: ${u.id}</span>
+          </div>
+          <div>
+            USDT: <strong style="color:var(--green)">${Number(u.usdt || 0).toFixed(2)}</strong> • 
+            Points: <strong style="color:var(--gold)">${Number(u.points || 0).toFixed(4)}</strong>
+          </div>
+          <div style="font-size:11px; color:var(--muted);">
+            Wallet: <span style="color:#e2e8f0; font-family:monospace;">${u.wallet || "Not saved yet"}</span><br>
+            Invites: L1 (${u.l1Count || 0}) / L2 (${u.l2Count || 0}) • Ref By: ${u.referredBy || "Direct"}
+          </div>
+          <div class="req-actions">
+            <button class="btn green sm" onclick="adjustUserBalance('${u.id}', 5)">+5 USDT (Test)</button>
+            <button class="btn gold sm" onclick="adjustUserBalance('${u.id}', 1)">+1 USDT</button>
+            <button class="btn red sm" onclick="adjustUserBalance('${u.id}', -1)">-1 USDT</button>
+          </div>
+        </div>
+      `).join("") : "<p>No members registered yet.</p>";
+
+      // 2. ALL DEPOSITS LOG
+      const depEl = document.getElementById("admDepositsList");
+      depEl.innerHTML = depEntries.length ? depEntries.map(([key, d]) => `
+        <div class="req-item">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>${d.userName} (${d.userId})</strong>
+            <span class="badge ${d.status}">${d.status}</span>
+          </div>
+          <div>Amount: <strong style="color:var(--green)">+${d.amount} USDT</strong> • <small>${formatDate(d.timestamp)}</small></div>
+          <div style="font-size:11px; color:var(--muted); word-break:break-all;">
+            Method: ${d.method || "USDT"}<br>
+            TXID: <span style="color:#e2e8f0; font-family:monospace;">${d.txid}</span>
+          </div>
+          ${d.status === "pending" ? `
+            <div class="req-actions">
+              <button class="btn green sm" onclick="approveDeposit('${key}', '${d.userId}', ${d.amount})">Approve & Pay Ref</button>
+              <button class="btn red sm" onclick="rejectDeposit('${key}')">Reject</button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("") : "<p>No deposits recorded yet.</p>";
+
+      // 3. ALL WITHDRAWALS LOG
+      const wdEl = document.getElementById("admWithdrawalsList");
+      wdEl.innerHTML = wdEntries.length ? wdEntries.map(([key, w]) => `
+        <div class="req-item">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>${w.userName} (${w.userId})</strong>
+            <span class="badge ${w.status}">${w.status}</span>
+          </div>
+          <div>Amount: <strong style="color:var(--gold)">${w.amount} USDT</strong> • <small>${formatDate(w.timestamp)}</small></div>
+          <div style="font-size:11px; color:var(--muted); word-break:break-all;">
+            To Wallet: <span style="color:#e2e8f0; font-family:monospace;">${w.wallet}</span>
+          </div>
+          ${w.status === "pending" ? `
+            <div class="req-actions">
+              <button class="btn green sm" onclick="approveWithdraw('${key}')">Mark Paid</button>
+              <button class="btn red sm" onclick="rejectWithdraw('${key}', '${w.userId}', ${w.amount})">Reject & Refund</button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("") : "<p>No withdrawals recorded yet.</p>";
+    }
+
+    async function adjustUserBalance(targetUid, delta) {
+      const targetUser = await fbGet(`users/${targetUid}`);
+      if (!targetUser) return;
+      const newBal = Math.max(0, Number(((targetUser.usdt || 0) + delta).toFixed(4)));
+      await fbPatch(`users/${targetUid}`, { usdt: newBal });
+      if (targetUid === userId) {
+        userData.usdt = newBal;
+        updateUI();
+      }
+      showToast(`Updated balance to ${newBal} USDT`);
+      loadAdminData();
+    }
+
+    async function approveDeposit(depKey, targetUid, amount) {
+      const targetUser = await fbGet(`users/${targetUid}`);
+      if (targetUser) {
+        const updatedUsdt = Number(((targetUser.usdt || 0) + amount).toFixed(4));
+        await fbPatch(`users/${targetUid}`, { usdt: updatedUsdt });
+        if (targetUid === userId) { userData.usdt = updatedUsdt; updateUI(); }
+
+        // 2-Level Referral Commission
+        if (targetUser.referredBy) {
+          const l1User = await fbGet(`users/${targetUser.referredBy}`);
+          if (l1User) {
+            const l1Comm = Number((amount * CONFIG.l1DepositPercent).toFixed(4));
+            await fbPatch(`users/${targetUser.referredBy}`, {
+              usdt: Number(((l1User.usdt || 0) + l1Comm).toFixed(4)),
+              refEarned: Number(((l1User.refEarned || 0) + l1Comm).toFixed(4))
+            });
+
+            if (l1User.referredBy) {
+              const l2User = await fbGet(`users/${l1User.referredBy}`);
+              if (l2User) {
+                const l2Comm = Number((amount * CONFIG.l2DepositPercent).toFixed(4));
+                await fbPatch(`users/${l1User.referredBy}`, {
+                  usdt: Number(((l2User.usdt || 0) + l2Comm).toFixed(4)),
+                  refEarned: Number(((l2User.refEarned || 0) + l2Comm).toFixed(4))
+                });
+              }
+            }
+          }
+        }
+      }
+      await fbPatch(`deposits/${depKey}`, { status: "approved" });
+      showToast("Deposit approved & commissions paid!");
+      loadAdminData();
+    }
+
+    async function rejectDeposit(depKey) {
+      await fbPatch(`deposits/${depKey}`, { status: "rejected" });
+      showToast("Deposit rejected.");
+      loadAdminData();
+    }
+
+    async function approveWithdraw(wdKey) {
+      await fbPatch(`withdrawals/${wdKey}`, { status: "paid" });
+      showToast("Withdrawal marked as paid!");
+      loadAdminData();
+    }
+
+    async function rejectWithdraw(wdKey, targetUid, amount) {
+      const targetUser = await fbGet(`users/${targetUid}`);
+      if (targetUser) {
+        const refunded = Number(((targetUser.usdt || 0) + amount).toFixed(4));
+        await fbPatch(`users/${targetUid}`, { usdt: refunded });
+        if (targetUid === userId) { userData.usdt = refunded; updateUI(); }
+      }
+      await fbPatch(`withdrawals/${wdKey}`, { status: "rejected" });
+      showToast("Withdrawal rejected & refunded!");
+      loadAdminData();
     }
 
     // NAVIGATION
@@ -375,9 +732,10 @@
       document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
       document.getElementById("tab-" + tabName).classList.add("active");
       btn.classList.add("active");
+      if (tabName === "admin") loadAdminData();
     }
 
-    updateUI();
+    initApp();
   </script>
 </body>
 </html>
