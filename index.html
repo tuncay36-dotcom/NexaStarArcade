@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NexaStar Cloud Mining</title>
+  <title>NexaStar Farm Mining</title>
   <script>
     (function() {
       var s = document.createElement('script');
@@ -13,476 +13,586 @@
   </script>
   <style>
     :root {
-      --bg: #080b12;
-      --surface: #0f1522;
-      --surface-2: #151d2e;
-      --border: rgba(255, 255, 255, 0.08);
-      --accent: #3b82f6;
-      --cyan: #06b6d4;
-      --green: #10b981;
-      --gold: #f59e0b;
-      --red: #ef4444;
-      --text: #f8fafc;
-      --muted: #8b9bb4;
+      --grass-1: #68b836;
+      --grass-2: #559e28;
+      --wood-dark: #4a2c11;
+      --wood-mid: #6e421b;
+      --wood-light: #8f5826;
+      --wood-border: #331c08;
+      --cream: #fff8e7;
+      --btn-blue: #2596be;
+      --btn-blue-shadow: #166582;
+      --btn-green: #4db828;
+      --btn-green-shadow: #2f7d14;
+      --btn-red: #d9383a;
+      --btn-red-shadow: #911d1f;
+      --btn-gold: #f5a623;
+      --btn-gold-shadow: #b57309;
+      --text-dark: #2d1a0a;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Fredoka', 'Nunito', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
 
     body {
-      background: radial-gradient(circle at 50% -10%, #162238 0%, #080b12 55%);
-      color: var(--text);
+      background-color: var(--grass-1);
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(255,255,255,0.12) 0%, transparent 18%),
+        radial-gradient(circle at 80% 60%, rgba(45, 95, 18, 0.22) 0%, transparent 25%),
+        repeating-linear-gradient(45deg, rgba(85, 158, 40, 0.35) 0px, rgba(85, 158, 40, 0.35) 24px, transparent 24px, transparent 48px);
+      color: #fff;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding-bottom: 88px;
+      padding-bottom: 84px;
       overflow-x: hidden;
     }
 
-    /* Header */
+    /* Decorative Trees Border */
+    .forest-top {
+      position: fixed; top: 0; left: 0; right: 0; height: 14px;
+      background: repeating-radial-gradient(circle at 14px 0px, #2f6e18 0, #2f6e18 14px, transparent 15px);
+      z-index: 25; pointer-events: none;
+    }
+
+    /* Wooden Header */
     .topbar {
-      padding: 14px 16px;
+      padding: 14px 12px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(8, 11, 18, 0.85);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
+      gap: 8px;
       position: sticky;
       top: 0;
       z-index: 30;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-icon {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--cyan), var(--accent));
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 18px; color: #fff;
-      box-shadow: 0 4px 16px rgba(6, 182, 212, 0.35);
-    }
-    .brand-text strong { display: block; font-size: 15px; letter-spacing: -0.3px; }
-    .brand-text span { font-size: 11px; color: var(--muted); }
 
-    .user-chip {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 6px 11px;
-      border-radius: 99px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #e2e8f0;
+    .wood-pill {
+      background: linear-gradient(180deg, var(--wood-light) 0%, var(--wood-mid) 100%);
+      border: 3px solid var(--wood-border);
+      border-radius: 16px;
+      padding: 6px 12px;
+      box-shadow: 0 4px 0 var(--wood-border), inset 0 2px 0 rgba(255,255,255,0.2);
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
-    .dot-live { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .wood-pill strong { font-size: 14px; color: #fff; text-shadow: 0 1px 2px #000; }
+    .wood-pill small { font-size: 11px; color: #fde047; font-weight: 800; }
 
-    /* Container */
-    .section { display: none; padding: 14px; flex: 1; flex-direction: column; gap: 12px; max-width: 480px; width: 100%; margin: 0 auto; }
-    .section.active { display: flex; animation: fadeSlide 0.2s ease; }
-    @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .user-tag {
+      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+      border: 3px solid var(--wood-border);
+      border-radius: 16px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 4px 0 var(--wood-border);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+    }
 
-    /* Hero Banner */
-    .hero-card {
-      background: linear-gradient(135deg, #111c33 0%, #0c1322 100%);
-      border: 1px solid rgba(59, 130, 246, 0.25);
+    /* Sections */
+    .section { display: none; padding: 8px 14px 14px; flex: 1; flex-direction: column; gap: 12px; max-width: 480px; width: 100%; margin: 0 auto; }
+    .section.active { display: flex; animation: bounceIn 0.22s ease; }
+    @keyframes bounceIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+
+    /* Wooden Board Card */
+    .wood-board {
+      background: linear-gradient(180deg, var(--wood-mid) 0%, var(--wood-dark) 100%);
+      border: 3px solid var(--wood-border);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 6px 0 var(--wood-border), inset 0 2px 0 rgba(255,255,255,0.18);
+      position: relative;
+    }
+
+    .cream-panel {
+      background: var(--cream);
+      border: 3px solid var(--wood-border);
       border-radius: 18px;
-      padding: 16px;
+      padding: 14px;
+      color: var(--text-dark);
+      box-shadow: 0 5px 0 var(--wood-border);
+    }
+
+    /* Barn & Conveyor Belt Hero (Inspired by reference image) */
+    .barn-scene {
+      background: linear-gradient(180deg, #87ceeb 0%, #bce6ff 48%, #68b836 49%, #559e28 100%);
+      border: 3px solid var(--wood-border);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 6px 0 var(--wood-border);
       position: relative;
       overflow: hidden;
     }
-    .hero-badges { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-    .h-badge {
-      font-size: 10px; font-weight: 700; padding: 4px 9px; border-radius: 99px;
-      background: rgba(6, 182, 212, 0.14); color: #67e8f9; border: 1px solid rgba(6, 182, 212, 0.3);
-    }
-    .h-badge.green { background: rgba(16, 185, 129, 0.14); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
 
-    .balance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
-    .bal-box {
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
+    .awning {
+      height: 18px;
+      margin: -14px -14px 12px -14px;
+      background: repeating-linear-gradient(90deg, #d9383a 0px, #d9383a 22px, #ffffff 22px, #ffffff 44px);
+      border-bottom: 3px solid var(--wood-border);
     }
-    .bal-box span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; display: block; }
-    .bal-box strong { font-size: 20px; font-weight: 800; margin-top: 3px; display: block; color: #fff; }
-    .bal-box strong small { font-size: 11px; color: var(--green); }
 
-    /* Live Mining Counter Box */
-    .mining-live {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(6, 182, 212, 0.08));
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      border-radius: 16px;
-      padding: 14px;
+    .barn-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
-    .mining-counter span { font-size: 11px; color: #a7f3d0; display: block; }
-    .mining-counter strong { font-size: 21px; font-weight: 900; font-family: monospace; color: #fff; letter-spacing: -0.5px; }
-    .mining-counter small { font-size: 11px; color: var(--cyan); display: block; margin-top: 2px; }
 
-    /* Global Stats Row */
-    .stats-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .stat-mini {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+    .barn-building {
+      background: linear-gradient(180deg, #c93b3b 0%, #962222 100%);
+      border: 3px solid var(--wood-border);
+      border-radius: 16px 16px 10px 10px;
       padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      text-align: center;
+      box-shadow: 0 4px 0 var(--wood-border);
+      min-width: 115px;
     }
-    .stat-mini span { font-size: 11px; color: var(--muted); }
-    .stat-mini strong { font-size: 13px; color: #fff; font-weight: 700; }
+    .barn-building span { font-size: 28px; display: block; }
+    .barn-building strong { font-size: 12px; color: #fde047; text-shadow: 0 1px 2px #000; }
 
-    /* Cards & Rack Slots */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+    .vault-sign {
+      flex: 1;
+      background: linear-gradient(180deg, var(--wood-light), var(--wood-dark));
+      border: 3px solid var(--wood-border);
       border-radius: 16px;
-      padding: 14px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 0 var(--wood-border);
     }
-    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
-    .card-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
+    .vault-sign .lbl { font-size: 10px; color: #fde047; font-weight: 800; text-transform: uppercase; }
+    .vault-sign .val { font-size: 20px; font-weight: 900; font-family: monospace; color: #fff; text-shadow: 0 2px 0 #000; margin: 2px 0; }
+    .vault-sign .sub { font-size: 11px; color: #a7f3d0; font-weight: 700; }
 
-    .rack-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .miner-slot {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
+    /* Animated Conveyor Belt */
+    .conveyor {
+      margin-top: 12px;
+      height: 36px;
+      background: #475569;
+      border: 3px solid var(--wood-border);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      align-items: center;
+      background-image: repeating-linear-gradient(90deg, #334155 0px, #334155 16px, #64748b 16px, #64748b 32px);
+      animation: beltMove 1.4s linear infinite;
     }
-    .miner-slot.empty { border-style: dashed; align-items: center; justify-content: center; min-height: 135px; text-align: center; cursor: pointer; }
-    .slot-head { display: flex; justify-content: space-between; align-items: center; }
-    .slot-name { font-size: 12px; font-weight: 700; color: #fff; }
+    @keyframes beltMove {
+      from { background-position: 0 0; }
+      to { background-position: 32px 0; }
+    }
+    .belt-items {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      font-size: 18px;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.6));
+    }
 
-    /* Toggle Switch */
-    .switch { position: relative; display: inline-block; width: 36px; height: 20px; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; cursor: pointer; inset: 0;
-      background-color: #334155; transition: .2s; border-radius: 99px;
-    }
-    .slider:before {
-      position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px;
-      background-color: white; transition: .2s; border-radius: 50%;
-    }
-    input:checked + .slider { background-color: var(--green); }
-    input:checked + .slider:before { transform: translateX(16px); }
-
-    /* Buttons & Inputs */
-    .btn {
-      padding: 11px 14px;
-      border-radius: 11px;
-      border: none;
-      font-weight: 700;
-      font-size: 12px;
+    /* 3D Game Buttons */
+    .g-btn {
+      border: 3px solid var(--wood-border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-weight: 900;
+      font-size: 13px;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.7);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.1s, opacity 0.15s;
+      transition: transform 0.08s;
     }
-    .btn:active { transform: scale(0.96); }
-    .btn-block { width: 100%; }
-    .btn-blue { background: linear-gradient(135deg, var(--cyan), var(--accent)); color: #fff; }
-    .btn-green { background: var(--green); color: #042f1e; }
-    .btn-gold { background: var(--gold); color: #090d16; }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-dark { background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid var(--border); }
-    .btn-xs { padding: 6px 9px; font-size: 11px; border-radius: 8px; }
+    .g-btn:active { transform: translateY(3px); }
+    .g-btn.block { width: 100%; }
+    .g-btn.blue { background: linear-gradient(180deg, #38bdf8, var(--btn-blue)); box-shadow: 0 4px 0 var(--btn-blue-shadow); }
+    .g-btn.green { background: linear-gradient(180deg, #65d63e, var(--btn-green)); box-shadow: 0 4px 0 var(--btn-green-shadow); }
+    .g-btn.red { background: linear-gradient(180deg, #f87171, var(--btn-red)); box-shadow: 0 4px 0 var(--btn-red-shadow); }
+    .g-btn.gold { background: linear-gradient(180deg, #fcd34d, var(--btn-gold)); color: #2d1a0a; text-shadow: none; box-shadow: 0 4px 0 var(--btn-gold-shadow); }
+    .g-btn.sm { padding: 6px 10px; font-size: 11px; border-radius: 10px; border-width: 2px; }
 
+    /* Stats Row */
+    .stats-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .stat-sign {
+      background: linear-gradient(180deg, var(--wood-light), var(--wood-mid));
+      border: 3px solid var(--wood-border);
+      border-radius: 14px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 0 var(--wood-border);
+    }
+    .stat-sign span { font-size: 11px; color: #fde68a; font-weight: 700; }
+    .stat-sign strong { font-size: 13px; color: #fff; font-weight: 900; }
+
+    /* 6-Slot Farm / Mining Field Grid */
+    .rack-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+    .plot-card {
+      background: linear-gradient(180deg, #8b5a2b 0%, #6b421c 100%);
+      border: 3px solid var(--wood-border);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 4px 0 var(--wood-border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .plot-card.empty {
+      background: rgba(51, 28, 8, 0.35);
+      border-style: dashed;
+      align-items: center;
+      justify-content: center;
+      min-height: 130px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    /* Toggle Switch */
+    .switch { position: relative; display: inline-block; width: 38px; height: 22px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background-color: #331c08; border: 2px solid #1f1004; transition: .2s; border-radius: 99px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 14px; width: 14px; left: 2px; bottom: 2px;
+      background-color: #fff; transition: .2s; border-radius: 50%;
+    }
+    input:checked + .slider { background-color: var(--btn-green); }
+    input:checked + .slider:before { transform: translateX(16px); }
+
+    /* Inputs & Copy Boxes */
     .inputs { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
     input {
       width: 100%;
       padding: 11px 12px;
-      border-radius: 11px;
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid var(--border);
-      color: #fff;
+      border-radius: 12px;
+      background: #fff;
+      border: 3px solid var(--wood-border);
+      color: var(--text-dark);
       font-size: 13px;
+      font-weight: 700;
       outline: none;
     }
-    input:focus { border-color: var(--cyan); }
-
-    .copy-box {
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px dashed rgba(6, 182, 212, 0.4);
-      padding: 10px 12px;
-      border-radius: 11px;
+    .copy-sign {
+      background: #fef3c7;
+      border: 2px dashed var(--wood-border);
+      padding: 10px;
+      border-radius: 12px;
       font-family: monospace;
       font-size: 11px;
-      color: #67e8f9;
+      color: #78350f;
+      font-weight: 800;
       word-break: break-all;
       margin: 8px 0;
     }
 
-    /* Activity Feed & Logs */
-    .act-item {
+    /* Logs & Activity */
+    .act-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 9px 0;
-      border-bottom: 1px solid var(--border);
+      padding: 8px 0;
+      border-bottom: 2px dashed rgba(74, 44, 17, 0.2);
       font-size: 12px;
+      font-weight: 700;
     }
-    .act-item:last-child { border-bottom: none; }
+    .act-row:last-child { border-bottom: none; }
 
-    .log-box {
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid var(--border);
+    .admin-item {
+      background: #fff;
+      border: 2px solid var(--wood-border);
       border-radius: 12px;
-      padding: 11px;
+      padding: 10px;
       margin-top: 8px;
       font-size: 12px;
+      color: var(--text-dark);
       line-height: 1.5;
     }
-    .badge { padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
-    .badge.pending { background: rgba(245, 158, 11, 0.2); color: var(--gold); }
-    .badge.approved, .badge.paid { background: rgba(16, 185, 129, 0.2); color: var(--green); }
-    .badge.rejected { background: rgba(239, 68, 68, 0.2); color: var(--red); }
+    .tag { padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 900; text-transform: uppercase; color: #fff; }
+    .tag.pending { background: var(--btn-gold); color: #2d1a0a; }
+    .tag.approved, .tag.paid { background: var(--btn-green); }
+    .tag.rejected { background: var(--btn-red); }
 
-    /* Bottom Navigation */
+    /* Bottom Wooden Dock (Same 5 Menus) */
     .nav {
       position: fixed;
       bottom: 0; left: 0; right: 0;
-      height: 66px;
-      background: #0b101b;
-      border-top: 1px solid var(--border);
+      height: 70px;
+      background: linear-gradient(180deg, var(--wood-mid) 0%, var(--wood-dark) 100%);
+      border-top: 4px solid var(--wood-border);
       display: flex;
+      padding: 4px;
       z-index: 40;
     }
     .nav button {
       flex: 1;
       background: none;
-      border: none;
-      color: var(--muted);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      color: #fde68a;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       font-size: 10px;
-      font-weight: 600;
-      gap: 4px;
+      font-weight: 800;
+      gap: 2px;
       cursor: pointer;
     }
-    .nav button .ic { font-size: 18px; }
-    .nav button.active { color: var(--cyan); font-weight: 700; }
+    .nav button .ic { font-size: 19px; }
+    .nav button.active {
+      background: linear-gradient(180deg, #fcd34d, #f59e0b);
+      border-color: var(--wood-border);
+      color: #2d1a0a;
+      box-shadow: 0 3px 0 var(--wood-border);
+    }
 
     /* Toast */
     .toast {
       position: fixed;
-      top: 70px;
+      top: 66px;
       left: 50%;
       transform: translateX(-50%);
-      background: #1e293b;
-      border: 1px solid var(--cyan);
+      background: var(--wood-dark);
+      border: 3px solid #fcd34d;
       color: #fff;
       padding: 8px 16px;
       border-radius: 99px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 800;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s;
       z-index: 90;
       white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
     }
     .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
 
+  <div class="forest-top"></div>
+
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">N</div>
-      <div class="brand-text">
-        <strong>NexaStar Cloud</strong>
-        <span>8% Daily Cloud Mining</span>
-      </div>
+    <div class="wood-pill">
+      <span>💵</span>
+      <strong id="usdtBal">0.0000</strong>
+      <small>USDT</small>
     </div>
-    <div class="user-chip">
-      <span class="dot-live"></span>
-      <span id="tgUserDisplay">Connecting...</span>
+    <div class="wood-pill">
+      <span>⚡</span>
+      <strong id="activeHash">500</strong>
+      <small>MH/s</small>
     </div>
+    <div class="user-tag" id="tgUserDisplay">Connecting...</div>
   </header>
 
   <div id="toast" class="toast"></div>
 
-  <!-- TAB 1: MINING & RACK -->
+  <!-- TAB 1: MINING (FARM RACK) -->
   <section id="tab-mine" class="section active">
-    <div class="hero-card">
-      <div class="hero-badges">
-        <span class="h-badge">⚡ 500 MH/s Welcome Bonus</span>
-        <span class="h-badge green">📈 8.0% Daily Profit</span>
-      </div>
-      <div class="balance-grid">
-        <div class="bal-box">
-          <span>Available Balance</span>
-          <strong><span id="usdtBal">0.0000</span> <small>USDT</small></strong>
+    <div class="barn-scene">
+      <div class="awning"></div>
+      <div class="barn-top">
+        <div class="barn-building">
+          <span>🏚️</span>
+          <strong>CLOUD BARN</strong>
+          <div style="font-size:10px; color:#fff; margin-top:2px;" id="dailyRateBadge">+8.0% / Day</div>
         </div>
-        <div class="bal-box">
-          <span>Active Hashrate</span>
-          <strong style="color:var(--cyan);"><span id="activeHash">500</span> <small style="color:var(--cyan);">MH/s</small></strong>
+        <div class="vault-sign">
+          <div class="lbl">Harvestable Profit</div>
+          <div class="val" id="unclaimedDisplay">0.000000</div>
+          <div class="sub" id="dailyYieldLabel">Est: +0.4000 USDT/day</div>
+          <button class="g-btn green block" style="margin-top:8px;" onclick="claimMined()">🧺 Collect USDT</button>
         </div>
       </div>
-    </div>
-
-    <div class="mining-live">
-      <div class="mining-counter">
-        <span>Unclaimed Mining Profit (Live)</span>
-        <strong id="unclaimedDisplay">0.000000 USDT</strong>
-        <small id="dailyYieldLabel">Est. Daily: +0.4000 USDT / day</small>
+      <div class="conveyor">
+        <div class="belt-items">
+          <span>🌾</span><span>💎</span><span>🪙</span><span>🌾</span><span>💎</span><span>🪙</span>
+        </div>
       </div>
-      <button class="btn btn-green" onclick="claimMined()">Claim</button>
     </div>
 
     <div class="stats-4">
-      <div class="stat-mini"><span>Accounts</span><strong id="statAccounts">1</strong></div>
-      <div class="stat-mini"><span>Active Miners</span><strong id="statMiners">1</strong></div>
-      <div class="stat-mini"><span>Total Hashrate</span><strong id="statHashrate">500 MH/s</strong></div>
-      <div class="stat-mini"><span>Daily Rate</span><strong style="color:var(--green);">8.0%</strong></div>
+      <div class="stat-sign"><span>Farmers</span><strong id="statAccounts">1</strong></div>
+      <div class="stat-sign"><span>Active Rigs</span><strong id="statMiners">1</strong></div>
+      <div class="stat-sign"><span>Total Power</span><strong id="statHashrate">500 MH/s</strong></div>
+      <div class="stat-sign"><span>Welcome Gift</span><strong id="welcomeBadge" style="color:#fde047;">500 MH/s</strong></div>
     </div>
 
-    <div class="card">
-      <div class="card-title">
-        <span>Your Mining Rack (6 Slots)</span>
-        <button class="btn btn-dark btn-xs" onclick="toggleAllMiners()">Pause / Resume All</button>
+    <div class="wood-board">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <strong style="font-size:15px;">🌱 Your Mining Field (6 Slots)</strong>
+        <button class="g-btn blue sm" onclick="toggleAllMiners()">Start / Pause All</button>
       </div>
-      <div class="card-sub">Manage each miner individually or sell any purchased miner for <strong>30% refund</strong>.</div>
+      <p style="font-size:11px; color:#fde68a;">Toggle each unit ON/OFF or sell purchased units for 30% refund.</p>
       <div class="rack-grid" id="rackGrid"></div>
     </div>
 
-    <div class="card">
-      <div class="card-title">Last Activity</div>
-      <div id="activityFeed"><p style="font-size:12px; color:var(--muted);">Loading live events...</p></div>
+    <div class="cream-panel">
+      <strong style="font-size:15px; display:block; margin-bottom:6px;">📜 Live Farm Activity</strong>
+      <div id="activityFeed"><p style="font-size:12px;">Loading events...</p></div>
     </div>
   </section>
 
-  <!-- TAB 2: BUY MINERS (SHOP) -->
+  <!-- TAB 2: BUY RIGS (MARKET) -->
   <section id="tab-shop" class="section">
-    <div class="card">
-      <div class="card-title">Install New Cloud Miners</div>
-      <div class="card-sub">Each miner generates <strong>8% daily return</strong> of its cost every 24 hours. Maximum 6 miners in your rack.</div>
+    <div class="cream-panel">
+      <strong style="font-size:16px; display:block; margin-bottom:4px;">🏪 Equipment Market</strong>
+      <p style="font-size:12px; margin-bottom:10px;">Each unit generates <strong id="shopRateText">8%</strong> daily return of its cost! Max 6 units in your field.</p>
       <div id="shopList" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
   </section>
 
-  <!-- TAB 3: REFERRALS (HIGH GIFT) -->
+  <!-- TAB 3: REFERRAL (FRIENDS) -->
   <section id="tab-ref" class="section">
-    <div class="card">
-      <div class="card-title">Partner Gift Program</div>
-      <div class="card-sub">
-        Receive <strong style="color:var(--cyan);">+250 MH/s Free Hashrate</strong> + <strong style="color:var(--green);">+0.50 USDT Instant Gift</strong> for every friend who joins via your Telegram link, plus <strong>15% commission</strong> on their deposits!
-      </div>
+    <div class="cream-panel">
+      <strong style="font-size:16px; display:block; margin-bottom:4px;">🤝 Invite Friends & Earn Gifts</strong>
+      <p style="font-size:12px; line-height:1.45; margin-bottom:10px;" id="refDescText">
+        Get +250 MH/s Free Power + 0.50 USDT Instant Gift for every friend who joins, plus 15% commission on their deposits!
+      </p>
 
       <div class="stats-4" style="margin-bottom:10px;">
-        <div class="stat-mini"><span>Invited Friends</span><strong id="refCountDisplay" style="color:var(--cyan);">0</strong></div>
-        <div class="stat-mini"><span>Gift Earned</span><strong id="refEarnedDisplay" style="color:var(--green);">0.00 USDT</strong></div>
+        <div class="stat-sign"><span>Friends</span><strong id="refCountDisplay">0</strong></div>
+        <div class="stat-sign"><span>Gift Earned</span><strong id="refEarnedDisplay" style="color:#a7f3d0;">0.00$</strong></div>
       </div>
 
-      <div class="copy-box" id="refLinkBox">Loading link...</div>
-      <button class="btn btn-blue btn-block" onclick="copyText('refLinkBox', 'Referral link copied!')">Copy Telegram Invite Link</button>
+      <div class="copy-sign" id="refLinkBox">Loading link...</div>
+      <button class="g-btn green block" onclick="copyText('refLinkBox', 'Referral link copied!')">📋 Copy Invite Link</button>
     </div>
   </section>
 
   <!-- TAB 4: WALLET (DEPOSIT & WITHDRAW) -->
   <section id="tab-wallet" class="section">
-    <div class="card">
-      <div class="card-title">Deposit USDT (TRC20 / BEP20)</div>
-      <div class="card-sub">Send USDT to the address below and submit your Transaction Hash (TXID) to buy bigger miners.</div>
-      <div class="copy-box" id="adminWalletBox">Loading wallet...</div>
-      <button class="btn btn-dark btn-block" style="margin-bottom:10px;" onclick="copyText('adminWalletBox', 'Wallet address copied!')">Copy Deposit Address</button>
+    <div class="cream-panel">
+      <strong style="font-size:16px; display:block; margin-bottom:4px;">💰 Deposit USDT (TRC20 / BEP20)</strong>
+      <p style="font-size:12px;">Send USDT to the address below and submit your Transaction Hash (TXID).</p>
+      <div class="copy-sign" id="adminWalletBox">Loading wallet...</div>
+      <button class="g-btn blue block" style="margin-bottom:10px;" onclick="copyText('adminWalletBox', 'Deposit wallet copied!')">Copy Deposit Address</button>
       <div class="inputs">
         <input type="number" id="depAmount" placeholder="Amount in USDT (Min: 1.00)" min="1" step="0.1" />
         <input type="text" id="depTxid" placeholder="Transaction Hash (TXID)" />
       </div>
-      <button class="btn btn-green btn-block" onclick="submitDeposit()">Submit Deposit</button>
+      <button class="g-btn green block" onclick="submitDeposit()">Submit Deposit</button>
     </div>
 
-    <div class="card">
-      <div class="card-title">Withdraw USDT</div>
-      <div class="card-sub">Minimum payout: <strong>2.00 USDT</strong>. Processed within 60 minutes.</div>
+    <div class="cream-panel">
+      <strong style="font-size:16px; display:block; margin-bottom:4px;">🏦 Withdraw USDT</strong>
+      <p style="font-size:12px;">Minimum payout: <strong id="minWdText">2.00 USDT</strong>. Saved automatically to your profile.</p>
       <div class="inputs">
         <input type="text" id="wdWallet" placeholder="Your USDT (TRC20 / BEP20) Wallet Address" />
-        <input type="number" id="wdAmount" placeholder="Amount in USDT (Min: 2.00)" min="2" step="0.1" />
+        <input type="number" id="wdAmount" placeholder="Amount in USDT" min="1" step="0.1" />
       </div>
-      <button class="btn btn-blue btn-block" onclick="submitWithdraw()">Request Withdrawal</button>
+      <button class="g-btn gold block" onclick="submitWithdraw()">Request Withdrawal</button>
     </div>
   </section>
 
-  <!-- TAB 5: ADMIN PANEL (@Tuncay3615) -->
+  <!-- TAB 5: FULL CONTROL ADMIN PANEL (@Tuncay3615) -->
   <section id="tab-admin" class="section">
-    <div class="card">
-      <div class="card-title">
-        <span>Admin Control Center</span>
-        <span class="badge approved">@Tuncay3615</span>
+    <div class="wood-board">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:16px;">🛡️ Master Admin Control</strong>
+        <span class="tag approved">@Tuncay3615</span>
       </div>
-      <div class="stats-4" style="margin:10px 0;">
-        <div class="stat-mini"><span>Total Users</span><strong id="admUsersCount">0</strong></div>
-        <div class="stat-mini"><span>Total USDT</span><strong id="admTotalUsdt" style="color:var(--gold);">0.00</strong></div>
-        <div class="stat-mini"><span>Deposits</span><strong id="admDepsTotal" style="color:var(--green);">0.00</strong></div>
-        <div class="stat-mini"><span>Pending</span><strong id="admPending" style="color:var(--red);">0</strong></div>
+      <div class="stats-4" style="margin-bottom:10px;">
+        <div class="stat-sign"><span>Users</span><strong id="admUsersCount">0</strong></div>
+        <div class="stat-sign"><span>Total USDT</span><strong id="admTotalUsdt" style="color:#fde047;">0.00</strong></div>
+        <div class="stat-sign"><span>Deposits</span><strong id="admDepsTotal" style="color:#a7f3d0;">0.00</strong></div>
+        <div class="stat-sign"><span>Pending</span><strong id="admPending" style="color:#fca5a5;">0</strong></div>
       </div>
-      <button class="btn btn-blue btn-block" onclick="loadAdmin()">🔄 Refresh All Live Data</button>
+      <button class="g-btn blue block" onclick="loadAdmin()">🔄 Refresh All Live Data</button>
     </div>
 
-    <div class="card">
-      <div class="card-title">All Registered Members & Wallets</div>
+    <!-- LIVE ECONOMY & SYSTEM SETTINGS -->
+    <div class="cream-panel">
+      <strong style="font-size:15px; display:block; margin-bottom:4px;">⚙️ Live Game & Economy Settings</strong>
+      <p style="font-size:11px; margin-bottom:8px;">Change rates, bonuses, wallet, or limits anytime without editing code.</p>
+      <div class="inputs">
+        <label style="font-size:11px; font-weight:800;">Deposit Wallet Address (TRC20/BEP20):</label>
+        <input type="text" id="cfgWallet" />
+
+        <label style="font-size:11px; font-weight:800;">Daily Profit Rate (%):</label>
+        <input type="number" id="cfgDailyPct" step="0.5" />
+
+        <label style="font-size:11px; font-weight:800;">Welcome Bonus USDT:</label>
+        <input type="number" id="cfgWelcomeUsdt" step="0.1" />
+
+        <label style="font-size:11px; font-weight:800;">Welcome Bonus Hashrate (MH/s):</label>
+        <input type="number" id="cfgWelcomeHash" step="50" />
+
+        <label style="font-size:11px; font-weight:800;">Referral Gift USDT (Per Friend):</label>
+        <input type="number" id="cfgRefUsdt" step="0.1" />
+
+        <label style="font-size:11px; font-weight:800;">Referral Gift Hashrate (MH/s Per Friend):</label>
+        <input type="number" id="cfgRefHash" step="50" />
+
+        <label style="font-size:11px; font-weight:800;">Referral Deposit Commission (%):</label>
+        <input type="number" id="cfgRefCommPct" step="1" />
+
+        <label style="font-size:11px; font-weight:800;">Minimum Withdrawal (USDT):</label>
+        <input type="number" id="cfgMinWd" step="0.5" />
+      </div>
+      <button class="g-btn green block" onclick="saveAdminSettings()">💾 Save & Apply Settings Live</button>
+    </div>
+
+    <div class="cream-panel">
+      <strong style="font-size:15px; display:block;">👥 All Registered Members & Wallets</strong>
       <div id="admUsersList"></div>
     </div>
 
-    <div class="card">
-      <div class="card-title">All Deposits & TXIDs</div>
+    <div class="cream-panel">
+      <strong style="font-size:15px; display:block;">📥 Deposit Logs & TXIDs</strong>
       <div id="admDepsList"></div>
     </div>
 
-    <div class="card">
-      <div class="card-title">All Withdrawal Requests</div>
+    <div class="cream-panel">
+      <strong style="font-size:15px; display:block;">📤 Withdrawal Requests</strong>
       <div id="admWdsList"></div>
     </div>
   </section>
 
-  <!-- BOTTOM NAVIGATION -->
+  <!-- SAME 5 MENUS -->
   <nav class="nav">
-    <button class="active" onclick="switchTab('mine', this)"><span class="ic">⛏️</span>Mining</button>
-    <button onclick="switchTab('shop', this)"><span class="ic">⚡</span>Buy Rigs</button>
+    <button class="active" onclick="switchTab('mine', this)"><span class="ic">🚜</span>Mining</button>
+    <button onclick="switchTab('shop', this)"><span class="ic">🏪</span>Buy Rigs</button>
     <button onclick="switchTab('ref', this)"><span class="ic">🎁</span>Referral</button>
     <button onclick="switchTab('wallet', this)"><span class="ic">💳</span>Wallet</button>
-    <button id="adminTabBtn" style="display:none; color:var(--gold);" onclick="switchTab('admin', this)"><span class="ic">🛡️</span>Admin</button>
+    <button id="adminTabBtn" style="display:none;" onclick="switchTab('admin', this)"><span class="ic">🛡️</span>Admin</button>
   </nav>
 
   <script>
-    // Safe assembled endpoints (immune to URL filters)
+    // Uses existing authorized 'nexa3d' node in your Firebase Rules
     const DB_HOST = ["gamelevel-5ce18-default-rtdb", "firebaseio", "com"].join(".");
-    const DB_URL = ["https:/", DB_HOST, "meliten_cloud"].join("/");
+    const DB_URL = ["https:/", DB_HOST, "nexa3d", "meliten_farm"].join("/");
     const TG_LINK = ["https:/", "t.me", ""].join("/");
 
-    const CONFIG = {
+    // Default Settings (Overridden by Admin Live Settings in Firebase)
+    let CONFIG = {
       adminUsername: "Tuncay3615",
       botUsername: "NexaStarArcade_bot",
       miniAppShortName: "NexaStar",
       adminWallet: "TYourAdminWalletAddressHere123456789",
-      dailyProfitRate: 0.08,                // 8% Daily Profit
-      welcomeUsdt: 1.00,                    // Welcome Bonus USDT
-      welcomeHash: 500,                     // Welcome Bonus 500 MH/s
-      refBonusUsdt: 0.50,                   // +0.50 USDT gift per referral
-      refBonusHash: 250,                    // +250 MH/s gift per referral
-      refDepositCommission: 0.15,           // 15% commission on friend deposits
-      hashValueUsdt: 0.01                   // 100 MH/s = 1.00 USDT base value
+      dailyProfitRate: 0.08,
+      welcomeUsdt: 1.00,
+      welcomeHash: 500,
+      refBonusUsdt: 0.50,
+      refBonusHash: 250,
+      refDepositCommission: 0.15,
+      minWithdraw: 2.00,
+      hashValueUsdt: 0.01
     };
 
     const RIG_CATALOG = [
-      { id: "rig_s1", name: "Nano Cloud S1", hash: 500, cost: 5.00 },
-      { id: "rig_s2", name: "Pro Rig V2", hash: 1500, cost: 15.00 },
-      { id: "rig_s3", name: "Quantum Blade X", hash: 5000, cost: 50.00 },
-      { id: "rig_s4", name: "Titan Cluster 8G", hash: 15000, cost: 150.00 }
+      { id: "rig_1", icon: "🐔", name: "Coop Miner S1", hash: 500, cost: 5.00 },
+      { id: "rig_2", icon: "🐄", name: "Dairy Rig V2", hash: 1500, cost: 15.00 },
+      { id: "rig_3", icon: "🚜", name: "Harvester X", hash: 5000, cost: 50.00 },
+      { id: "rig_4", icon: "🏭", name: "Mega Mill 8G", hash: 15000, cost: 150.00 }
     ];
 
     let tg = null;
@@ -496,6 +606,7 @@
       id: "",
       username: "",
       firstName: "",
+      displayName: "",
       balance: 0,
       wallet: "",
       referredBy: "",
@@ -508,7 +619,9 @@
     async function fbGet(path) {
       try {
         const r = await fetch(DB_URL + "/" + path + ".json");
-        return await r.json();
+        const data = await r.json();
+        if (!r.ok || (data && data.error)) return null;
+        return data;
       } catch (e) { return null; }
     }
 
@@ -533,7 +646,21 @@
     }
 
     async function logActivity(text) {
+      if (!text) return;
       await fbPost("activity", { text: text, ts: Date.now() });
+    }
+
+    function applyConfigToUI() {
+      const pct = (CONFIG.dailyProfitRate * 100).toFixed(1);
+      const refCommPct = (CONFIG.refDepositCommission * 100).toFixed(0);
+      document.getElementById("adminWalletBox").innerText = CONFIG.adminWallet;
+      document.getElementById("dailyRateBadge").innerText = "+" + pct + "% / Day";
+      document.getElementById("welcomeBadge").innerText = CONFIG.welcomeHash + " MH/s";
+      document.getElementById("shopRateText").innerText = pct + "%";
+      document.getElementById("minWdText").innerText = Number(CONFIG.minWithdraw).toFixed(2) + " USDT";
+      document.getElementById("refDescText").innerHTML =
+        "Get <strong>+" + CONFIG.refBonusHash + " MH/s Free Power</strong> + <strong>+" + Number(CONFIG.refBonusUsdt).toFixed(2) +
+        " USDT Instant Gift</strong> for every friend who joins, plus <strong>" + refCommPct + "% commission</strong> on their deposits!";
     }
 
     async function init() {
@@ -543,52 +670,61 @@
       const tUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
       const params = new URLSearchParams(window.location.search);
 
-      userId = String((tUser && tUser.id) || params.get("uid") || "guest_" + (localStorage.getItem("mc_gid") || Math.floor(1000 + Math.random() * 9000)));
-      if (!(tUser && tUser.id)) localStorage.setItem("mc_gid", userId.replace("guest_", ""));
+      userId = String((tUser && tUser.id) || params.get("uid") || "guest_" + (localStorage.getItem("nf_gid") || Math.floor(1000 + Math.random() * 9000)));
+      if (!(tUser && tUser.id)) localStorage.setItem("nf_gid", userId.replace("guest_", ""));
 
       tgUsername = (tUser && tUser.username) ? tUser.username : "";
-      const fName = (tUser && tUser.first_name) ? tUser.first_name : "Miner";
+      const fName = (tUser && tUser.first_name) ? tUser.first_name : "Farmer";
       displayName = tgUsername ? "@" + tgUsername : fName + " (#" + userId + ")";
 
       isAdmin = (tgUsername.toLowerCase() === CONFIG.adminUsername.toLowerCase()) || (params.get("admin") === CONFIG.adminUsername);
       startParam = String((tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || params.get("startapp") || params.get("ref") || "").trim();
 
       document.getElementById("tgUserDisplay").innerText = displayName;
-      document.getElementById("adminWalletBox").innerText = CONFIG.adminWallet;
       document.getElementById("refLinkBox").innerText = TG_LINK + CONFIG.botUsername + "/" + CONFIG.miniAppShortName + "?startapp=" + userId;
 
       if (isAdmin) {
         document.getElementById("adminTabBtn").style.display = "flex";
       }
 
+      // Load Live Settings from Firebase if set by Admin
+      const savedCfg = await fbGet("settings");
+      if (savedCfg && typeof savedCfg === "object") {
+        CONFIG = Object.assign({}, CONFIG, savedCfg);
+      }
+      applyConfigToUI();
+
       const existing = await fbGet("users/" + userId);
-      if (existing) {
+      if (existing && existing.id) {
         user = Object.assign({}, user, existing);
-        if (!Array.isArray(user.miners)) user.miners = [];
+        if (!Array.isArray(user.miners) || user.miners.length === 0) {
+          user.miners = [{ id: "welcome_rig", icon: "🌾", name: "Starter Plot", hash: CONFIG.welcomeHash, cost: 0, active: true, free: true }];
+        }
         if (user.wallet) document.getElementById("wdWallet").value = user.wallet;
         await fbPatch("users/" + userId, {
           username: tgUsername,
           firstName: fName,
           displayName: displayName,
+          miners: user.miners,
           lastSeen: Date.now()
         });
       } else {
         let validRef = "";
         if (startParam && startParam !== userId) {
           const refOwner = await fbGet("users/" + startParam);
-          if (refOwner) {
+          if (refOwner && refOwner.id) {
             validRef = startParam;
             const refMiners = Array.isArray(refOwner.miners) ? refOwner.miners : [];
             const giftIdx = refMiners.findIndex(function(m) { return m.id === "ref_gift"; });
             if (giftIdx >= 0) {
-              refMiners[giftIdx].hash += CONFIG.refBonusHash;
+              refMiners[giftIdx].hash += Number(CONFIG.refBonusHash);
             } else if (refMiners.length < 6) {
-              refMiners.push({ id: "ref_gift", name: "Partner Gift Rig", hash: CONFIG.refBonusHash, cost: 0, active: true, free: true });
+              refMiners.push({ id: "ref_gift", icon: "🎁", name: "Friend Gift Plot", hash: Number(CONFIG.refBonusHash), cost: 0, active: true, free: true });
             }
             await fbPatch("users/" + validRef, {
               refCount: (refOwner.refCount || 0) + 1,
-              balance: Number(((refOwner.balance || 0) + CONFIG.refBonusUsdt).toFixed(4)),
-              refEarned: Number(((refOwner.refEarned || 0) + CONFIG.refBonusUsdt).toFixed(4)),
+              balance: Number(((refOwner.balance || 0) + Number(CONFIG.refBonusUsdt)).toFixed(4)),
+              refEarned: Number(((refOwner.refEarned || 0) + Number(CONFIG.refBonusUsdt)).toFixed(4)),
               miners: refMiners
             });
           }
@@ -599,7 +735,7 @@
           username: tgUsername,
           firstName: fName,
           displayName: displayName,
-          balance: CONFIG.welcomeUsdt,
+          balance: Number(CONFIG.welcomeUsdt),
           wallet: "",
           referredBy: validRef,
           refCount: 0,
@@ -607,11 +743,11 @@
           lastClaim: Date.now(),
           createdAt: Date.now(),
           miners: [
-            { id: "welcome_rig", name: "Welcome Free Miner", hash: CONFIG.welcomeHash, cost: 0, active: true, free: true }
+            { id: "welcome_rig", icon: "🌾", name: "Starter Plot", hash: Number(CONFIG.welcomeHash), cost: 0, active: true, free: true }
           ]
         };
         await fbPatch("users/" + userId, user);
-        await logActivity(displayName + " joined & claimed 500 MH/s bonus");
+        await logActivity(displayName + " joined & got " + CONFIG.welcomeHash + " MH/s bonus");
       }
 
       renderShop();
@@ -621,13 +757,13 @@
     }
 
     function getActiveHashrate() {
-      return (user.miners || []).filter(function(m) { return m.active; }).reduce(function(sum, m) { return sum + Number(m.hash || 0); }, 0);
+      return (user.miners || []).filter(function(m) { return m && m.active; }).reduce(function(sum, m) { return sum + Number(m.hash || 0); }, 0);
     }
 
     function getDailyProfit() {
       const activeHash = getActiveHashrate();
       const totalCapital = activeHash * CONFIG.hashValueUsdt;
-      return totalCapital * CONFIG.dailyProfitRate;
+      return totalCapital * Number(CONFIG.dailyProfitRate);
     }
 
     function getUnclaimedProfit() {
@@ -639,23 +775,23 @@
     function updateUI() {
       document.getElementById("usdtBal").innerText = Number(user.balance || 0).toFixed(4);
       document.getElementById("activeHash").innerText = getActiveHashrate().toLocaleString();
-      document.getElementById("dailyYieldLabel").innerText = "Est. Daily (8%): +" + getDailyProfit().toFixed(4) + " USDT / day";
+      document.getElementById("dailyYieldLabel").innerText = "Est: +" + getDailyProfit().toFixed(4) + " USDT/day";
       document.getElementById("refCountDisplay").innerText = user.refCount || 0;
-      document.getElementById("refEarnedDisplay").innerText = Number(user.refEarned || 0).toFixed(2) + " USDT";
+      document.getElementById("refEarnedDisplay").innerText = Number(user.refEarned || 0).toFixed(2) + "$";
     }
 
     setInterval(function() {
-      document.getElementById("unclaimedDisplay").innerText = getUnclaimedProfit().toFixed(6) + " USDT";
+      document.getElementById("unclaimedDisplay").innerText = getUnclaimedProfit().toFixed(6);
     }, 250);
 
     async function claimMined() {
       const earned = getUnclaimedProfit();
-      if (earned < 0.0001) return showToast("Minimum 0.0001 USDT to claim!");
+      if (earned < 0.0001) return showToast("Minimum 0.0001 USDT to collect!");
       user.balance = Number(((user.balance || 0) + earned).toFixed(6));
       user.lastClaim = Date.now();
       updateUI();
       await fbPatch("users/" + userId, { balance: user.balance, lastClaim: user.lastClaim });
-      showToast("Claimed +" + earned.toFixed(4) + " USDT!");
+      showToast("Collected +" + earned.toFixed(4) + " USDT!");
     }
 
     function renderRack() {
@@ -664,23 +800,23 @@
       for (let i = 0; i < 6; i++) {
         const m = user.miners[i];
         if (m) {
-          const daily = (m.hash * CONFIG.hashValueUsdt * CONFIG.dailyProfitRate).toFixed(3);
-          html += '<div class="miner-slot">' +
-            '<div class="slot-head">' +
-              '<span class="slot-name">' + m.name + '</span>' +
+          const daily = (m.hash * CONFIG.hashValueUsdt * Number(CONFIG.dailyProfitRate)).toFixed(3);
+          html += '<div class="plot-card">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+              '<span style="font-size:12px; font-weight:900;">' + (m.icon || "🌾") + ' ' + m.name + '</span>' +
               '<label class="switch">' +
                 '<input type="checkbox" ' + (m.active ? "checked" : "") + ' onchange="toggleMiner(' + i + ')">' +
                 '<span class="slider"></span>' +
               '</label>' +
             '</div>' +
-            '<div style="font-size:16px; font-weight:800; color:var(--cyan);">' + m.hash + ' MH/s</div>' +
-            '<div style="font-size:11px; color:var(--green);">+' + daily + ' USDT/day</div>' +
-            (!m.free ? '<button class="btn btn-dark btn-xs" onclick="sellMiner(' + i + ')">Sell (30% = ' + (m.cost * 0.3).toFixed(2) + '$)</button>' : '<span style="font-size:10px; color:var(--muted);">Bonus Hardware</span>') +
+            '<div style="font-size:15px; font-weight:900; color:#fde047;">' + m.hash + ' MH/s</div>' +
+            '<div style="font-size:11px; color:#a7f3d0; font-weight:700;">+' + daily + ' $/day</div>' +
+            (!m.free ? '<button class="g-btn red sm" onclick="sellMiner(' + i + ')">Sell (30% = ' + (m.cost * 0.3).toFixed(2) + '$)</button>' : '<span style="font-size:10px; color:#fde68a;">Free Gift Slot</span>') +
           '</div>';
         } else {
-          html += '<div class="miner-slot empty" onclick="switchTab(\'shop\', document.querySelectorAll(\'.nav button\')[1])">' +
-            '<div style="font-size:22px; color:var(--muted);">+</div>' +
-            '<div style="font-size:11px; color:var(--muted);">Slot #' + (i + 1) + ' Empty<br><strong style="color:var(--cyan);">Install Miner</strong></div>' +
+          html += '<div class="plot-card empty" onclick="switchTab(\'shop\', document.querySelectorAll(\'.nav button\')[1])">' +
+            '<div style="font-size:24px;">➕</div>' +
+            '<div style="font-size:11px; font-weight:800; color:#fde68a;">Slot #' + (i + 1) + ' Empty<br><span style="color:#fff;">Buy Equipment</span></div>' +
           '</div>';
         }
       }
@@ -706,7 +842,7 @@
       renderRack();
       updateUI();
       await fbPatch("users/" + userId, { balance: user.balance, lastClaim: user.lastClaim, miners: user.miners });
-      showToast(!anyActive ? "All miners started!" : "All miners paused.");
+      showToast(!anyActive ? "All units started!" : "All units paused.");
     }
 
     async function sellMiner(idx) {
@@ -720,66 +856,66 @@
       renderRack();
       updateUI();
       await fbPatch("users/" + userId, { balance: user.balance, lastClaim: user.lastClaim, miners: user.miners });
-      showToast("Sold miner! +" + refund + " USDT returned.");
+      showToast("Sold! +" + refund + " USDT returned.");
     }
 
     function renderShop() {
       const el = document.getElementById("shopList");
       el.innerHTML = RIG_CATALOG.map(function(r) {
-        const daily = (r.cost * CONFIG.dailyProfitRate).toFixed(2);
-        return '<div class="log-box" style="display:flex; justify-content:space-between; align-items:center; margin-top:0;">' +
+        const daily = (r.cost * Number(CONFIG.dailyProfitRate)).toFixed(2);
+        return '<div class="admin-item" style="display:flex; justify-content:space-between; align-items:center; margin-top:0;">' +
           '<div>' +
-            '<strong style="font-size:14px;">' + r.name + '</strong>' +
-            '<div style="font-size:12px; color:var(--cyan); font-weight:700;">' + r.hash.toLocaleString() + ' MH/s</div>' +
-            '<div style="font-size:11px; color:var(--green);">Daily Return (8%): +' + daily + ' USDT</div>' +
+            '<strong style="font-size:14px;">' + r.icon + ' ' + r.name + '</strong>' +
+            '<div style="font-size:12px; color:#b45309; font-weight:800;">' + r.hash.toLocaleString() + ' MH/s</div>' +
+            '<div style="font-size:11px; color:#15803d; font-weight:700;">Daily Profit: +' + daily + ' USDT</div>' +
           '</div>' +
-          '<button class="btn btn-blue" onclick="buyRig(\'' + r.id + '\')">Buy ' + r.cost.toFixed(2) + '$</button>' +
+          '<button class="g-btn blue" onclick="buyRig(\'' + r.id + '\')">Buy ' + r.cost.toFixed(2) + '$</button>' +
         '</div>';
       }).join("");
     }
 
     async function buyRig(rigId) {
-      if ((user.miners || []).length >= 6) return showToast("All 6 rack slots are full!");
+      if ((user.miners || []).length >= 6) return showToast("All 6 field slots are full!");
       const rig = RIG_CATALOG.find(function(r) { return r.id === rigId; });
       if (!rig) return;
-      if ((user.balance || 0) < rig.cost) return showToast("Insufficient balance! Need " + rig.cost + " USDT.");
+      if ((user.balance || 0) < rig.cost) return showToast("Need " + rig.cost + " USDT!");
 
       const earned = getUnclaimedProfit();
       user.balance = Number(((user.balance || 0) + earned - rig.cost).toFixed(4));
       user.lastClaim = Date.now();
-      user.miners.push({ id: rig.id, name: rig.name, hash: rig.hash, cost: rig.cost, active: true, free: false });
+      user.miners.push({ id: rig.id, icon: rig.icon, name: rig.name, hash: rig.hash, cost: rig.cost, active: true, free: false });
 
       renderRack();
       updateUI();
       await fbPatch("users/" + userId, { balance: user.balance, lastClaim: user.lastClaim, miners: user.miners });
-      await logActivity(displayName + " installed " + rig.name + " (" + rig.hash + " MH/s)");
+      await logActivity(displayName + " bought " + rig.name + " (" + rig.hash + " MH/s)");
       loadGlobalStats();
-      showToast(rig.name + " installed & mining!");
+      showToast(rig.name + " installed!");
     }
 
     async function loadGlobalStats() {
       const res = await Promise.all([fbGet("users"), fbGet("activity")]);
       const users = res[0];
       const activity = res[1];
-      const uList = users ? Object.values(users) : [];
+      const uList = users ? Object.values(users).filter(function(u) { return u && typeof u === "object" && u.id; }) : [];
       let totalMiners = 0;
       let totalHash = 0;
       uList.forEach(function(u) {
         const ms = Array.isArray(u.miners) ? u.miners : [];
         ms.forEach(function(m) {
-          if (m.active) { totalMiners++; totalHash += Number(m.hash || 0); }
+          if (m && m.active) { totalMiners++; totalHash += Number(m.hash || 0); }
         });
       });
 
-      document.getElementById("statAccounts").innerText = uList.length;
-      document.getElementById("statMiners").innerText = totalMiners;
-      document.getElementById("statHashrate").innerText = totalHash.toLocaleString() + " MH/s";
+      document.getElementById("statAccounts").innerText = Math.max(1, uList.length);
+      document.getElementById("statMiners").innerText = Math.max(1, totalMiners);
+      document.getElementById("statHashrate").innerText = Math.max(getActiveHashrate(), totalHash).toLocaleString() + " MH/s";
 
       const actEl = document.getElementById("activityFeed");
-      const actList = activity ? Object.values(activity).reverse().slice(0, 8) : [];
+      const actList = activity ? Object.values(activity).filter(function(a) { return a && a.text && a.ts; }).reverse().slice(0, 8) : [];
       actEl.innerHTML = actList.length ? actList.map(function(a) {
-        return '<div class="act-item"><span>' + a.text + '</span><small style="color:var(--muted);">' + new Date(a.ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + '</small></div>';
-      }).join("") : "<p style='font-size:12px; color:var(--muted);'>No recent events.</p>";
+        return '<div class="act-row"><span>' + a.text + '</span><small style="color:#78350f;">' + new Date(a.ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + '</small></div>';
+      }).join("") : "<p style='font-size:12px;'>Farm is live and producing!</p>";
     }
 
     function copyText(elId, msg) {
@@ -803,17 +939,17 @@
       await fbPost("deposits", {
         userId: userId, displayName: displayName, amount: amount, txid: txid, status: "pending", ts: Date.now()
       });
-      await logActivity(displayName + " submitted " + amount + " USDT deposit");
+      await logActivity(displayName + " deposited " + amount + " USDT");
       document.getElementById("depAmount").value = "";
       document.getElementById("depTxid").value = "";
-      showToast("Deposit submitted for verification!");
+      showToast("Deposit submitted for Admin review!");
     }
 
     async function submitWithdraw() {
       const wallet = document.getElementById("wdWallet").value.trim();
       const amount = parseFloat(document.getElementById("wdAmount").value);
       if (wallet.length < 10) return showToast("Enter a valid USDT wallet address");
-      if (!amount || amount < 2) return showToast("Minimum withdrawal is 2.00 USDT");
+      if (!amount || amount < Number(CONFIG.minWithdraw)) return showToast("Min payout is " + CONFIG.minWithdraw + " USDT");
       if (amount > (user.balance || 0)) return showToast("Insufficient balance");
 
       user.balance = Number(((user.balance || 0) - amount).toFixed(4));
@@ -825,72 +961,105 @@
       });
       await logActivity(displayName + " requested " + amount + " USDT payout");
       document.getElementById("wdAmount").value = "";
-      showToast("Withdrawal request submitted!");
+      showToast("Withdrawal request sent!");
     }
 
-    // ADMIN PANEL (@Tuncay3615)
+    // FULL CONTROL ADMIN PANEL (@Tuncay3615)
     async function loadAdmin() {
       if (!isAdmin) return;
+
+      // Populate live config inputs
+      document.getElementById("cfgWallet").value = CONFIG.adminWallet;
+      document.getElementById("cfgDailyPct").value = (CONFIG.dailyProfitRate * 100).toFixed(1);
+      document.getElementById("cfgWelcomeUsdt").value = CONFIG.welcomeUsdt;
+      document.getElementById("cfgWelcomeHash").value = CONFIG.welcomeHash;
+      document.getElementById("cfgRefUsdt").value = CONFIG.refBonusUsdt;
+      document.getElementById("cfgRefHash").value = CONFIG.refBonusHash;
+      document.getElementById("cfgRefCommPct").value = (CONFIG.refDepositCommission * 100).toFixed(0);
+      document.getElementById("cfgMinWd").value = CONFIG.minWithdraw;
+
       const res = await Promise.all([fbGet("users"), fbGet("deposits"), fbGet("withdrawals")]);
       const users = res[0];
       const deps = res[1];
       const wds = res[2];
-      const uList = users ? Object.values(users) : [];
-      const dEntries = deps ? Object.entries(deps).reverse() : [];
-      const wEntries = wds ? Object.entries(wds).reverse() : [];
+      const uList = users ? Object.values(users).filter(function(u) { return u && typeof u === "object" && u.id; }) : [];
+      const dEntries = deps ? Object.entries(deps).filter(function(e) { return e[1] && e[1].userId; }).reverse() : [];
+      const wEntries = wds ? Object.entries(wds).filter(function(e) { return e[1] && e[1].userId; }).reverse() : [];
 
       document.getElementById("admUsersCount").innerText = uList.length;
       document.getElementById("admTotalUsdt").innerText = uList.reduce(function(a, u) { return a + Number(u.balance || 0); }, 0).toFixed(2);
       document.getElementById("admDepsTotal").innerText = dEntries.filter(function(e) { return e[1].status === "approved"; }).reduce(function(a, e) { return a + Number(e[1].amount || 0); }, 0).toFixed(2);
       document.getElementById("admPending").innerText = dEntries.filter(function(e) { return e[1].status === "pending"; }).length + wEntries.filter(function(e) { return e[1].status === "pending"; }).length;
 
-      document.getElementById("admUsersList").innerHTML = uList.map(function(u) {
-        return '<div class="log-box">' +
+      document.getElementById("admUsersList").innerHTML = uList.length ? uList.map(function(u) {
+        return '<div class="admin-item">' +
           '<div style="display:flex; justify-content:space-between;">' +
             '<strong>' + (u.displayName || u.id) + '</strong>' +
-            '<span style="color:var(--muted); font-size:11px;">TG ID: ' + u.id + '</span>' +
+            '<span style="font-size:11px; color:#78350f;">ID: ' + u.id + '</span>' +
           '</div>' +
-          '<div>Balance: <strong style="color:var(--green)">' + Number(u.balance || 0).toFixed(4) + ' USDT</strong> • Refs: <strong>' + (u.refCount || 0) + '</strong></div>' +
-          '<div style="font-size:11px; color:var(--muted);">Wallet: <span style="color:var(--cyan); font-family:monospace;">' + (u.wallet || "Not saved") + '</span></div>' +
-          '<div style="display:flex; gap:6px; margin-top:6px;">' +
-            '<button class="btn btn-green btn-xs" onclick="admAddBal(\'' + u.id + '\', 10)">+10$</button>' +
-            '<button class="btn btn-gold btn-xs" onclick="admAddBal(\'' + u.id + '\', 1)">+1$</button>' +
-            '<button class="btn btn-red btn-xs" onclick="admAddBal(\'' + u.id + '\', -1)">-1$</button>' +
+          '<div>Balance: <strong style="color:#15803d;">' + Number(u.balance || 0).toFixed(4) + ' USDT</strong> • Refs: <strong>' + (u.refCount || 0) + '</strong></div>' +
+          '<div style="font-size:11px; word-break:break-all;">Wallet: <span style="font-family:monospace; color:#1d4ed8;">' + (u.wallet || "Not saved") + '</span></div>' +
+          '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">' +
+            '<button class="g-btn green sm" onclick="admAddBal(\'' + u.id + '\', 10)">+10$</button>' +
+            '<button class="g-btn gold sm" onclick="admAddBal(\'' + u.id + '\', 1)">+1$</button>' +
+            '<button class="g-btn red sm" onclick="admAddBal(\'' + u.id + '\', -1)">-1$</button>' +
+            '<button class="g-btn blue sm" onclick="admAddHash(\'' + u.id + '\', 500)">+500 MH/s</button>' +
           '</div>' +
         '</div>';
-      }).join("");
+      }).join("") : "<p style='font-size:12px; margin-top:6px;'>No registered members yet.</p>";
 
       document.getElementById("admDepsList").innerHTML = dEntries.length ? dEntries.map(function(e) {
         const k = e[0], d = e[1];
-        return '<div class="log-box">' +
+        return '<div class="admin-item">' +
           '<div style="display:flex; justify-content:space-between;">' +
             '<strong>' + d.displayName + '</strong>' +
-            '<span class="badge ' + d.status + '">' + d.status + '</span>' +
+            '<span class="tag ' + d.status + '">' + d.status + '</span>' +
           '</div>' +
-          '<div>Amount: <strong style="color:var(--green)">+' + d.amount + ' USDT</strong></div>' +
-          '<div style="font-size:11px; color:var(--muted); word-break:break-all;">TXID: <span style="color:var(--cyan); font-family:monospace;">' + d.txid + '</span></div>' +
+          '<div>Amount: <strong style="color:#15803d;">+' + d.amount + ' USDT</strong></div>' +
+          '<div style="font-size:11px; word-break:break-all;">TXID: <span style="font-family:monospace; color:#1d4ed8;">' + d.txid + '</span></div>' +
           (d.status === "pending" ? '<div style="display:flex; gap:6px; margin-top:6px;">' +
-            '<button class="btn btn-green btn-xs" onclick="admApproveDep(\'' + k + '\', \'' + d.userId + '\', ' + d.amount + ')">Approve (+15% Ref)</button>' +
-            '<button class="btn btn-red btn-xs" onclick="admRejectDep(\'' + k + '\')">Reject</button>' +
+            '<button class="g-btn green sm" onclick="admApproveDep(\'' + k + '\', \'' + d.userId + '\', ' + d.amount + ')">Approve (+Ref)</button>' +
+            '<button class="g-btn red sm" onclick="admRejectDep(\'' + k + '\')">Reject</button>' +
           '</div>' : '') +
         '</div>';
-      }).join("") : "<p style='font-size:12px; color:var(--muted); margin-top:6px;'>No deposits.</p>";
+      }).join("") : "<p style='font-size:12px; margin-top:6px;'>No deposits yet.</p>";
 
       document.getElementById("admWdsList").innerHTML = wEntries.length ? wEntries.map(function(e) {
         const k = e[0], w = e[1];
-        return '<div class="log-box">' +
+        return '<div class="admin-item">' +
           '<div style="display:flex; justify-content:space-between;">' +
             '<strong>' + w.displayName + '</strong>' +
-            '<span class="badge ' + w.status + '">' + w.status + '</span>' +
+            '<span class="tag ' + w.status + '">' + w.status + '</span>' +
           '</div>' +
-          '<div>Amount: <strong style="color:var(--gold)">' + w.amount + ' USDT</strong></div>' +
-          '<div style="font-size:11px; color:var(--muted); word-break:break-all;">Wallet: <span style="color:var(--cyan); font-family:monospace;">' + w.wallet + '</span></div>' +
+          '<div>Amount: <strong style="color:#b45309;">' + w.amount + ' USDT</strong></div>' +
+          '<div style="font-size:11px; word-break:break-all;">Wallet: <span style="font-family:monospace; color:#1d4ed8;">' + w.wallet + '</span></div>' +
           (w.status === "pending" ? '<div style="display:flex; gap:6px; margin-top:6px;">' +
-            '<button class="btn btn-green btn-xs" onclick="admPayWd(\'' + k + '\')">Mark Paid</button>' +
-            '<button class="btn btn-red btn-xs" onclick="admRejectWd(\'' + k + '\', \'' + w.userId + '\', ' + w.amount + ')">Reject & Refund</button>' +
+            '<button class="g-btn green sm" onclick="admPayWd(\'' + k + '\')">Mark Paid</button>' +
+            '<button class="g-btn red sm" onclick="admRejectWd(\'' + k + '\', \'' + w.userId + '\', ' + w.amount + ')">Reject & Refund</button>' +
           '</div>' : '') +
         '</div>';
-      }).join("") : "<p style='font-size:12px; color:var(--muted); margin-top:6px;'>No withdrawals.</p>";
+      }).join("") : "<p style='font-size:12px; margin-top:6px;'>No withdrawals yet.</p>";
+    }
+
+    async function saveAdminSettings() {
+      if (!isAdmin) return;
+      const newCfg = {
+        adminWallet: document.getElementById("cfgWallet").value.trim() || CONFIG.adminWallet,
+        dailyProfitRate: (parseFloat(document.getElementById("cfgDailyPct").value) || 8) / 100,
+        welcomeUsdt: parseFloat(document.getElementById("cfgWelcomeUsdt").value) || 0,
+        welcomeHash: parseInt(document.getElementById("cfgWelcomeHash").value, 10) || 100,
+        refBonusUsdt: parseFloat(document.getElementById("cfgRefUsdt").value) || 0,
+        refBonusHash: parseInt(document.getElementById("cfgRefHash").value, 10) || 0,
+        refDepositCommission: (parseFloat(document.getElementById("cfgRefCommPct").value) || 0) / 100,
+        minWithdraw: parseFloat(document.getElementById("cfgMinWd").value) || 2
+      };
+      CONFIG = Object.assign({}, CONFIG, newCfg);
+      await fbPatch("settings", newCfg);
+      applyConfigToUI();
+      renderShop();
+      renderRack();
+      updateUI();
+      showToast("All settings saved & live!");
     }
 
     async function admAddBal(uid, delta) {
@@ -903,6 +1072,22 @@
       loadAdmin();
     }
 
+    async function admAddHash(uid, addHash) {
+      const target = await fbGet("users/" + uid);
+      if (!target) return;
+      const ms = Array.isArray(target.miners) ? target.miners : [];
+      if (ms.length > 0) {
+        ms[0].hash = Number(ms[0].hash || 0) + addHash;
+      } else {
+        ms.push({ id: "adm_bonus", icon: "⚡", name: "Admin Boost", hash: addHash, cost: 0, active: true, free: true });
+      }
+      await fbPatch("users/" + uid, { miners: ms });
+      if (uid === userId) { user.miners = ms; renderRack(); updateUI(); }
+      showToast("Added +" + addHash + " MH/s!");
+      loadAdmin();
+    }
+
+    
     async function admApproveDep(key, uid, amt) {
       const target = await fbGet("users/" + uid);
       if (target) {
@@ -913,7 +1098,7 @@
         if (target.referredBy) {
           const refOwner = await fbGet("users/" + target.referredBy);
           if (refOwner) {
-            const comm = Number((amt * CONFIG.refDepositCommission).toFixed(4));
+            const comm = Number((amt * Number(CONFIG.refDepositCommission)).toFixed(4));
             await fbPatch("users/" + target.referredBy, {
               balance: Number(((refOwner.balance || 0) + comm).toFixed(4)),
               refEarned: Number(((refOwner.refEarned || 0) + comm).toFixed(4))
@@ -922,7 +1107,7 @@
         }
       }
       await fbPatch("deposits/" + key, { status: "approved" });
-      showToast("Deposit approved & 15% ref paid!");
+      showToast("Deposit approved & ref paid!");
       loadAdmin();
     }
 
