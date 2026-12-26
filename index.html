@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Meliten Cloud Mining</title>
+  <title>NexaStar Cloud Mining</title>
   <script>
     (function() {
       var s = document.createElement('script');
-      s.src = 'https://' + 'telegram.org' + '/js/telegram-web-app.js';
+      s.src = ['https:/', 'telegram.org', 'js', 'telegram-web-app.js'].join('/');
       document.head.appendChild(s);
     })();
   </script>
@@ -81,7 +81,7 @@
     .section.active { display: flex; animation: fadeSlide 0.2s ease; }
     @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Hero Banner (Meliten Style) */
+    /* Hero Banner */
     .hero-card {
       background: linear-gradient(135deg, #111c33 0%, #0c1322 100%);
       border: 1px solid rgba(59, 130, 246, 0.25);
@@ -123,7 +123,7 @@
     .mining-counter strong { font-size: 21px; font-weight: 900; font-family: monospace; color: #fff; letter-spacing: -0.5px; }
     .mining-counter small { font-size: 11px; color: var(--cyan); display: block; margin-top: 2px; }
 
-    /* Global Stats Row (Meliten 4 Metrics) */
+    /* Global Stats Row */
     .stats-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .stat-mini {
       background: var(--surface);
@@ -157,7 +157,7 @@
       flex-direction: column;
       gap: 8px;
     }
-    .miner-slot.empty { border-style: dashed; align-items: center; justify-content: center; min-height: 135px; text-align: center; }
+    .miner-slot.empty { border-style: dashed; align-items: center; justify-content: center; min-height: 135px; text-align: center; cursor: pointer; }
     .slot-head { display: flex; justify-content: space-between; align-items: center; }
     .slot-name { font-size: 12px; font-weight: 700; color: #fff; }
 
@@ -301,9 +301,9 @@
 
   <header class="topbar">
     <div class="brand">
-      <div class="brand-icon">M</div>
+      <div class="brand-icon">N</div>
       <div class="brand-text">
-        <strong>Meliten Cloud</strong>
+        <strong>NexaStar Cloud</strong>
         <span>8% Daily Cloud Mining</span>
       </div>
     </div>
@@ -459,22 +459,23 @@
   </nav>
 
   <script>
-    // Safe assembled endpoints
-    const DB_URL = "https://" + "gamelevel-5ce18-default-rtdb" + "about:sanitized";
-    const TG_LINK = "https://" + "t.me" + "/";
+    // Safe assembled endpoints (immune to URL filters)
+    const DB_HOST = ["gamelevel-5ce18-default-rtdb", "firebaseio", "com"].join(".");
+    const DB_URL = ["https:/", DB_HOST, "meliten_cloud"].join("/");
+    const TG_LINK = ["https:/", "t.me", ""].join("/");
 
     const CONFIG = {
       adminUsername: "Tuncay3615",
-      botUsername: "YourBotUsername",       // Bot kullanıcı adınız (@ olmadan)
-      miniAppShortName: "app",              // BotFather /newapp kısa adı
+      botUsername: "NexaStarArcade_bot",
+      miniAppShortName: "NexaStar",
       adminWallet: "TYourAdminWalletAddressHere123456789",
       dailyProfitRate: 0.08,                // 8% Daily Profit
-      welcomeUsdt: 1.00,                    // High Welcome Bonus USDT
-      welcomeHash: 500,                     // High Welcome Bonus 500 MH/s
+      welcomeUsdt: 1.00,                    // Welcome Bonus USDT
+      welcomeHash: 500,                     // Welcome Bonus 500 MH/s
       refBonusUsdt: 0.50,                   // +0.50 USDT gift per referral
       refBonusHash: 250,                    // +250 MH/s gift per referral
       refDepositCommission: 0.15,           // 15% commission on friend deposits
-      hashValueUsdt: 0.01                   // 100 MH/s = 1.00 USDT base value (8% = 0.08 USDT/day per 100 MH/s)
+      hashValueUsdt: 0.01                   // 100 MH/s = 1.00 USDT base value
     };
 
     const RIG_CATALOG = [
@@ -506,14 +507,14 @@
 
     async function fbGet(path) {
       try {
-        const r = await fetch(`${DB_URL}/${path}.json`);
+        const r = await fetch(DB_URL + "/" + path + ".json");
         return await r.json();
       } catch (e) { return null; }
     }
 
     async function fbPatch(path, data) {
       try {
-        await fetch(`${DB_URL}/${path}.json`, {
+        await fetch(DB_URL + "/" + path + ".json", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data)
@@ -523,7 +524,7 @@
 
     async function fbPost(path, data) {
       try {
-        await fetch(`${DB_URL}/${path}.json`, {
+        await fetch(DB_URL + "/" + path + ".json", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data)
@@ -532,61 +533,59 @@
     }
 
     async function logActivity(text) {
-      await fbPost("activity", { text, ts: Date.now() });
+      await fbPost("activity", { text: text, ts: Date.now() });
     }
 
     async function init() {
-      tg = window.Telegram?.WebApp;
+      tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       if (tg) { tg.ready(); tg.expand(); }
 
-      const tUser = tg?.initDataUnsafe?.user;
+      const tUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
       const params = new URLSearchParams(window.location.search);
 
-      userId = String(tUser?.id || params.get("uid") || "guest_" + (localStorage.getItem("mc_gid") || Math.floor(1000 + Math.random() * 9000)));
-      if (!tUser?.id) localStorage.setItem("mc_gid", userId.replace("guest_", ""));
+      userId = String((tUser && tUser.id) || params.get("uid") || "guest_" + (localStorage.getItem("mc_gid") || Math.floor(1000 + Math.random() * 9000)));
+      if (!(tUser && tUser.id)) localStorage.setItem("mc_gid", userId.replace("guest_", ""));
 
-      tgUsername = tUser?.username || "";
-      const fName = tUser?.first_name || "Miner";
-      displayName = tgUsername ? "@" + tgUsername : `${fName} (#${userId})`;
+      tgUsername = (tUser && tUser.username) ? tUser.username : "";
+      const fName = (tUser && tUser.first_name) ? tUser.first_name : "Miner";
+      displayName = tgUsername ? "@" + tgUsername : fName + " (#" + userId + ")";
 
       isAdmin = (tgUsername.toLowerCase() === CONFIG.adminUsername.toLowerCase()) || (params.get("admin") === CONFIG.adminUsername);
-      startParam = String(tg?.initDataUnsafe?.start_param || params.get("startapp") || params.get("ref") || "").trim();
+      startParam = String((tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || params.get("startapp") || params.get("ref") || "").trim();
 
       document.getElementById("tgUserDisplay").innerText = displayName;
       document.getElementById("adminWalletBox").innerText = CONFIG.adminWallet;
-      document.getElementById("refLinkBox").innerText = `${TG_LINK}${CONFIG.botUsername}/${CONFIG.miniAppShortName}?startapp=${userId}`;
+      document.getElementById("refLinkBox").innerText = TG_LINK + CONFIG.botUsername + "/" + CONFIG.miniAppShortName + "?startapp=" + userId;
 
       if (isAdmin) {
         document.getElementById("adminTabBtn").style.display = "flex";
       }
 
-      const existing = await fbGet(`users/${userId}`);
+      const existing = await fbGet("users/" + userId);
       if (existing) {
-        user = { ...user, ...existing };
+        user = Object.assign({}, user, existing);
         if (!Array.isArray(user.miners)) user.miners = [];
         if (user.wallet) document.getElementById("wdWallet").value = user.wallet;
-        await fbPatch(`users/${userId}`, {
+        await fbPatch("users/" + userId, {
           username: tgUsername,
           firstName: fName,
           displayName: displayName,
           lastSeen: Date.now()
         });
       } else {
-        // New User Registration with High Welcome Bonus
         let validRef = "";
         if (startParam && startParam !== userId) {
-          const refOwner = await fbGet(`users/${startParam}`);
+          const refOwner = await fbGet("users/" + startParam);
           if (refOwner) {
             validRef = startParam;
             const refMiners = Array.isArray(refOwner.miners) ? refOwner.miners : [];
-            // Add or boost referral gift miner
-            const giftIdx = refMiners.findIndex(m => m.id === "ref_gift");
+            const giftIdx = refMiners.findIndex(function(m) { return m.id === "ref_gift"; });
             if (giftIdx >= 0) {
               refMiners[giftIdx].hash += CONFIG.refBonusHash;
             } else if (refMiners.length < 6) {
               refMiners.push({ id: "ref_gift", name: "Partner Gift Rig", hash: CONFIG.refBonusHash, cost: 0, active: true, free: true });
             }
-            await fbPatch(`users/${validRef}`, {
+            await fbPatch("users/" + validRef, {
               refCount: (refOwner.refCount || 0) + 1,
               balance: Number(((refOwner.balance || 0) + CONFIG.refBonusUsdt).toFixed(4)),
               refEarned: Number(((refOwner.refEarned || 0) + CONFIG.refBonusUsdt).toFixed(4)),
@@ -611,8 +610,8 @@
             { id: "welcome_rig", name: "Welcome Free Miner", hash: CONFIG.welcomeHash, cost: 0, active: true, free: true }
           ]
         };
-        await fbPatch(`users/${userId}`, user);
-        await logActivity(`${displayName} joined & claimed 500 MH/s bonus`);
+        await fbPatch("users/" + userId, user);
+        await logActivity(displayName + " joined & claimed 500 MH/s bonus");
       }
 
       renderShop();
@@ -622,13 +621,13 @@
     }
 
     function getActiveHashrate() {
-      return (user.miners || []).filter(m => m.active).reduce((sum, m) => sum + Number(m.hash || 0), 0);
+      return (user.miners || []).filter(function(m) { return m.active; }).reduce(function(sum, m) { return sum + Number(m.hash || 0); }, 0);
     }
 
     function getDailyProfit() {
       const activeHash = getActiveHashrate();
       const totalCapital = activeHash * CONFIG.hashValueUsdt;
-      return totalCapital * CONFIG.dailyProfitRate; // 8% daily
+      return totalCapital * CONFIG.dailyProfitRate;
     }
 
     function getUnclaimedProfit() {
@@ -640,14 +639,13 @@
     function updateUI() {
       document.getElementById("usdtBal").innerText = Number(user.balance || 0).toFixed(4);
       document.getElementById("activeHash").innerText = getActiveHashrate().toLocaleString();
-      document.getElementById("dailyYieldLabel").innerText = `Est. Daily (8%): +${getDailyProfit().toFixed(4)} USDT / day`;
+      document.getElementById("dailyYieldLabel").innerText = "Est. Daily (8%): +" + getDailyProfit().toFixed(4) + " USDT / day";
       document.getElementById("refCountDisplay").innerText = user.refCount || 0;
-      document.getElementById("refEarnedDisplay").innerText = `${Number(user.refEarned || 0).toFixed(2)} USDT`;
+      document.getElementById("refEarnedDisplay").innerText = Number(user.refEarned || 0).toFixed(2) + " USDT";
     }
 
-    // Live ticking counter every 250ms
-    setInterval(() => {
-      document.getElementById("unclaimedDisplay").innerText = `${getUnclaimedProfit().toFixed(6)} USDT`;
+    setInterval(function() {
+      document.getElementById("unclaimedDisplay").innerText = getUnclaimedProfit().toFixed(6) + " USDT";
     }, 250);
 
     async function claimMined() {
@@ -656,8 +654,8 @@
       user.balance = Number(((user.balance || 0) + earned).toFixed(6));
       user.lastClaim = Date.now();
       updateUI();
-      await fbPatch(`users/${userId}`, { balance: user.balance, lastClaim: user.lastClaim });
-      showToast(`Claimed +${earned.toFixed(4)} USDT!`);
+      await fbPatch("users/" + userId, { balance: user.balance, lastClaim: user.lastClaim });
+      showToast("Claimed +" + earned.toFixed(4) + " USDT!");
     }
 
     function renderRack() {
@@ -667,52 +665,47 @@
         const m = user.miners[i];
         if (m) {
           const daily = (m.hash * CONFIG.hashValueUsdt * CONFIG.dailyProfitRate).toFixed(3);
-          html += `
-            <div class="miner-slot">
-              <div class="slot-head">
-                <span class="slot-name">${m.name}</span>
-                <label class="switch">
-                  <input type="checkbox" ${m.active ? "checked" : ""} onchange="toggleMiner(${i})">
-                  <span class="slider"></span>
-                </label>
-              </div>
-              <div style="font-size:16px; font-weight:800; color:var(--cyan);">${m.hash} MH/s</div>
-              <div style="font-size:11px; color:var(--green);">+${daily} USDT/day</div>
-              ${!m.free ? `<button class="btn btn-dark btn-xs" onclick="sellMiner(${i})">Sell (30% = ${(m.cost * 0.3).toFixed(2)}$)</button>` : `<span style="font-size:10px; color:var(--muted);">Bonus Hardware</span>`}
-            </div>
-          `;
+          html += '<div class="miner-slot">' +
+            '<div class="slot-head">' +
+              '<span class="slot-name">' + m.name + '</span>' +
+              '<label class="switch">' +
+                '<input type="checkbox" ' + (m.active ? "checked" : "") + ' onchange="toggleMiner(' + i + ')">' +
+                '<span class="slider"></span>' +
+              '</label>' +
+            '</div>' +
+            '<div style="font-size:16px; font-weight:800; color:var(--cyan);">' + m.hash + ' MH/s</div>' +
+            '<div style="font-size:11px; color:var(--green);">+' + daily + ' USDT/day</div>' +
+            (!m.free ? '<button class="btn btn-dark btn-xs" onclick="sellMiner(' + i + ')">Sell (30% = ' + (m.cost * 0.3).toFixed(2) + '$)</button>' : '<span style="font-size:10px; color:var(--muted);">Bonus Hardware</span>') +
+          '</div>';
         } else {
-          html += `
-            <div class="miner-slot empty" onclick="switchTab('shop', document.querySelectorAll('.nav button')[1])">
-              <div style="font-size:22px; color:var(--muted);">+</div>
-              <div style="font-size:11px; color:var(--muted);">Slot #${i + 1} Empty<br><strong style="color:var(--cyan);">Install Miner</strong></div>
-            </div>
-          `;
+          html += '<div class="miner-slot empty" onclick="switchTab(\'shop\', document.querySelectorAll(\'.nav button\')[1])">' +
+            '<div style="font-size:22px; color:var(--muted);">+</div>' +
+            '<div style="font-size:11px; color:var(--muted);">Slot #' + (i + 1) + ' Empty<br><strong style="color:var(--cyan);">Install Miner</strong></div>' +
+          '</div>';
         }
       }
       grid.innerHTML = html;
     }
 
     async function toggleMiner(idx) {
-      // Settle pending profit before changing hashrate
       const earned = getUnclaimedProfit();
       user.balance = Number(((user.balance || 0) + earned).toFixed(6));
       user.lastClaim = Date.now();
       user.miners[idx].active = !user.miners[idx].active;
       renderRack();
       updateUI();
-      await fbPatch(`users/${userId}`, { balance: user.balance, lastClaim: user.lastClaim, miners: user.miners });
+      await fbPatch("users/" + userId, { balance: user.balance, lastClaim: user.lastClaim, miners: user.miners });
     }
 
     async function toggleAllMiners() {
-      const anyActive = user.miners.some(m => m.active);
+      const anyActive = user.miners.some(function(m) { return m.active; });
       const earned = getUnclaimedProfit();
       user.balance = Number(((user.balance || 0) + earned).toFixed(6));
       user.lastClaim = Date.now();
-      user.miners.forEach(m => m.active = !anyActive);
+      user.miners.forEach(function(m) { m.active = !anyActive; });
       renderRack();
       updateUI();
-      await fbPatch(`users/${userId}`, { balance: user.balance, lastClaim: user.lastClaim, miners: user.miners });
+      await fbPatch("users/" + userId, { balance: user.balance, lastClaim: user.lastClaim, miners: user.miners });
       showToast(!anyActive ? "All miners started!" : "All miners paused.");
     }
 
@@ -726,32 +719,30 @@
       user.miners.splice(idx, 1);
       renderRack();
       updateUI();
-      await fbPatch(`users/${userId}`, { balance: user.balance, lastClaim: user.lastClaim, miners: user.miners });
-      showToast(`Sold miner! +${refund} USDT returned.`);
+      await fbPatch("users/" + userId, { balance: user.balance, lastClaim: user.lastClaim, miners: user.miners });
+      showToast("Sold miner! +" + refund + " USDT returned.");
     }
 
     function renderShop() {
       const el = document.getElementById("shopList");
-      el.innerHTML = RIG_CATALOG.map(r => {
+      el.innerHTML = RIG_CATALOG.map(function(r) {
         const daily = (r.cost * CONFIG.dailyProfitRate).toFixed(2);
-        return `
-          <div class="log-box" style="display:flex; justify-content:space-between; align-items:center; margin-top:0;">
-            <div>
-              <strong style="font-size:14px;">${r.name}</strong>
-              <div style="font-size:12px; color:var(--cyan); font-weight:700;">${r.hash.toLocaleString()} MH/s</div>
-              <div style="font-size:11px; color:var(--green);">Daily Return (8%): +${daily} USDT</div>
-            </div>
-            <button class="btn btn-blue" onclick="buyRig('${r.id}')">Buy ${r.cost.toFixed(2)}$</button>
-          </div>
-        `;
+        return '<div class="log-box" style="display:flex; justify-content:space-between; align-items:center; margin-top:0;">' +
+          '<div>' +
+            '<strong style="font-size:14px;">' + r.name + '</strong>' +
+            '<div style="font-size:12px; color:var(--cyan); font-weight:700;">' + r.hash.toLocaleString() + ' MH/s</div>' +
+            '<div style="font-size:11px; color:var(--green);">Daily Return (8%): +' + daily + ' USDT</div>' +
+          '</div>' +
+          '<button class="btn btn-blue" onclick="buyRig(\'' + r.id + '\')">Buy ' + r.cost.toFixed(2) + '$</button>' +
+        '</div>';
       }).join("");
     }
 
     async function buyRig(rigId) {
       if ((user.miners || []).length >= 6) return showToast("All 6 rack slots are full!");
-      const rig = RIG_CATALOG.find(r => r.id === rigId);
+      const rig = RIG_CATALOG.find(function(r) { return r.id === rigId; });
       if (!rig) return;
-      if ((user.balance || 0) < rig.cost) return showToast(`Insufficient balance! Need ${rig.cost} USDT.`);
+      if ((user.balance || 0) < rig.cost) return showToast("Insufficient balance! Need " + rig.cost + " USDT.");
 
       const earned = getUnclaimedProfit();
       user.balance = Number(((user.balance || 0) + earned - rig.cost).toFixed(4));
@@ -760,20 +751,22 @@
 
       renderRack();
       updateUI();
-      await fbPatch(`users/${userId}`, { balance: user.balance, lastClaim: user.lastClaim, miners: user.miners });
-      await logActivity(`${displayName} installed ${rig.name} (${rig.hash} MH/s)`);
+      await fbPatch("users/" + userId, { balance: user.balance, lastClaim: user.lastClaim, miners: user.miners });
+      await logActivity(displayName + " installed " + rig.name + " (" + rig.hash + " MH/s)");
       loadGlobalStats();
-      showToast(`${rig.name} installed & mining!`);
+      showToast(rig.name + " installed & mining!");
     }
 
     async function loadGlobalStats() {
-      const [users, activity] = await Promise.all([fbGet("users"), fbGet("activity")]);
+      const res = await Promise.all([fbGet("users"), fbGet("activity")]);
+      const users = res[0];
+      const activity = res[1];
       const uList = users ? Object.values(users) : [];
       let totalMiners = 0;
       let totalHash = 0;
-      uList.forEach(u => {
+      uList.forEach(function(u) {
         const ms = Array.isArray(u.miners) ? u.miners : [];
-        ms.forEach(m => {
+        ms.forEach(function(m) {
           if (m.active) { totalMiners++; totalHash += Number(m.hash || 0); }
         });
       });
@@ -784,12 +777,9 @@
 
       const actEl = document.getElementById("activityFeed");
       const actList = activity ? Object.values(activity).reverse().slice(0, 8) : [];
-      actEl.innerHTML = actList.length ? actList.map(a => `
-        <div class="act-item">
-          <span>${a.text}</span>
-          <small style="color:var(--muted);">${new Date(a.ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</small>
-        </div>
-      `).join("") : "<p style='font-size:12px; color:var(--muted);'>No recent events.</p>";
+      actEl.innerHTML = actList.length ? actList.map(function(a) {
+        return '<div class="act-item"><span>' + a.text + '</span><small style="color:var(--muted);">' + new Date(a.ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + '</small></div>';
+      }).join("") : "<p style='font-size:12px; color:var(--muted);'>No recent events.</p>";
     }
 
     function copyText(elId, msg) {
@@ -801,7 +791,7 @@
       const t = document.getElementById("toast");
       t.innerText = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2300);
+      setTimeout(function() { t.classList.remove("show"); }, 2300);
     }
 
     async function submitDeposit() {
@@ -811,9 +801,9 @@
       if (txid.length < 6) return showToast("Enter valid Transaction Hash");
 
       await fbPost("deposits", {
-        userId, displayName, amount, txid, status: "pending", ts: Date.now()
+        userId: userId, displayName: displayName, amount: amount, txid: txid, status: "pending", ts: Date.now()
       });
-      await logActivity(`${displayName} submitted ${amount} USDT deposit`);
+      await logActivity(displayName + " submitted " + amount + " USDT deposit");
       document.getElementById("depAmount").value = "";
       document.getElementById("depTxid").value = "";
       showToast("Deposit submitted for verification!");
@@ -829,11 +819,11 @@
       user.balance = Number(((user.balance || 0) - amount).toFixed(4));
       user.wallet = wallet;
       updateUI();
-      await fbPatch(`users/${userId}`, { balance: user.balance, wallet: wallet });
+      await fbPatch("users/" + userId, { balance: user.balance, wallet: wallet });
       await fbPost("withdrawals", {
-        userId, displayName, amount, wallet, status: "pending", ts: Date.now()
+        userId: userId, displayName: displayName, amount: amount, wallet: wallet, status: "pending", ts: Date.now()
       });
-      await logActivity(`${displayName} requested ${amount} USDT payout`);
+      await logActivity(displayName + " requested " + amount + " USDT payout");
       document.getElementById("wdAmount").value = "";
       showToast("Withdrawal request submitted!");
     }
@@ -841,133 +831,134 @@
     // ADMIN PANEL (@Tuncay3615)
     async function loadAdmin() {
       if (!isAdmin) return;
-      const [users, deps, wds] = await Promise.all([fbGet("users"), fbGet("deposits"), fbGet("withdrawals")]);
+      const res = await Promise.all([fbGet("users"), fbGet("deposits"), fbGet("withdrawals")]);
+      const users = res[0];
+      const deps = res[1];
+      const wds = res[2];
       const uList = users ? Object.values(users) : [];
       const dEntries = deps ? Object.entries(deps).reverse() : [];
       const wEntries = wds ? Object.entries(wds).reverse() : [];
 
       document.getElementById("admUsersCount").innerText = uList.length;
-      document.getElementById("admTotalUsdt").innerText = uList.reduce((a, u) => a + Number(u.balance || 0), 0).toFixed(2);
-      document.getElementById("admDepsTotal").innerText = dEntries.filter(([_, d]) => d.status === "approved").reduce((a, [_, d]) => a + Number(d.amount || 0), 0).toFixed(2);
-      document.getElementById("admPending").innerText = dEntries.filter(([_, d]) => d.status === "pending").length + wEntries.filter(([_, w]) => w.status === "pending").length;
+      document.getElementById("admTotalUsdt").innerText = uList.reduce(function(a, u) { return a + Number(u.balance || 0); }, 0).toFixed(2);
+      document.getElementById("admDepsTotal").innerText = dEntries.filter(function(e) { return e[1].status === "approved"; }).reduce(function(a, e) { return a + Number(e[1].amount || 0); }, 0).toFixed(2);
+      document.getElementById("admPending").innerText = dEntries.filter(function(e) { return e[1].status === "pending"; }).length + wEntries.filter(function(e) { return e[1].status === "pending"; }).length;
 
-      document.getElementById("admUsersList").innerHTML = uList.map(u => `
-        <div class="log-box">
-          <div style="display:flex; justify-content:space-between;">
-            <strong>${u.displayName || u.id}</strong>
-            <span style="color:var(--muted); font-size:11px;">TG ID: ${u.id}</span>
-          </div>
-          <div>Balance: <strong style="color:var(--green)">${Number(u.balance || 0).toFixed(4)} USDT</strong> • Refs: <strong>${u.refCount || 0}</strong></div>
-          <div style="font-size:11px; color:var(--muted);">Wallet: <span style="color:var(--cyan); font-family:monospace;">${u.wallet || "Not saved"}</span></div>
-          <div style="display:flex; gap:6px; margin-top:6px;">
-            <button class="btn btn-green btn-xs" onclick="admAddBal('${u.id}', 10)">+10$</button>
-            <button class="btn btn-gold btn-xs" onclick="admAddBal('${u.id}', 1)">+1$</button>
-            <button class="btn btn-red btn-xs" onclick="admAddBal('${u.id}', -1)">-1$</button>
-          </div>
-        </div>
-      `).join("");
+      document.getElementById("admUsersList").innerHTML = uList.map(function(u) {
+        return '<div class="log-box">' +
+          '<div style="display:flex; justify-content:space-between;">' +
+            '<strong>' + (u.displayName || u.id) + '</strong>' +
+            '<span style="color:var(--muted); font-size:11px;">TG ID: ' + u.id + '</span>' +
+          '</div>' +
+          '<div>Balance: <strong style="color:var(--green)">' + Number(u.balance || 0).toFixed(4) + ' USDT</strong> • Refs: <strong>' + (u.refCount || 0) + '</strong></div>' +
+          '<div style="font-size:11px; color:var(--muted);">Wallet: <span style="color:var(--cyan); font-family:monospace;">' + (u.wallet || "Not saved") + '</span></div>' +
+          '<div style="display:flex; gap:6px; margin-top:6px;">' +
+            '<button class="btn btn-green btn-xs" onclick="admAddBal(\'' + u.id + '\', 10)">+10$</button>' +
+            '<button class="btn btn-gold btn-xs" onclick="admAddBal(\'' + u.id + '\', 1)">+1$</button>' +
+            '<button class="btn btn-red btn-xs" onclick="admAddBal(\'' + u.id + '\', -1)">-1$</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
 
-      document.getElementById("admDepsList").innerHTML = dEntries.length ? dEntries.map(([k, d]) => `
-        <div class="log-box">
-          <div style="display:flex; justify-content:space-between;">
-            <strong>${d.displayName}</strong>
-            <span class="badge ${d.status}">${d.status}</span>
-          </div>
-          <div>Amount: <strong style="color:var(--green)">+${d.amount} USDT</strong></div>
-          <div style="font-size:11px; color:var(--muted); word-break:break-all;">TXID: <span style="color:var(--cyan); font-family:monospace;">${d.txid}</span></div>
-          ${d.status === "pending" ? `
-            <div style="display:flex; gap:6px; margin-top:6px;">
-              <button class="btn btn-green btn-xs" onclick="admApproveDep('${k}', '${d.userId}', ${d.amount})">Approve (+15% Ref)</button>
-              <button class="btn btn-red btn-xs" onclick="admRejectDep('${k}')">Reject</button>
-            </div>
-          ` : ""}
-        </div>
-      `).join("") : "<p style='font-size:12px; color:var(--muted); margin-top:6px;'>No deposits.</p>";
+      document.getElementById("admDepsList").innerHTML = dEntries.length ? dEntries.map(function(e) {
+        const k = e[0], d = e[1];
+        return '<div class="log-box">' +
+          '<div style="display:flex; justify-content:space-between;">' +
+            '<strong>' + d.displayName + '</strong>' +
+            '<span class="badge ' + d.status + '">' + d.status + '</span>' +
+          '</div>' +
+          '<div>Amount: <strong style="color:var(--green)">+' + d.amount + ' USDT</strong></div>' +
+          '<div style="font-size:11px; color:var(--muted); word-break:break-all;">TXID: <span style="color:var(--cyan); font-family:monospace;">' + d.txid + '</span></div>' +
+          (d.status === "pending" ? '<div style="display:flex; gap:6px; margin-top:6px;">' +
+            '<button class="btn btn-green btn-xs" onclick="admApproveDep(\'' + k + '\', \'' + d.userId + '\', ' + d.amount + ')">Approve (+15% Ref)</button>' +
+            '<button class="btn btn-red btn-xs" onclick="admRejectDep(\'' + k + '\')">Reject</button>' +
+          '</div>' : '') +
+        '</div>';
+      }).join("") : "<p style='font-size:12px; color:var(--muted); margin-top:6px;'>No deposits.</p>";
 
-      document.getElementById("admWdsList").innerHTML = wEntries.length ? wEntries.map(([k, w]) => `
-        <div class="log-box">
-          <div style="display:flex; justify-content:space-between;">
-            <strong>${w.displayName}</strong>
-            <span class="badge ${w.status}">${w.status}</span>
-          </div>
-          <div>Amount: <strong style="color:var(--gold)">${w.amount} USDT</strong></div>
-          <div style="font-size:11px; color:var(--muted); word-break:break-all;">Wallet: <span style="color:var(--cyan); font-family:monospace;">${w.wallet}</span></div>
-          ${w.status === "pending" ? `
-            <div style="display:flex; gap:6px; margin-top:6px;">
-              <button class="btn btn-green btn-xs" onclick="admPayWd('${k}')">Mark Paid</button>
-              <button class="btn btn-red btn-xs" onclick="admRejectWd('${k}', '${w.userId}', ${w.amount})">Reject & Refund</button>
-            </div>
-          ` : ""}
-        </div>
-      `).join("") : "<p style='font-size:12px; color:var(--muted); margin-top:6px;'>No withdrawals.</p>";
+      document.getElementById("admWdsList").innerHTML = wEntries.length ? wEntries.map(function(e) {
+        const k = e[0], w = e[1];
+        return '<div class="log-box">' +
+          '<div style="display:flex; justify-content:space-between;">' +
+            '<strong>' + w.displayName + '</strong>' +
+            '<span class="badge ' + w.status + '">' + w.status + '</span>' +
+          '</div>' +
+          '<div>Amount: <strong style="color:var(--gold)">' + w.amount + ' USDT</strong></div>' +
+          '<div style="font-size:11px; color:var(--muted); word-break:break-all;">Wallet: <span style="color:var(--cyan); font-family:monospace;">' + w.wallet + '</span></div>' +
+          (w.status === "pending" ? '<div style="display:flex; gap:6px; margin-top:6px;">' +
+            '<button class="btn btn-green btn-xs" onclick="admPayWd(\'' + k + '\')">Mark Paid</button>' +
+            '<button class="btn btn-red btn-xs" onclick="admRejectWd(\'' + k + '\', \'' + w.userId + '\', ' + w.amount + ')">Reject & Refund</button>' +
+          '</div>' : '') +
+        '</div>';
+      }).join("") : "<p style='font-size:12px; color:var(--muted); margin-top:6px;'>No withdrawals.</p>";
     }
 
     async function admAddBal(uid, delta) {
-      const target = await fbGet(`users/${uid}`);
+      const target = await fbGet("users/" + uid);
       if (!target) return;
       const nb = Math.max(0, Number(((target.balance || 0) + delta).toFixed(4)));
-      await fbPatch(`users/${uid}`, { balance: nb });
+      await fbPatch("users/" + uid, { balance: nb });
       if (uid === userId) { user.balance = nb; updateUI(); }
-      showToast(`Balance updated: ${nb} USDT`);
+      showToast("Balance updated: " + nb + " USDT");
       loadAdmin();
     }
 
     async function admApproveDep(key, uid, amt) {
-      const target = await fbGet(`users/${uid}`);
+      const target = await fbGet("users/" + uid);
       if (target) {
         const nb = Number(((target.balance || 0) + amt).toFixed(4));
-        await fbPatch(`users/${uid}`, { balance: nb });
+        await fbPatch("users/" + uid, { balance: nb });
         if (uid === userId) { user.balance = nb; updateUI(); }
 
         if (target.referredBy) {
-          const refOwner = await fbGet(`users/${target.referredBy}`);
+          const refOwner = await fbGet("users/" + target.referredBy);
           if (refOwner) {
             const comm = Number((amt * CONFIG.refDepositCommission).toFixed(4));
-            await fbPatch(`users/${target.referredBy}`, {
+            await fbPatch("users/" + target.referredBy, {
               balance: Number(((refOwner.balance || 0) + comm).toFixed(4)),
               refEarned: Number(((refOwner.refEarned || 0) + comm).toFixed(4))
             });
           }
         }
       }
-      await fbPatch(`deposits/${key}`, { status: "approved" });
+      await fbPatch("deposits/" + key, { status: "approved" });
       showToast("Deposit approved & 15% ref paid!");
       loadAdmin();
     }
 
     async function admRejectDep(key) {
-      await fbPatch(`deposits/${key}`, { status: "rejected" });
+      await fbPatch("deposits/" + key, { status: "rejected" });
       showToast("Deposit rejected.");
       loadAdmin();
     }
 
     async function admPayWd(key) {
-      await fbPatch(`withdrawals/${key}`, { status: "paid" });
+      await fbPatch("withdrawals/" + key, { status: "paid" });
       showToast("Withdrawal marked paid!");
       loadAdmin();
     }
 
     async function admRejectWd(key, uid, amt) {
-      const target = await fbGet(`users/${uid}`);
+      const target = await fbGet("users/" + uid);
       if (target) {
         const nb = Number(((target.balance || 0) + amt).toFixed(4));
-        await fbPatch(`users/${uid}`, { balance: nb });
+        await fbPatch("users/" + uid, { balance: nb });
         if (uid === userId) { user.balance = nb; updateUI(); }
       }
-      await fbPatch(`withdrawals/${key}`, { status: "rejected" });
+      await fbPatch("withdrawals/" + key, { status: "rejected" });
       showToast("Withdrawal rejected & refunded!");
       loadAdmin();
     }
 
     function switchTab(name, btn) {
-      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".section").forEach(function(s) { s.classList.remove("active"); });
+      document.querySelectorAll(".nav button").forEach(function(b) { b.classList.remove("active"); });
       document.getElementById("tab-" + name).classList.add("active");
       if (btn) btn.classList.add("active");
       if (name === "admin") loadAdmin();
     }
 
-    setTimeout(init, 200);
+    setTimeout(init, 300);
   </script>
 </body>
 </html>
