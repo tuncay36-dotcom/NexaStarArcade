@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>NexaStar Kedi Seli</title>
+<title>NexaStar Dev Kedi Mermisi</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;font-family:'Segoe UI',system-ui,sans-serif}
 body,html{width:100%;height:100%;overflow:hidden;background:#0f172a;color:#fff}
@@ -56,7 +56,6 @@ body,html{width:100%;height:100%;overflow:hidden;background:#0f172a;color:#fff}
 const tg = window.Telegram && window.Telegram.WebApp;
 if(tg){ tg.ready(); tg.expand(); }
 
-// Ses efekti (Web Audio)
 const actx = new (window.AudioContext || window.webkitAudioContext)();
 function playPop(freq = 600){
   if(actx.state === 'suspended') actx.resume();
@@ -104,18 +103,17 @@ function resize(){
 window.addEventListener('resize', resize);
 resize();
 
-// Oyun Değişkenleri
 let launcherX = W * 0.5;
 let isFiring = false;
 let fireCooldown = 0;
-let feverCharge = 0; // 0 -> 100 dolunca dev kedi atar
+let feverCharge = 0;
 let shakeTime = 0;
 let levelWon = false;
 
-let cats = [];      // { x, y, vx, vy, isGiant, passedGates: Set }
-let gates = [];     // { x, y, w, h, vx, type: 'mul'|'add', val, color }
-let blockers = [];  // { x, y, w, h, hp, maxHp }
-let particles = []; // { x, y, vx, vy, a, color, sz }
+let cats = [];
+let gates = [];
+let blockers = [];
+let particles = [];
 let castle = { hp: 100, maxHp: 100 };
 
 function setupLevel(){
@@ -128,36 +126,32 @@ function setupLevel(){
   const maxHp = Math.floor(60 * Math.pow(1.38, st.lvl - 1));
   castle = { hp: maxHp, maxHp };
 
-  // Çarpan Kapıları oluştur
   gates = [];
   const laneTop = H * 0.26;
   const laneBot = H * 0.68;
 
-  // Üst Kapı (Çarpma kapısı)
   const mul1 = (st.lvl % 3 === 0) ? 3 : 2;
   gates.push({
     x: W * 0.35, y: laneTop + (laneBot - laneTop) * 0.28,
-    w: Math.min(130, W * 0.34), h: 36,
+    w: Math.min(135, W * 0.35), h: 38,
     vx: 85 + st.lvl * 6,
     type: 'mul', val: mul1
   });
 
-  // Alt Kapı (Ekleme veya Çarpma kapısı)
   gates.push({
     x: W * 0.65, y: laneTop + (laneBot - laneTop) * 0.68,
-    w: Math.min(140, W * 0.36), h: 36,
+    w: Math.min(145, W * 0.37), h: 38,
     vx: -(95 + st.lvl * 6),
     type: st.lvl >= 2 ? 'add' : 'mul',
     val: st.lvl >= 2 ? (8 + st.lvl * 4) : 2
   });
 
-  // 2. bölümden itibaren kırılabilir engel blokları
   blockers = [];
   if(st.lvl >= 2){
     const bHp = Math.floor(maxHp * 0.25);
     blockers.push({
       x: W * 0.5, y: laneTop + (laneBot - laneTop) * 0.48,
-      w: Math.min(110, W * 0.28), h: 28,
+      w: Math.min(115, W * 0.3), h: 30,
       hp: bHp, maxHp: bHp
     });
   }
@@ -170,11 +164,10 @@ function nextLevel(){
   setupLevel();
 }
 
-// Dokunma / Sürükleme Kontrolleri
 function updatePointer(e){
   const rect = canvas.getBoundingClientRect();
   const px = e.clientX - rect.left;
-  const margin = 46;
+  const margin = 52;
   launcherX = Math.max(margin, Math.min(W - margin, px));
 }
 
@@ -190,7 +183,7 @@ canvas.addEventListener('pointermove', (e) => {
 window.addEventListener('pointerup', () => { isFiring = false; });
 
 function spawnCat(x, y, isGiant = false){
-  if(cats.length > 320 && !isGiant) return; // Performans sınırı
+  if(cats.length > 220 && !isGiant) return;
   cats.push({
     x: x + (Math.random() * 14 - 7),
     y,
@@ -226,7 +219,6 @@ function loop(now){
     ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
   }
 
-  // 1. Arka Plan ve Köprü/Yol
   const bg = ctx.createLinearGradient(0, 0, 0, H);
   bg.addColorStop(0, '#1e3a8a');
   bg.addColorStop(0.5, '#0f172a');
@@ -239,14 +231,12 @@ function loop(now){
   const roadTop = H * 0.16;
   const roadBot = H * 0.82;
 
-  // Yol Zemini
   ctx.fillStyle = '#1e293b';
   ctx.beginPath(); ctx.roundRect(roadLeft, roadTop, roadW, roadBot - roadTop, 18); ctx.fill();
   ctx.strokeStyle = '#334155';
   ctx.lineWidth = 4;
   ctx.stroke();
 
-  // Yol şerit çizgileri
   ctx.strokeStyle = 'rgba(255,255,255,0.06)';
   ctx.setLineDash([18, 18]);
   ctx.beginPath();
@@ -255,7 +245,6 @@ function loop(now){
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // 2. Hedef Dev Altın Kalesi (Üstte)
   const castleY = roadTop + 26;
   ctx.fillStyle = '#d97706';
   ctx.strokeStyle = '#fef08a';
@@ -264,13 +253,11 @@ function loop(now){
   ctx.roundRect(W * 0.5 - 75, castleY - 26, 150, 52, 12);
   ctx.fill(); ctx.stroke();
 
-  // Kale burçları
   [-55, -20, 15, 50].forEach(bx => {
     ctx.fillStyle = '#f59e0b';
     ctx.fillRect(W * 0.5 + bx - 10, castleY - 36, 20, 12);
   });
 
-  // Kale Can Barı ve Yazısı
   const hpRatio = Math.max(0, castle.hp / castle.maxHp);
   ctx.fillStyle = '#0f172a';
   ctx.beginPath(); ctx.roundRect(W * 0.5 - 60, castleY - 10, 120, 22, 7); ctx.fill();
@@ -282,13 +269,11 @@ function loop(now){
   ctx.textAlign = 'center';
   ctx.fillText(`🏰 ${Math.ceil(castle.hp)}`, W * 0.5, castleY + 6);
 
-  // 3. Hareketli Çarpan Kapıları
-  gates.forEach((g, gIdx) => {
+  gates.forEach((g) => {
     g.x += g.vx * dt;
     if(g.x - g.w/2 < roadLeft + 6){ g.x = roadLeft + 6 + g.w/2; g.vx *= -1; }
     if(g.x + g.w/2 > roadLeft + roadW - 6){ g.x = roadLeft + roadW - 6 - g.w/2; g.vx *= -1; }
 
-    // Parlak Neon Mavi Kapı
     const grad = ctx.createLinearGradient(g.x - g.w/2, 0, g.x + g.w/2, 0);
     grad.addColorStop(0, 'rgba(37, 99, 235, 0.85)');
     grad.addColorStop(0.5, 'rgba(56, 189, 248, 0.95)');
@@ -306,7 +291,6 @@ function loop(now){
     ctx.fillText(g.type === 'mul' ? `x${g.val}` : `+${g.val}`, g.x, g.y + 6);
   });
 
-  // 4. Engel Blokları
   for(let b = blockers.length - 1; b >= 0; b--){
     const bl = blockers[b];
     ctx.fillStyle = '#dc2626';
@@ -317,42 +301,39 @@ function loop(now){
     ctx.fillText(`🧱 ${Math.ceil(bl.hp)}`, bl.x, bl.y + 5);
   }
 
-  // 5. Fırlatıcı ve Ateşleme Mantığı
-  const launcherY = roadBot - 16;
+  const launcherY = roadBot - 18;
   if(isFiring && !levelWon){
     fireCooldown -= dt;
-    const interval = Math.max(0.055, 0.22 - (st.rateLvl - 1) * 0.02);
+    const interval = Math.max(0.06, 0.22 - (st.rateLvl - 1) * 0.02);
     if(fireCooldown <= 0){
       fireCooldown = interval;
       feverCharge += 6;
       if(feverCharge >= 100){
         feverCharge = 0;
-        spawnCat(launcherX, launcherY - 24, true); // DEV PATRON KEDİ!
+        spawnCat(launcherX, launcherY - 34, true);
         playPop(320);
         shakeTime = 0.15;
       } else {
-        spawnCat(launcherX, launcherY - 20, false);
+        spawnCat(launcherX, launcherY - 28, false);
         playPop(700 + Math.random()*200);
       }
     }
   }
 
-  // Fırlatıcı Namlu Çizimi
+  // Büyük Fırlatıcı Namlu
   ctx.save();
   ctx.translate(launcherX, launcherY);
   ctx.fillStyle = feverCharge > 75 ? '#f59e0b' : '#3b82f6';
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.roundRect(-24, -22, 48, 38, 12); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(-30, -28, 60, 44, 14); ctx.fill(); ctx.stroke();
 
-  // Ateş Barı (Namlunun altında)
   ctx.fillStyle = '#0f172a';
-  ctx.fillRect(-26, 20, 52, 7);
+  ctx.fillRect(-32, 20, 64, 7);
   ctx.fillStyle = '#fbbf24';
-  ctx.fillRect(-25, 21, 50 * (feverCharge / 100), 5);
+  ctx.fillRect(-31, 21, 62 * (feverCharge / 100), 5);
   ctx.restore();
 
-  // 6. Kedi Ordusu Hareketi, Çarpışma ve Çizimi
   const catPower = 1 + (st.powLvl - 1) * 0.45;
   const newClones = [];
 
@@ -361,22 +342,20 @@ function loop(now){
     c.x += c.vx * dt;
     c.y += c.vy * dt;
 
-    // Yan duvarlardan sekme
-    if(c.x < roadLeft + 18){ c.x = roadLeft + 18; c.vx = Math.abs(c.vx); }
-    if(c.x > roadLeft + roadW - 18){ c.x = roadLeft + roadW - 18; c.vx = -Math.abs(c.vx); }
+    if(c.x < roadLeft + 26){ c.x = roadLeft + 26; c.vx = Math.abs(c.vx); }
+    if(c.x > roadLeft + roadW - 26){ c.x = roadLeft + roadW - 26; c.vx = -Math.abs(c.vx); }
 
-    // Kapılardan geçme kontrolü
     gates.forEach((g, gIdx) => {
-      if(!c.passed.has(gIdx) && Math.abs(c.y - g.y) < 18 && Math.abs(c.x - g.x) < g.w * 0.52){
+      if(!c.passed.has(gIdx) && Math.abs(c.y - g.y) < 22 && Math.abs(c.x - g.x) < g.w * 0.54){
         c.passed.add(gIdx);
         playPop(950);
-        const cloneCount = g.type === 'mul' ? (g.val - 1) : Math.min(25, g.val);
+        const cloneCount = g.type === 'mul' ? (g.val - 1) : Math.min(20, g.val);
         for(let k = 0; k < cloneCount; k++){
-          if(cats.length + newClones.length < 340){
+          if(cats.length + newClones.length < 240){
             const nc = {
-              x: c.x + (Math.random() * 28 - 14),
-              y: c.y + (Math.random() * 14 - 7),
-              vx: (Math.random() - 0.5) * 90,
+              x: c.x + (Math.random() * 34 - 17),
+              y: c.y + (Math.random() * 18 - 9),
+              vx: (Math.random() - 0.5) * 95,
               vy: c.vy,
               isGiant: c.isGiant,
               passed: new Set(c.passed)
@@ -387,11 +366,10 @@ function loop(now){
       }
     });
 
-    // Engel bloklarına çarpma
     let hitBlocker = false;
     for(let b = blockers.length - 1; b >= 0; b--){
       const bl = blockers[b];
-      if(Math.abs(c.y - bl.y) < 18 && Math.abs(c.x - bl.x) < bl.w * 0.52){
+      if(Math.abs(c.y - bl.y) < 22 && Math.abs(c.x - bl.x) < bl.w * 0.54){
         const dmg = c.isGiant ? catPower * 6 : catPower;
         bl.hp -= dmg;
         addBurst(c.x, c.y, '#fca5a5', 4);
@@ -409,8 +387,7 @@ function loop(now){
     }
     if(hitBlocker) continue;
 
-    // Kaleye çarpma
-    if(c.y <= castleY + 26){
+    if(c.y <= castleY + 32){
       const dmg = c.isGiant ? catPower * 8 : catPower;
       castle.hp -= dmg;
       addBurst(c.x, castleY + 20, '#fde047', c.isGiant ? 16 : 5);
@@ -432,8 +409,8 @@ function loop(now){
       continue;
     }
 
-    // Kedi Çizimi
-    const sz = c.isGiant ? 66 : 36;
+    // BÜYÜTÜLMÜŞ KEDİ MERMİSİ BOYUTLARI (Normal: 64px, Dev Patron Kedi: 115px)
+    const sz = c.isGiant ? 115 : 64;
     ctx.save();
     ctx.translate(c.x, c.y);
     ctx.rotate(Math.sin(now * 0.02 + i) * 0.15);
@@ -449,7 +426,6 @@ function loop(now){
 
   if(newClones.length > 0) cats.push(...newClones);
 
-  // 7. Parçacık Efektleri
   for(let p = particles.length - 1; p >= 0; p--){
     const pt = particles[p];
     pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.a -= dt * 1.8;
@@ -461,7 +437,6 @@ function loop(now){
   ctx.globalAlpha = 1;
   ctx.restore();
 
-  // HUD Güncelle
   document.getElementById('lvlTxt').innerText = st.lvl;
   document.getElementById('goldTxt').innerText = Math.floor(st.gold);
   document.getElementById('lvRate').innerText = st.rateLvl;
