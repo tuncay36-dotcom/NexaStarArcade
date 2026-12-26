@@ -3,37 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>NexaStar Kedi Restoranı</title>
+<title>NexaStar Grand Cat Bistro</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;font-family:'Segoe UI',system-ui,sans-serif}
-body,html{width:100%;height:100%;overflow:hidden;background:#2c1e16;color:#fff}
+body,html{width:100%;height:100%;overflow:hidden;background:#1a110b;color:#fff}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1}
 
-/* Üst Restoran Paneli */
+/* Üst Yönetim Paneli */
 .hud{position:fixed;top:0;left:0;right:0;z-index:3;padding:10px;pointer-events:none;max-width:540px;margin:0 auto}
 .top-bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.card{background:rgba(38,24,17,.88);backdrop-filter:blur(8px);border:2px solid #784b32;border-radius:14px;padding:7px 12px;pointer-events:auto;box-shadow:0 4px 12px rgba(0,0,0,.4)}
-.lbl{font-size:10px;color:#d6b8a2;font-weight:700;text-transform:uppercase}
+.card{background:rgba(28,18,12,.9);backdrop-filter:blur(10px);border:1.5px solid #8c583a;border-radius:14px;padding:7px 12px;pointer-events:auto;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.lbl{font-size:10px;color:#d6b8a2;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
 .val{font-size:19px;font-weight:900;color:#fbbf24;display:flex;align-items:center;gap:6px}
-.badge{background:#d97706;color:#fff;font-size:11px;padding:2px 7px;border-radius:7px}
+.badge{background:linear-gradient(135deg,#f59e0b,#b45309);color:#fff;font-size:11px;padding:2px 7px;border-radius:7px}
 
-.sub-bar{margin-top:8px;background:rgba(38,24,17,.85);border:1px solid #784b32;border-radius:12px;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:#fde68a;pointer-events:auto}
+.sub-bar{margin-top:7px;background:rgba(28,18,12,.88);border:1px solid #6b422a;border-radius:12px;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;color:#fde68a;pointer-events:auto}
+.collect-btn{background:linear-gradient(180deg,#10b981,#059669);border:none;border-bottom:2px solid #047857;color:#fff;font-weight:800;font-size:11px;padding:5px 10px;border-radius:8px;cursor:pointer}
 
-/* Alt Menü */
-.nav{position:fixed;bottom:0;left:0;right:0;height:66px;background:#23150e;border-top:2px solid #6b422a;display:flex;z-index:5}
+/* Alt Navigasyon */
+.nav{position:fixed;bottom:0;left:0;right:0;height:66px;background:#180f0a;border-top:2px solid #6b422a;display:flex;z-index:5}
 .nav button{flex:1;background:none;border:none;color:#bfa08a;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
 .nav button.act{color:#fbbf24;background:rgba(251,191,36,.08)}
 .nav span{font-size:19px}
 
-/* Açılır Yönetim Çekmecesi */
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:10;display:none;align-items:flex-end;justify-content:center}
+/* Açılır Çekmeceler */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:10;display:none;align-items:flex-end;justify-content:center}
 .sheet.open{display:flex}
-.sbox{width:100%;max-width:540px;max-height:76vh;background:#2e1d14;border-top:2px solid #8c583a;border-radius:22px 22px 0 0;padding:16px;display:flex;flex-direction:column;color:#fff}
+.sbox{width:100%;max-width:540px;max-height:76vh;background:#24160e;border-top:2px solid #8c583a;border-radius:22px 22px 0 0;padding:16px;display:flex;flex-direction:column;color:#fff}
 .shead{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:800;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #5c3824}
 .close{background:#ef4444;border:none;color:#fff;width:28px;height:28px;border-radius:8px;font-weight:800;cursor:pointer}
 .slist{overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:12px}
 
-.row{background:rgba(20,12,8,.6);border:1px solid #5c3824;border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row{background:rgba(15,9,6,.65);border:1px solid #5c3824;border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .rbtn{background:linear-gradient(180deg,#f59e0b,#d97706);border:none;border-bottom:3px solid #92400e;color:#fff;font-weight:800;font-size:12px;padding:9px 13px;border-radius:10px;cursor:pointer;white-space:nowrap}
 .rbtn.green{background:linear-gradient(180deg,#10b981,#059669);border-bottom-color:#047857}
 .rbtn:disabled{opacity:.4;cursor:not-allowed}
@@ -45,51 +46,51 @@ body,html{width:100%;height:100%;overflow:hidden;background:#2c1e16;color:#fff}
 <div class="hud">
   <div class="top-bar">
     <div class="card">
-      <div class="lbl">Restoran Kasası</div>
-      <div class="val">🪙 <span id="cash">80</span> <span class="badge" id="starBadge">⭐ 1. Şube</span></div>
+      <div class="lbl">Restoran Sermayesi</div>
+      <div class="val">🪙 <span id="cash">100</span> <span class="badge" id="branchBadge">1. Şube</span></div>
     </div>
     <div class="card" style="text-align:right">
-      <div class="lbl">Servis Edilen</div>
-      <div class="val" style="justify-content:flex-end;color:#34d399">🍽️ <span id="served">0</span></div>
+      <div class="lbl">Müşteri Puanı</div>
+      <div class="val" style="justify-content:flex-end;color:#34d399">⭐ <span id="ratingTxt">4.5</span></div>
     </div>
   </div>
   <div class="sub-bar">
-    <span>👨‍🍳 <b id="waiterCnt">1</b> Garson • 🪑 <b id="tableCnt">2</b> Masa</span>
-    <span>⚡ Ekrana dokun = Turbo Servis!</span>
+    <span>👨‍🍳 <b id="chefCnt">1</b> Aşçı • 🤵 <b id="waiterCnt">1</b> Garson • 🪑 <b id="tableCnt">2</b> Masa</span>
+    <button class="collect-btn" onclick="collectAllTips()">Bahşiş Topla (<span id="tipPool">0</span>)</button>
   </div>
 </div>
 
 <div class="nav">
-  <button class="act" onclick="closeS()"><span>🍽️</span>Restoran</button>
-  <button onclick="openS('upgS')"><span>👨‍🍳</span>Ekip & Masa</button>
-  <button onclick="openS('menuS')"><span>🍣</span>Menü</button>
-  <button onclick="openS('branchS')"><span>🏆</span>Yeni Şube</button>
+  <button class="act" onclick="closeS()"><span>🏛️</span>Salon</button>
+  <button onclick="openS('staffS')"><span>👨‍🍳</span>Ekip & Masa</button>
+  <button onclick="openS('menuS')"><span>🦞</span>Gurme Menü</button>
+  <button onclick="openS('branchS')"><span>👑</span>Yeni Şube</button>
 </div>
 
-<!-- Ekip ve Masa Yükseltmeleri -->
-<div class="sheet" id="upgS">
+<!-- Personel ve Masa -->
+<div class="sheet" id="staffS">
   <div class="sbox">
-    <div class="shead"><span>👨‍🍳 Personel ve Salon Yönetimi</span><button class="close" onclick="closeS()">X</button></div>
-    <div class="slist" id="upgList"></div>
+    <div class="shead"><span>👨‍🍳 Mutfak, Salon ve Masa Yönetimi</span><button class="close" onclick="closeS()">X</button></div>
+    <div class="slist" id="staffList"></div>
   </div>
 </div>
 
-<!-- Menü Yükseltmeleri -->
+<!-- Gurme Menü -->
 <div class="sheet" id="menuS">
   <div class="sbox">
-    <div class="shead"><span>🍣 Restoran Menüsü & Fiyatlar</span><button class="close" onclick="closeS()">X</button></div>
+    <div class="shead"><span>🦞 Gurme Menü ve Tarifler</span><button class="close" onclick="closeS()">X</button></div>
     <div class="slist" id="menuList"></div>
   </div>
 </div>
 
-<!-- Yeni Şube / Prestij -->
+<!-- Yeni Şube -->
 <div class="sheet" id="branchS">
   <div class="sbox">
-    <div class="shead"><span>🏆 Restoran Zinciri Büyütme</span><button class="close" onclick="closeS()">X</button></div>
-    <div style="font-size:13px;line-height:1.5;color:#e7d5c9;margin-bottom:14px">
-      Mevcut restoranını devredip lüks bir <b>Yeni Şube</b> aç! Her yeni şube tüm yemek fiyatlarını ve bahşişleri kalıcı olarak <b>3 katına</b> çıkarır.
+    <div class="shead"><span>👑 Lüks Restoran Zinciri</span><button class="close" onclick="closeS()">X</button></div>
+    <div style="font-size:13px;line-height:1.55;color:#e7d5c9;margin-bottom:14px">
+      Restoranını devredip daha lüks bir semtte <b>Yeni Şube</b> aç! Her yeni şube tüm yemek fiyatlarını kalıcı olarak <b>3 katına</b> çıkarır.
       <br><br>Mevcut Şube Çarpanı: <b style="color:#fbbf24" id="curMult">x1</b>
-      <br>Yeni Şube Sermayesi: <b style="color:#34d399" id="reqBranch">25.000</b> 🪙
+      <br>Gereken Sermaye: <b style="color:#34d399" id="reqBranch">35.000</b> 🪙
     </div>
     <button class="rbtn" style="padding:14px;font-size:15px" onclick="openNewBranch()">Yeni Şube Aç (x3 Kazanç)</button>
   </div>
@@ -99,6 +100,20 @@ body,html{width:100%;height:100%;overflow:hidden;background:#2c1e16;color:#fff}
 const tg = window.Telegram && window.Telegram.WebApp;
 if(tg){ tg.ready(); tg.expand(); }
 
+// Sikke ve zil sesi (Web Audio)
+const actx = new (window.AudioContext || window.webkitAudioContext)();
+function playBell(freq = 1300){
+  if(actx.state === 'suspended') actx.resume();
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(freq, actx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(freq * 1.4, actx.currentTime + 0.12);
+  g.gain.setValueAtTime(0.07, actx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.14);
+  o.connect(g); g.connect(actx.destination);
+  o.start(); o.stop(actx.currentTime + 0.14);
+}
+
 const catImg = new Image();
 let catReady = false;
 catImg.onload = () => { catReady = true; };
@@ -106,24 +121,24 @@ catImg.onerror = () => { if(!catImg.src.endsWith('.png.png')) catImg.src = 'kedi
 catImg.src = 'kedi.png';
 
 const DISHES = [
-  { name: "Süt & Kurabiye", icon: "🥛", basePrice: 12, unlockCost: 0 },
-  { name: "Tereyağlı Kruvasan", icon: "🥐", basePrice: 35, unlockCost: 200 },
-  { name: "Somon Suşi", icon: "🍣", basePrice: 95, unlockCost: 1200 },
-  { name: "Izgara Levrek", icon: "🐟", basePrice: 260, unlockCost: 6500 },
-  { name: "Kraliyet Pastası", icon: "🍰", basePrice: 750, unlockCost: 35000 }
+  { name: "Sütlü Kruvasan", icon: "🥐", basePrice: 18, cookTime: 2.2, unlockCost: 0 },
+  { name: "Somon Suşi Tabağı", icon: "🍣", basePrice: 55, cookTime: 2.8, unlockCost: 250 },
+  { name: "Izgara Deniz Levreği", icon: "🐟", basePrice: 160, cookTime: 3.4, unlockCost: 1500 },
+  { name: "Tereyağlı Istakoz", icon: "🦞", basePrice: 480, cookTime: 4.0, unlockCost: 8500 },
+  { name: "Altın Varaklı Biftek", icon: "🥩", basePrice: 1450, cookTime: 4.6, unlockCost: 45000 }
 ];
 
-let st = JSON.parse(localStorage.getItem('nexa_cat_rest')) || {
-  cash: 80,
-  served: 0,
+let st = JSON.parse(localStorage.getItem('nexa_bistro_v2')) || {
+  cash: 100,
   branch: 1,
+  chefs: 1,
   waiters: 1,
   tables: 2,
-  spdLvl: 1,
-  tipLvl: 1,
-  dishes: [1, 0, 0, 0, 0] // her yemeğin seviyesi (0 = kilitli)
+  cookSpd: 1,
+  walkSpd: 1,
+  dishes: [1, 0, 0, 0, 0]
 };
-function save(){ localStorage.setItem('nexa_cat_rest', JSON.stringify(st)); }
+function save(){ localStorage.setItem('nexa_bistro_v2', JSON.stringify(st)); }
 
 function fmt(n){
   if(n >= 1e9) return (n/1e9).toFixed(2) + 'B';
@@ -133,113 +148,106 @@ function fmt(n){
 }
 
 function branchMult(){ return Math.pow(3, st.branch - 1); }
-function waiterCost(){ return Math.floor(60 * Math.pow(1.65, st.waiters - 1)); }
-function tableCost(){ return Math.floor(110 * Math.pow(2.1, st.tables - 2)); }
-function spdCost(){ return Math.floor(75 * Math.pow(1.55, st.spdLvl - 1)); }
-function tipCost(){ return Math.floor(90 * Math.pow(1.6, st.tipLvl - 1)); }
-function dishPrice(i){ return Math.floor(DISHES[i].basePrice * Math.pow(1.35, st.dishes[i] - 1) * branchMult()); }
+function chefCost(){ return Math.floor(85 * Math.pow(1.8, st.chefs - 1)); }
+function waiterCost(){ return Math.floor(75 * Math.pow(1.7, st.waiters - 1)); }
+function tableCost(){ return Math.floor(130 * Math.pow(2.1, st.tables - 2)); }
+function cookSpdCost(){ return Math.floor(90 * Math.pow(1.6, st.cookSpd - 1)); }
+function walkSpdCost(){ return Math.floor(80 * Math.pow(1.6, st.walkSpd - 1)); }
+function dishPrice(i){ return Math.floor(DISHES[i].basePrice * Math.pow(1.38, st.dishes[i] - 1) * branchMult()); }
 function dishUpgCost(i){
   if(st.dishes[i] === 0) return DISHES[i].unlockCost;
-  return Math.floor((DISHES[i].unlockCost || 40) * Math.pow(1.5, st.dishes[i]));
+  return Math.floor((DISHES[i].unlockCost || 50) * Math.pow(1.55, st.dishes[i]));
 }
 
-// Masalar ve Müşteri Durumları
-// state: 'empty' -> 'waiting_order' -> 'assigned' -> 'eating'
-let tableObjs = [];
-let waiterObjs = [];
+// Restoran Simülasyon Nesneleri
+// Masa durumları: 'empty' -> 'ordering' -> 'ordered' -> 'food_ready' -> 'eating'
+let tables = [];
+let waiters = [];
+let cookQueue = []; // { tableId, dishIdx, progress, maxTime, isVip }
+let readyCounter = []; // { tableId, dishIdx, isVip }
+let steamParticles = [];
 let popups = [];
 let turboTimer = 0;
 
-function syncTables(){
-  while(tableObjs.length < st.tables){
-    tableObjs.push({
-      id: tableObjs.length,
-      state: 'empty',
-      timer: Math.random() * 1.5,
-      dishIdx: 0,
-      eatProgress: 0,
-      hasCustomer: false
+function syncEntities(){
+  while(tables.length < st.tables){
+    tables.push({
+      id: tables.length, state: 'empty', timer: Math.random() * 1.5,
+      dishIdx: 0, eatTimer: 0, isVip: false, tipCoins: 0
     });
   }
-  if(tableObjs.length > st.tables) tableObjs.length = st.tables;
-}
+  if(tables.length > st.tables) tables.length = st.tables;
 
-function syncWaiters(){
-  while(waiterObjs.length < st.waiters){
-    const idx = waiterObjs.length;
-    waiterObjs.push({
-      id: idx,
-      x: 0, y: 0,
-      state: 'idle', // 'idle', 'to_kitchen', 'to_table'
-      targetTable: -1,
-      carryingDish: -1,
-      phase: idx * 1.4
+  while(waiters.length < st.waiters){
+    const idx = waiters.length;
+    waiters.push({
+      id: idx, x: 0, y: 0, state: 'idle', // 'idle', 'take_order', 'to_kitchen_order', 'pickup_food', 'deliver_food'
+      targetTable: -1, dishIdx: -1, isVip: false, phase: idx * 1.5
     });
   }
-  if(waiterObjs.length > st.waiters) waiterObjs.length = st.waiters;
+  if(waiters.length > st.waiters) waiters.length = st.waiters;
 }
-
-syncTables();
-syncWaiters();
+syncEntities();
 
 function buyAction(type, idx){
-  if(type === 'waiter'){
-    const c = waiterCost();
-    if(st.cash >= c && st.waiters < 8){ st.cash -= c; st.waiters++; syncWaiters(); }
-  } else if(type === 'table'){
-    const c = tableCost();
-    if(st.cash >= c && st.tables < 6){ st.cash -= c; st.tables++; syncTables(); }
-  } else if(type === 'spd'){
-    const c = spdCost();
-    if(st.cash >= c){ st.cash -= c; st.spdLvl++; }
-  } else if(type === 'tip'){
-    const c = tipCost();
-    if(st.cash >= c){ st.cash -= c; st.tipLvl++; }
-  } else if(type === 'dish'){
-    const c = dishUpgCost(idx);
-    if(st.cash >= c){ st.cash -= c; st.dishes[idx]++; }
-  }
-  renderUpg();
+  if(type === 'chef'){ const c = chefCost(); if(st.cash >= c && st.chefs < 4){ st.cash -= c; st.chefs++; } }
+  else if(type === 'waiter'){ const c = waiterCost(); if(st.cash >= c && st.waiters < 6){ st.cash -= c; st.waiters++; } }
+  else if(type === 'table'){ const c = tableCost(); if(st.cash >= c && st.tables < 6){ st.cash -= c; st.tables++; } }
+  else if(type === 'cookSpd'){ const c = cookSpdCost(); if(st.cash >= c){ st.cash -= c; st.cookSpd++; } }
+  else if(type === 'walkSpd'){ const c = walkSpdCost(); if(st.cash >= c){ st.cash -= c; st.walkSpd++; } }
+  else if(type === 'dish'){ const c = dishUpgCost(idx); if(st.cash >= c){ st.cash -= c; st.dishes[idx]++; } }
+  syncEntities();
+  renderStaff();
   renderMenu();
   save();
 }
 
+function collectAllTips(){
+  let sum = 0;
+  tables.forEach(t => { sum += t.tipCoins; t.tipCoins = 0; });
+  if(sum <= 0) return;
+  st.cash += sum;
+  playBell(1600);
+  if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+  save();
+}
+
 function openNewBranch(){
-  const req = 25000 * Math.pow(6, st.branch - 1);
+  const req = 35000 * Math.pow(6, st.branch - 1);
   if(st.cash < req){ alert('Yeni şube için ' + fmt(req) + ' 🪙 biriktirmelisin!'); return; }
   st.branch++;
-  st.cash = 100 * branchMult();
-  st.waiters = 1;
-  st.tables = 2;
-  st.spdLvl = 1;
-  st.tipLvl = 1;
+  st.cash = 120 * branchMult();
+  st.chefs = 1; st.waiters = 1; st.tables = 2; st.cookSpd = 1; st.walkSpd = 1;
   st.dishes = [1, 0, 0, 0, 0];
-  tableObjs = []; waiterObjs = [];
-  syncTables(); syncWaiters();
+  tables = []; waiters = []; cookQueue = []; readyCounter = [];
+  syncEntities();
   closeS();
   save();
 }
 
-function renderUpg(){
-  const list = document.getElementById('upgList');
+function renderStaff(){
+  const list = document.getElementById('staffList');
   if(!list) return;
-  const wC = waiterCost(), tC = tableCost(), sC = spdCost(), tpC = tipCost();
   list.innerHTML = `
     <div class="row">
-      <div><b>👨‍🍳 Yeni Garson Kedi Al</b><div style="font-size:11px;color:#d6b8a2">Aktif Garson: ${st.waiters} / 8</div></div>
-      <button class="rbtn" ${st.cash < wC || st.waiters >= 8 ? 'disabled' : ''} onclick="buyAction('waiter')">${st.waiters >= 8 ? 'MAX' : fmt(wC) + ' 🪙'}</button>
+      <div><b>👨‍🍳 Aşçı Kedi Al (Ocak Başı)</b><div style="font-size:11px;color:#d6b8a2">Aynı anda pişirilen yemek: ${st.chefs} / 4</div></div>
+      <button class="rbtn" ${st.cash < chefCost() || st.chefs >= 4 ? 'disabled' : ''} onclick="buyAction('chef')">${st.chefs >= 4 ? 'MAX' : fmt(chefCost()) + ' 🪙'}</button>
     </div>
     <div class="row">
-      <div><b>🪑 Yeni Müşteri Masası</b><div style="font-size:11px;color:#d6b8a2">Aktif Masa: ${st.tables} / 6</div></div>
-      <button class="rbtn" ${st.cash < tC || st.tables >= 6 ? 'disabled' : ''} onclick="buyAction('table')">${st.tables >= 6 ? 'MAX' : fmt(tC) + ' 🪙'}</button>
+      <div><b>🤵 Garson Kedi Al (Salon)</b><div style="font-size:11px;color:#d6b8a2">Aktif Garson: ${st.waiters} / 6</div></div>
+      <button class="rbtn" ${st.cash < waiterCost() || st.waiters >= 6 ? 'disabled' : ''} onclick="buyAction('waiter')">${st.waiters >= 6 ? 'MAX' : fmt(waiterCost()) + ' 🪙'}</button>
     </div>
     <div class="row">
-      <div><b>⚡ Garson Koşu Hızı</b><div style="font-size:11px;color:#d6b8a2">Seviye: ${st.spdLvl}</div></div>
-      <button class="rbtn" ${st.cash < sC ? 'disabled' : ''} onclick="buyAction('spd')">${fmt(sC)} 🪙</button>
+      <div><b>🪑 Yeni Müşteri Masası</b><div style="font-size:11px;color:#d6b8a2">Salon Masası: ${st.tables} / 6</div></div>
+      <button class="rbtn" ${st.cash < tableCost() || st.tables >= 6 ? 'disabled' : ''} onclick="buyAction('table')">${st.tables >= 6 ? 'MAX' : fmt(tableCost()) + ' 🪙'}</button>
     </div>
     <div class="row">
-      <div><b>💰 Bahşiş Oranı (+15%)</b><div style="font-size:11px;color:#d6b8a2">Seviye: ${st.tipLvl}</div></div>
-      <button class="rbtn" ${st.cash < tpC ? 'disabled' : ''} onclick="buyAction('tip')">${fmt(tpC)} 🪙</button>
+      <div><b>🔥 Ocak Pişirme Hızı</b><div style="font-size:11px;color:#d6b8a2">Seviye: ${st.cookSpd}</div></div>
+      <button class="rbtn" ${st.cash < cookSpdCost() ? 'disabled' : ''} onclick="buyAction('cookSpd')">${fmt(cookSpdCost())} 🪙</button>
+    </div>
+    <div class="row">
+      <div><b>⚡ Garson Koşu Hızı</b><div style="font-size:11px;color:#d6b8a2">Seviye: ${st.walkSpd}</div></div>
+      <button class="rbtn" ${st.cash < walkSpdCost() ? 'disabled' : ''} onclick="buyAction('walkSpd')">${fmt(walkSpdCost())} 🪙</button>
     </div>`;
 }
 
@@ -254,7 +262,7 @@ function renderMenu(){
     div.className = 'row';
     if(lvl === 0){
       div.innerHTML = `
-        <div><b>${d.icon} ${d.name}</b><div style="font-size:11px;color:#94a3b8">Yeni tarif (Başlangıç: ${fmt(d.basePrice * branchMult())} 🪙)</div></div>
+        <div><b>${d.icon} ${d.name}</b><div style="font-size:11px;color:#94a3b8">Gurme Tarif (${fmt(d.basePrice * branchMult())} 🪙)</div></div>
         <button class="rbtn green" ${st.cash < cost ? 'disabled' : ''} onclick="buyAction('dish',${i})">Aç (${fmt(cost)})</button>`;
     } else {
       div.innerHTML = `
@@ -267,25 +275,17 @@ function renderMenu(){
 
 function openS(id){
   closeS();
-  if(id === 'upgS') renderUpg();
+  if(id === 'staffS') renderStaff();
   if(id === 'menuS') renderMenu();
   if(id === 'branchS'){
     document.getElementById('curMult').innerText = 'x' + branchMult();
-    document.getElementById('reqBranch').innerText = fmt(25000 * Math.pow(6, st.branch - 1));
+    document.getElementById('reqBranch').innerText = fmt(35000 * Math.pow(6, st.branch - 1));
   }
   document.getElementById(id).classList.add('open');
 }
 function closeS(){ document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); }
 
 const canvas = document.getElementById('c');
-canvas.addEventListener('pointerdown', (e) => {
-  turboTimer = 2.0;
-  const bonus = Math.max(1, Math.floor(2 * branchMult()));
-  st.cash += bonus;
-  popups.push({ x: e.clientX, y: e.clientY - 15, txt: '⚡ +' + fmt(bonus), a: 1 });
-  if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-});
-
 const ctx = canvas.getContext('2d');
 let W, H;
 function resize(){
@@ -297,17 +297,72 @@ function resize(){
 window.addEventListener('resize', resize);
 resize();
 
-// Masa koordinatlarını hesapla (Sol tarafta 2 sütun)
 function getTablePos(idx){
   const col = idx % 2;
   const row = Math.floor(idx / 2);
-  const x = W * (col === 0 ? 0.22 : 0.48);
-  const y = H * (0.34 + row * 0.20);
-  return { x, y };
+  return {
+    x: W * (col === 0 ? 0.21 : 0.46),
+    y: H * (0.33 + row * 0.21)
+  };
 }
 
-function getKitchenPos(){
-  return { x: W * 0.82, y: H * 0.50 };
+// Dokunma etkileşimi: Masaya dokununca bahşiş topla veya turbo hızlandır
+canvas.addEventListener('pointerdown', (e) => {
+  const px = e.clientX, py = e.clientY;
+  let collected = false;
+  tables.forEach((t, i) => {
+    const pos = getTablePos(i);
+    if(t.tipCoins > 0 && Math.hypot(px - pos.x, py - pos.y) < 48){
+      st.cash += t.tipCoins;
+      popups.push({ x: pos.x, y: pos.y - 30, txt: '+' + fmt(t.tipCoins) + ' 🪙', a: 1 });
+      t.tipCoins = 0;
+      collected = true;
+      playBell(1550);
+    }
+  });
+  if(!collected){
+    turboTimer = 2.0;
+    const bonus = Math.max(1, Math.floor(2 * branchMult()));
+    st.cash += bonus;
+    popups.push({ x: px, y: py - 15, txt: '⚡ +' + fmt(bonus), a: 1 });
+  }
+  if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+});
+
+function drawCatSprite(x, y, h, flip, hatType){
+  ctx.save();
+  ctx.translate(x, y);
+  if(flip) ctx.scale(-1, 1);
+
+  if(catReady){
+    const r = catImg.width / catImg.height;
+    ctx.drawImage(catImg, -(h*r)/2, -h/2, h*r, h);
+  } else {
+    ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(0, 0, h*0.28, 0, Math.PI*2); ctx.fill();
+  }
+
+  // Aşçı şapkası veya VIP Kral Tacı
+  if(hatType === 'chef'){
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(-11, -h*0.52, 22, 12, 4);
+    ctx.arc(-6, -h*0.54, 7, 0, Math.PI*2);
+    ctx.arc(6, -h*0.54, 7, 0, Math.PI*2);
+    ctx.arc(0, -h*0.57, 8, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+  } else if(hatType === 'vip'){
+    ctx.fillStyle = '#fbbf24';
+    ctx.strokeStyle = '#92400e';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-12, -h*0.44); ctx.lineTo(-14, -h*0.58); ctx.lineTo(-5, -h*0.50);
+    ctx.lineTo(0, -h*0.60); ctx.lineTo(5, -h*0.50); ctx.lineTo(14, -h*0.58);
+    ctx.lineTo(12, -h*0.44); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
 }
 
 let last = performance.now();
@@ -317,179 +372,253 @@ function loop(now){
   last = now;
   if(turboTimer > 0) turboTimer = Math.max(0, turboTimer - dt);
 
-  // Restoran Duvar ve Ahşap Parke Zemini
-  ctx.fillStyle = '#3d281d';
+  // 1. Gerçekçi Damalı & Ahşap Salon Zemini
+  ctx.fillStyle = '#2b1b12';
   ctx.fillRect(0, 0, W, H);
 
-  // Ahşap parke çizgileri
-  ctx.strokeStyle = 'rgba(0,0,0,0.22)';
-  ctx.lineWidth = 2;
-  for(let y = 110; y < H; y += 36){
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  const tile = 44;
+  for(let y = 100; y < H - 60; y += tile){
+    for(let x = 0; x < W * 0.72; x += tile){
+      const isDark = ((Math.floor(x/tile) + Math.floor(y/tile)) % 2) === 0;
+      ctx.fillStyle = isDark ? '#382418' : '#472e20';
+      ctx.fillRect(x, y, tile, tile);
+    }
   }
 
-  // Sağ Taraf: Mutfak Tezgahı (Servis Noktası)
-  const kPos = getKitchenPos();
-  ctx.fillStyle = '#5c3a28';
-  ctx.strokeStyle = '#9c6644';
-  ctx.lineWidth = 3;
+  // Pencereden süzülen sıcak güneş ışığı huzmeleri
+  const sunGrad = ctx.createLinearGradient(0, 100, W * 0.55, H * 0.7);
+  sunGrad.addColorStop(0, 'rgba(254, 240, 138, 0.14)');
+  sunGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+  ctx.fillStyle = sunGrad;
   ctx.beginPath();
-  ctx.roundRect(kPos.x - 28, H * 0.24, 64, H * 0.54, 14);
+  ctx.moveTo(0, 100); ctx.lineTo(W * 0.35, 100);
+  ctx.lineTo(W * 0.65, H * 0.85); ctx.lineTo(0, H * 0.85);
   ctx.fill();
-  ctx.stroke();
 
-  ctx.font = '28px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('👨‍🍳', kPos.x + 4, H * 0.32);
-  ctx.fillText('🔥', kPos.x + 4, H * 0.50);
-  ctx.fillText('🍽️', kPos.x + 4, H * 0.68);
+  // 2. Sağ Taraf: Paslanmaz Çelik Mutfak ve Ocaklar
+  const kx = W * 0.74;
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(kx, 95, W - kx, H - 155);
 
-  // Masaları Güncelle ve Çiz
+  // Servis Bankosu (Mermer/Çelik tezgah)
+  const counterGrad = ctx.createLinearGradient(kx, 0, kx + 26, 0);
+  counterGrad.addColorStop(0, '#94a3b8');
+  counterGrad.addColorStop(0.5, '#e2e8f0');
+  counterGrad.addColorStop(1, '#64748b');
+  ctx.fillStyle = counterGrad;
+  ctx.fillRect(kx, H * 0.22, 22, H * 0.60);
+
+  // Ocaklar ve Aşçı Kediler
+  for(let c = 0; c < st.chefs; c++){
+    const stoveY = H * (0.30 + c * 0.15);
+    // Ocak gövdesi
+    ctx.fillStyle = '#334155';
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(W - 58, stoveY - 22, 46, 44, 8); ctx.fill(); ctx.stroke();
+
+    // Aşçı Kedi (Ocağın başında)
+    drawCatSprite(W - 76, stoveY, 62, true, 'chef');
+
+    // Bu ocakta pişen yemek varsa ilerleme çubuğu ve buhar
+    const job = cookQueue[c];
+    if(job){
+      const cookMult = (1 + (st.cookSpd - 1) * 0.22) * (turboTimer > 0 ? 1.8 : 1);
+      job.progress += dt * cookMult;
+
+      // Buhar parçacığı
+      if(Math.random() < 0.25){
+        steamParticles.push({ x: W - 35 + (Math.random()*16 - 8), y: stoveY - 18, a: 0.7, r: 4 });
+      }
+
+      // Pişirme barı
+      const pct = Math.min(1, job.progress / job.maxTime);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(W - 56, stoveY - 32, 42, 6);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(W - 55, stoveY - 31, 40 * pct, 4);
+
+      if(job.progress >= job.maxTime){
+        readyCounter.push({ tableId: job.tableId, dishIdx: job.dishIdx, isVip: job.isVip });
+        cookQueue.splice(c, 1);
+        playBell(1150);
+      }
+    }
+  }
+
+  // Servis bankosunda bekleyen hazır tabaklar
+  readyCounter.forEach((item, idx) => {
+    const py = H * (0.28 + idx * 0.09);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(kx + 11, py, 12, 7, 0, 0, Math.PI*2); ctx.fill();
+    ctx.font = '15px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(DISHES[item.dishIdx].icon, kx + 11, py + 4);
+  });
+
+  // Buhar animasyonları
+  for(let s = steamParticles.length - 1; s >= 0; s--){
+    const p = steamParticles[s];
+    p.y -= dt * 26; p.r += dt * 5; p.a -= dt * 0.7;
+    if(p.a <= 0){ steamParticles.splice(s, 1); continue; }
+    ctx.fillStyle = `rgba(255,255,255,${p.a})`;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+  }
+
+  // 3. Masalar ve Müşteri Kediler
   const unlockedDishes = st.dishes.map((l, i) => l > 0 ? i : -1).filter(i => i !== -1);
 
-  tableObjs.forEach((t, i) => {
+  tables.forEach((t, i) => {
     const pos = getTablePos(i);
 
     if(t.state === 'empty'){
-      t.timer -= dt * (turboTimer > 0 ? 2 : 1);
+      t.timer -= dt * (turboTimer > 0 ? 1.8 : 1);
       if(t.timer <= 0){
-        t.state = 'waiting_order';
-        t.hasCustomer = true;
+        t.state = 'ordering';
         t.dishIdx = unlockedDishes[Math.floor(Math.random() * unlockedDishes.length)];
+        t.isVip = Math.random() < 0.22; // %22 VIP Kral Kedi şansı!
       }
     } else if(t.state === 'eating'){
-      t.eatProgress += dt * (turboTimer > 0 ? 1.8 : 0.85);
-      if(t.eatProgress >= 1){
-        // Ödeme ve bahşiş!
+      t.eatTimer += dt * (turboTimer > 0 ? 1.8 : 0.85);
+      if(t.eatTimer >= 1){
         const base = dishPrice(t.dishIdx);
-        const tipMult = 1 + (st.tipLvl - 1) * 0.15;
-        const total = Math.floor(base * tipMult);
-        st.cash += total;
-        st.served++;
-        popups.push({ x: pos.x, y: pos.y - 35, txt: '+' + fmt(total) + ' 🪙', a: 1 });
+        const total = base * (t.isVip ? 4 : 1);
+        t.tipCoins += total;
         t.state = 'empty';
-        t.hasCustomer = false;
-        t.timer = 1.2;
+        t.timer = 1.4;
       }
     }
 
-    // Müşteri Kedi (Masanın solunda oturur)
-    if(t.hasCustomer){
-      ctx.save();
-      ctx.translate(pos.x - 36, pos.y - 4);
-      if(catReady){
-        const r = catImg.width / catImg.height;
-        const h = 58;
-        ctx.drawImage(catImg, -(h*r)/2, -h/2, h*r, h);
-      } else {
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI*2); ctx.fill();
-      }
-      ctx.restore();
+    // Müşteri Kedi (Masa doluysa)
+    if(t.state !== 'empty'){
+      drawCatSprite(pos.x - 38, pos.y - 4, 62, false, t.isVip ? 'vip' : 'none');
     }
 
-    // Masa Gölgesi ve Ahşap Yuvarlak Masa
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.beginPath(); ctx.ellipse(pos.x, pos.y + 18, 28, 12, 0, 0, Math.PI*2); ctx.fill();
+    // Ahşap Masa ve Beyaz Masa Örtüsü
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.beginPath(); ctx.ellipse(pos.x, pos.y + 19, 30, 13, 0, 0, Math.PI*2); ctx.fill();
 
-    ctx.fillStyle = '#b08968';
-    ctx.strokeStyle = '#7f5539';
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.ellipse(pos.x, pos.y, 28, 16, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#7f5539';
+    ctx.beginPath(); ctx.ellipse(pos.x, pos.y + 2, 30, 17, 0, 0, Math.PI*2); ctx.fill();
 
-    // Masa üstü tabak veya sipariş balonu
-    if(t.state === 'waiting_order' || t.state === 'assigned'){
-      // Sipariş konuşma balonu
-      ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#d97706';
+    ctx.fillStyle = t.isVip ? '#fef3c7' : '#f8fafc';
+    ctx.strokeStyle = t.isVip ? '#f59e0b' : '#cbd5e1';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(pos.x, pos.y - 1, 27, 15, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+
+    // Masa üstü bahşiş sikkeleri (Birikmişse)
+    if(t.tipCoins > 0){
+      ctx.fillStyle = '#fbbf24';
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(pos.x + 12, pos.y + 4, 7, 0, Math.PI*2);
+      ctx.arc(pos.x + 16, pos.y + 1, 7, 0, Math.PI*2);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Sipariş Balonu veya Tabak
+    if(t.state === 'ordering' || t.state === 'ordered' || t.state === 'food_ready'){
+      ctx.fillStyle = t.state === 'ordering' ? '#ffffff' : 'rgba(255,255,255,0.75)';
+      ctx.strokeStyle = t.isVip ? '#f59e0b' : '#3b82f6';
       ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(pos.x - 18, pos.y - 48, 36, 30, 8); ctx.fill(); ctx.stroke();
-      ctx.font = '18px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(DISHES[t.dishIdx].icon, pos.x, pos.y - 27);
+      ctx.beginPath(); ctx.roundRect(pos.x - 18, pos.y - 50, 36, 30, 8); ctx.fill(); ctx.stroke();
+      ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(DISHES[t.dishIdx].icon, pos.x, pos.y - 29);
     } else if(t.state === 'eating'){
-      ctx.font = '18px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(DISHES[t.dishIdx].icon, pos.x, pos.y + 5);
+      ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(DISHES[t.dishIdx].icon, pos.x, pos.y + 4);
     }
   });
 
-  // Garson Kedilerin Yapay Zekası ve Çizimi
-  const moveSpd = (140 + (st.spdLvl - 1) * 32) * (turboTimer > 0 ? 1.8 : 1);
+  // 4. Garson Kedilerin Hareketi (Sipariş Al -> Mutfağa İlet -> Yemeği Al -> Masaya Götür)
+  const wSpd = (145 + (st.walkSpd - 1) * 32) * (turboTimer > 0 ? 1.8 : 1);
 
-  waiterObjs.forEach((w, idx) => {
-    if(w.x === 0 && w.y === 0){ w.x = kPos.x - 45; w.y = H * (0.35 + idx * 0.08); }
-
+  waiters.forEach((w, idx) => {
+    if(w.x === 0 && w.y === 0){ w.x = kx - 36; w.y = H * (0.35 + idx * 0.08); }
     let tx = w.x, ty = w.y;
+
     if(w.state === 'idle'){
-      // Sipariş bekleyen masa bul
-      const target = tableObjs.find(t => t.state === 'waiting_order');
-      if(target){
-        target.state = 'assigned';
-        w.targetTable = target.id;
-        w.carryingDish = target.dishIdx;
-        w.state = 'to_kitchen';
+      // Öncelik 1: Tezgahta hazır yemek varsa al
+      if(readyCounter.length > 0){
+        const food = readyCounter.shift();
+        w.targetTable = food.tableId;
+        w.dishIdx = food.dishIdx;
+        w.isVip = food.isVip;
+        w.state = 'deliver_food';
       } else {
-        tx = kPos.x - 50;
-        ty = H * (0.32 + (idx % 4) * 0.12);
+        // Öncelik 2: Sipariş vermek isteyen masa varsa git
+        const ordTable = tables.find(t => t.state === 'ordering');
+        if(ordTable){
+          ordTable.state = 'ordered';
+          w.targetTable = ordTable.id;
+          w.dishIdx = ordTable.dishIdx;
+          w.isVip = ordTable.isVip;
+          w.state = 'take_order';
+        } else {
+          tx = kx - 40;
+          ty = H * (0.32 + (idx % 4) * 0.12);
+        }
       }
-    } else if(w.state === 'to_kitchen'){
-      tx = kPos.x - 38;
-      ty = H * (0.34 + (idx % 3) * 0.14);
-      if(Math.hypot(tx - w.x, ty - w.y) < 10){
-        w.state = 'to_table';
-      }
-    } else if(w.state === 'to_table'){
-      const t = tableObjs[w.targetTable];
-      if(!t){ w.state = 'idle'; return; }
-      const tPos = getTablePos(t.id);
-      tx = tPos.x + 28;
-      ty = tPos.y;
+    } else if(w.state === 'take_order'){
+      const tPos = getTablePos(w.targetTable);
+      tx = tPos.x + 28; ty = tPos.y;
       if(Math.hypot(tx - w.x, ty - w.y) < 12){
-        t.state = 'eating';
-        t.eatProgress = 0;
+        w.state = 'to_kitchen_order';
+      }
+    } else if(w.state === 'to_kitchen_order'){
+      tx = kx - 24; ty = H * (0.35 + (idx % 3) * 0.12);
+      if(Math.hypot(tx - w.x, ty - w.y) < 12){
+        cookQueue.push({
+          tableId: w.targetTable,
+          dishIdx: w.dishIdx,
+          progress: 0,
+          maxTime: DISHES[w.dishIdx].cookTime,
+          isVip: w.isVip
+        });
         w.state = 'idle';
-        w.carryingDish = -1;
+      }
+    } else if(w.state === 'deliver_food'){
+      const tPos = getTablePos(w.targetTable);
+      tx = tPos.x + 28; ty = tPos.y;
+      if(Math.hypot(tx - w.x, ty - w.y) < 12){
+        const t = tables[w.targetTable];
+        if(t){ t.state = 'eating'; t.eatTimer = 0; }
+        w.state = 'idle';
       }
     }
 
     const dx = tx - w.x, dy = ty - w.y;
     const dist = Math.hypot(dx, dy);
     if(dist > 2){
-      w.x += (dx / dist) * moveSpd * dt;
-      w.y += (dy / dist) * moveSpd * dt;
+      w.x += (dx / dist) * wSpd * dt;
+      w.y += (dy / dist) * wSpd * dt;
       w.phase += dt * 18;
     }
 
-    // Garson Kedi Çizimi (Gözlüklü Kedi)
     const bounce = dist > 2 ? Math.abs(Math.sin(w.phase)) * 6 : 0;
     ctx.save();
     ctx.translate(w.x, w.y - bounce);
 
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillStyle = 'rgba(0,0,0,0.4)';
     ctx.beginPath(); ctx.ellipse(0, 32 + bounce, 18, 6, 0, 0, Math.PI*2); ctx.fill();
 
     if(dist > 2) ctx.rotate(Math.sin(w.phase) * 0.12);
+    drawCatSprite(0, 0, 74, dx > 0, 'none');
 
-    if(catReady){
-      const r = catImg.width / catImg.height;
-      const h = 76;
-      ctx.drawImage(catImg, -(h*r)/2, -h/2, h*r, h);
-    } else {
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI*2); ctx.fill();
-    }
-
-    // Elinde taşıdığı yemek tabağı
-    if(w.state === 'to_table' && w.carryingDish >= 0){
+    // Sipariş not defteri veya yemek tabağı
+    if(w.state === 'to_kitchen_order'){
+      ctx.font = '15px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('📝', -18, 2);
+    } else if(w.state === 'deliver_food'){
       ctx.fillStyle = '#ffffff';
       ctx.beginPath(); ctx.ellipse(-18, 6, 13, 6, 0, 0, Math.PI*2); ctx.fill();
-      ctx.font = '16px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(DISHES[w.carryingDish].icon, -18, 4);
+      ctx.font = '16px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(DISHES[w.dishIdx].icon, -18, 4);
     }
     ctx.restore();
   });
 
-  // Uçuşan Bahşiş Yazıları
+  // 5. Uçuşan Kazanç Yazıları
   for(let k = popups.length - 1; k >= 0; k--){
     const p = popups[k];
     p.y -= dt * 34; p.a -= dt * 1.1;
@@ -503,10 +632,17 @@ function loop(now){
 
   // Üst HUD Güncelle
   document.getElementById('cash').innerText = fmt(st.cash);
-  document.getElementById('served').innerText = fmt(st.served);
-  document.getElementById('starBadge').innerText = `⭐ ${st.branch}. Şube`;
+  document.getElementById('branchBadge').innerText = `${st.branch}. Şube`;
+  document.getElementById('chefCnt').innerText = st.chefs;
   document.getElementById('waiterCnt').innerText = st.waiters;
   document.getElementById('tableCnt').innerText = st.tables;
+
+  const rating = Math.min(5.0, 4.3 + (st.chefs + st.waiters + st.branch) * 0.05).toFixed(1);
+  document.getElementById('ratingTxt').innerText = rating;
+
+  let tipSum = 0;
+  tables.forEach(t => tipSum += t.tipCoins);
+  document.getElementById('tipPool').innerText = fmt(tipSum);
 }
 requestAnimationFrame(loop);
 setInterval(save, 5000);
