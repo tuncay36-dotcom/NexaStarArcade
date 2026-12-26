@@ -2,535 +2,735 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>NexaStar Katapult Yıkımı</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Nexa Star - Gold Airdrop</title>
+<script src="https://telegram.org"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;font-family:'Segoe UI',system-ui,sans-serif}
-body,html{width:100%;height:100%;overflow:hidden;background:#0c192c;color:#fff}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:none}
+  @import url('https://googleapis.com');
 
-.hud{position:fixed;top:0;left:0;right:0;z-index:3;padding:10px 12px;pointer-events:none;max-width:540px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
-.pill{background:rgba(15,23,42,.88);border:1.5px solid rgba(255,255,255,.18);border-radius:14px;padding:7px 12px;font-weight:900;font-size:14px;display:flex;align-items:center;gap:6px;pointer-events:auto}
-.rbtn{background:#ef4444;border:none;border-bottom:3px solid #991b1b;color:#fff;font-weight:800;font-size:12px;padding:7px 12px;border-radius:10px;cursor:pointer}
-.rbtn:active{transform:translateY(2px)}
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Fredoka', sans-serif;
+  }
 
-.hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:3;background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.15);padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;color:#fde047;pointer-events:none;white-space:nowrap}
+  body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: linear-gradient(180deg, #4facfe 0%, #8fd3f4 55%, #a8e063 55%, #56ab2f 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
 
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:10;display:none;align-items:center;justify-content:center;padding:20px}
-.modal.open{display:flex}
-.mbox{width:100%;max-width:340px;background:#1e293b;border:2px solid #fbbf24;border-radius:22px;padding:22px;text-align:center}
-.nbtn{width:100%;margin-top:16px;padding:14px;border-radius:14px;border:none;border-bottom:4px solid #047857;background:linear-gradient(180deg,#10b981,#059669);color:#fff;font-size:17px;font-weight:900;cursor:pointer}
+  /* Hareketli Bulutlar */
+  .cloud {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 50px;
+    animation: floatCloud linear infinite;
+    z-index: 1;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 50%;
+  }
+  .c1 { width: 90px; height: 30px; top: 8%; left: -100px; animation-duration: 28s; }
+  .c1::before { width: 45px; height: 45px; top: -22px; left: 12px; }
+  .c1::after { width: 35px; height: 35px; top: -15px; right: 12px; }
+
+  .c2 { width: 120px; height: 36px; top: 20%; left: -140px; animation-duration: 38s; animation-delay: 8s; }
+  .c2::before { width: 55px; height: 55px; top: -28px; left: 18px; }
+  .c2::after { width: 42px; height: 42px; top: -18px; right: 18px; }
+
+  @keyframes floatCloud {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(calc(100vw + 200px)); }
+  }
+
+  /* Güneş */
+  .sun {
+    position: absolute;
+    top: 25px;
+    right: 25px;
+    width: 56px;
+    height: 56px;
+    background: radial-gradient(circle, #fff799 20%, #ffd200 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 30px #ffd200;
+    animation: pulseSun 4s infinite alternate;
+    z-index: 1;
+  }
+  @keyframes pulseSun {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.08); }
+  }
+
+  /* Üst Bilgi Paneli */
+  .top-bar {
+    position: relative;
+    z-index: 10;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .brand-badge {
+    background: #fff;
+    padding: 6px 14px;
+    border-radius: 20px;
+    box-shadow: 0 4px 0 #d0e8f2;
+    font-weight: 700;
+    color: #1e6091;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .balance-card {
+    background: #fff9db;
+    border: 3px solid #fcc419;
+    padding: 6px 16px;
+    border-radius: 24px;
+    box-shadow: 0 4px 0 #e67700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #b35900;
+  }
+
+  /* Orta Oyun Sahnesi */
+  .game-stage {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 24px;
+  }
+
+  /* Uçan Goblinler Katmanı */
+  #goblin-layer {
+    position: absolute;
+    top: 10%;
+    left: 0;
+    width: 100%;
+    height: 45%;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .goblin-runner {
+    position: absolute;
+    left: -80px;
+    width: 68px;
+    height: 68px;
+    animation: flyAcross linear forwards;
+  }
+
+  @keyframes flyAcross {
+    0% { transform: translateX(0) translateY(0); }
+    25% { transform: translateX(28vw) translateY(-12px); }
+    50% { transform: translateX(55vw) translateY(4px); }
+    75% { transform: translateX(82vw) translateY(-10px); }
+    100% { transform: translateX(calc(100vw + 100px)) translateY(0); }
+  }
+
+  /* Düşen Altın Efekti */
+  .falling-coin {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    background: radial-gradient(circle at 30% 30%, #fff3bf, #fab005);
+    border: 2px solid #e67700;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+    color: #9c4200;
+    z-index: 8;
+    animation: dropToJar 0.85s ease-in forwards;
+  }
+
+  @keyframes dropToJar {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(150px) scale(0.7); opacity: 0; }
+  }
+
+  .floating-plus {
+    position: absolute;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    font-size: 18px;
+    pointer-events: none;
+    animation: floatUp 1s ease-out forwards;
+    z-index: 15;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-45px); opacity: 0; }
+  }
+
+  /* Altın Kavanozu */
+  .jar-wrapper {
+    position: relative;
+    width: 150px;
+    height: 170px;
+    cursor: pointer;
+    transition: transform 0.1s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .jar-wrapper:active {
+    transform: scale(0.94);
+  }
+
+  .jar-body {
+    width: 126px;
+    height: 140px;
+    background: rgba(255, 255, 255, 0.45);
+    border: 4px solid #ffffff;
+    border-radius: 24px 24px 36px 36px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.15), inset 0 0 15px rgba(255,255,255,0.7);
+  }
+
+  .jar-lid {
+    width: 104px;
+    height: 18px;
+    background: #d97706;
+    border: 3px solid #92400e;
+    border-radius: 8px;
+    margin-bottom: -4px;
+    z-index: 2;
+  }
+
+  .gold-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 20%;
+    background: linear-gradient(180deg, #ffe066 0%, #fcc419 50%, #f59f00 100%);
+    transition: height 0.4s ease;
+    border-top: 3px solid #fff3bf;
+  }
+
+  .collect-btn {
+    margin-top: 12px;
+    background: linear-gradient(180deg, #ffec99 0%, #fcc419 100%);
+    border: 3px solid #fff;
+    box-shadow: 0 4px 0 #d97706;
+    color: #7c2d12;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 10px 26px;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .collect-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #d97706;
+  }
+
+  /* Alt Menü */
+  .bottom-nav {
+    position: relative;
+    z-index: 20;
+    background: #ffffff;
+    border-top: 3px solid #e2e8f0;
+    padding: 10px 12px 16px;
+    display: flex;
+    justify-content: space-around;
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -4px 15px rgba(0,0,0,0.08);
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: #f1f5f9;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 16px;
+    color: #475569;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-item.active {
+    background: #e0f2fe;
+    color: #0284c7;
+    transform: translateY(-2px);
+  }
+
+  /* Modal Pencereler */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+    z-index: 50;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal-box {
+    background: #ffffff;
+    width: 100%;
+    max-width: 480px;
+    border-radius: 28px 28px 0 0;
+    padding: 20px;
+    max-height: 78vh;
+    overflow-y: auto;
+    animation: slideUp 0.25s ease-out;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #f1f5f9;
+  }
+  .modal-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+  .close-btn {
+    background: #f1f5f9;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-weight: 700;
+    color: #64748b;
+    cursor: pointer;
+  }
+
+  .card-item {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card-info h4 {
+    font-size: 15px;
+    color: #0f172a;
+    margin-bottom: 3px;
+  }
+  .card-info p {
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  .action-btn {
+    background: #22c55e;
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #15803d;
+  }
+  .action-btn:disabled {
+    background: #cbd5e1;
+    box-shadow: none;
+    cursor: default;
+  }
+
+  .wallet-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    margin: 10px 0;
+    font-size: 13px;
+  }
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
 
-<div class="hud">
-  <div class="pill">🏆 Bölüm <span id="lvlTxt">1</span></div>
-  <div class="pill" id="ammoTxt">🐱🐱🐱</div>
-  <button class="rbtn" onclick="loadLevel(lvl)">🔄 Yenile</button>
-</div>
+  <!-- Gökyüzü Efektleri -->
+  <div class="sun"></div>
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
 
-<div class="hint" id="hintTxt">🎯 Katapultu geriye çek ve bırak! Havadayken dokun = 3'e Bölün!</div>
-
-<div class="modal" id="endModal">
-  <div class="mbox">
-    <div style="font-size:46px" id="mIcon">🎉</div>
-    <h2 style="font-size:22px;color:#fde047;margin-top:6px" id="mTitle">KULE YIKILDI!</h2>
-    <p style="font-size:14px;color:#cbd5e1;margin-top:8px" id="mDesc">Tüm hedefler temizlendi!</p>
-    <button class="nbtn" id="mBtn" onclick="nextLvl()">Sonraki Bölüm ➔</button>
+  <!-- Üst Panel -->
+  <div class="top-bar">
+    <div class="brand-badge">⭐ Nexa Star</div>
+    <div class="balance-card">
+      <span>🪙</span>
+      <span id="balance-display">0</span>
+    </div>
   </div>
-</div>
+
+  <!-- Orta Oyun Alanı -->
+  <div class="game-stage" id="game-stage">
+    <div id="goblin-layer"></div>
+
+    <div class="jar-wrapper" onclick="manualTap(event)">
+      <div class="jar-lid"></div>
+      <div class="jar-body">
+        <div class="gold-fill" id="jar-fill"></div>
+      </div>
+    </div>
+
+    <button class="collect-btn" onclick="collectJar()">
+      Kavanozu Topla (<span id="jar-amount">0</span>)
+    </button>
+  </div>
+
+  <!-- Alt Navigasyon -->
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="closeModals()">
+      <span>🏡</span>
+      <span>Maden</span>
+    </button>
+    <button class="nav-item" onclick="openModal('tasks-modal')">
+      <span>📋</span>
+      <span>Görevler</span>
+    </button>
+    <button class="nav-item" onclick="openModal('shop-modal')">
+      <span>⚡</span>
+      <span>Yükselt</span>
+    </button>
+    <button class="nav-item" onclick="openModal('invite-modal')">
+      <span>🎁</span>
+      <span>Davet & Çekim</span>
+    </button>
+  </div>
+
+  <!-- Görevler Modalı -->
+  <div class="modal-overlay" id="tasks-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title">Günlük & Sosyal Görevler</span>
+        <button class="close-btn" onclick="closeModals()">✕</button>
+      </div>
+      <div id="tasks-list"></div>
+    </div>
+  </div>
+
+  <!-- Yükseltme / Mağaza Modalı -->
+  <div class="modal-overlay" id="shop-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title">Goblin & Kavanoz Güçlendir</span>
+        <button class="close-btn" onclick="closeModals()">✕</button>
+      </div>
+      <div class="card-item">
+        <div class="card-info">
+          <h4>Goblin Altın Değeri (Sv. <span id="lvl-power">1</span>)</h4>
+          <p>Her düşen altın +<span id="next-power">10</span> puan kazandırır</p>
+        </div>
+        <button class="action-btn" id="btn-power" onclick="upgradePower()">100 🪙</button>
+      </div>
+      <div class="card-item">
+        <div class="card-info">
+          <h4>Kavanoz Kapasitesi (Sv. <span id="lvl-cap">1</span>)</h4>
+          <p>Maksimum birikim kapasitesini artırır</p>
+        </div>
+        <button class="action-btn" id="btn-cap" onclick="upgradeCapacity()">150 🪙</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Davet & Airdrop Cüzdan Modalı -->
+  <div class="modal-overlay" id="invite-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title">Arkadaş Daveti & Airdrop</span>
+        <button class="close-btn" onclick="closeModals()">✕</button>
+      </div>
+      <div class="card-item">
+        <div class="card-info">
+          <h4>Davet Linkini Kopyala</h4>
+          <p>Her arkadaşın için anında +500 Nexa Altını kazan</p>
+        </div>
+        <button class="action-btn" onclick="copyInvite()">Kopyala</button>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <h4 style="font-size: 15px; color: #1e293b;">TON / USDT Airdrop Cüzdanı</h4>
+        <p style="font-size: 12px; color: #64748b; margin-top: 4px;">
+          Telegram Stars gerekmez. Dağıtım için TON veya TRC20 adresini kaydet:
+        </p>
+        <input type="text" id="wallet-address" class="wallet-input" placeholder="UQ... veya T... cüzdan adresiniz">
+        <button class="action-btn" style="width: 100%; padding: 12px;" onclick="saveWallet()">Cüzdanı Kaydet</button>
+      </div>
+    </div>
+  </div>
 
 <script>
-const tg = window.Telegram && window.Telegram.WebApp;
-if(tg){ tg.ready(); tg.expand(); }
-
-const actx = new (window.AudioContext || window.webkitAudioContext)();
-function sfx(f1, f2, dur = 0.12, type = 'triangle'){
-  if(actx.state === 'suspended') actx.resume();
-  const o = actx.createOscillator(), g = actx.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(f1, actx.currentTime);
-  o.frequency.exponentialRampToValueAtTime(f2, actx.currentTime + dur);
-  g.gain.setValueAtTime(0.08, actx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
-  o.connect(g); g.connect(actx.destination);
-  o.start(); o.stop(actx.currentTime + dur);
-}
-
-const catImg = new Image();
-let catReady = false;
-catImg.onload = () => { catReady = true; };
-catImg.onerror = () => { if(!catImg.src.endsWith('.png.png')) catImg.src = 'kedi.png.png'; };
-catImg.src = 'kedi.png';
-
-const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
-let W, H, groundY;
-function resize(){
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  W = window.innerWidth; H = window.innerHeight;
-  canvas.width = W * dpr; canvas.height = H * dpr;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  groundY = H * 0.82;
-}
-window.addEventListener('resize', resize);
-resize();
-
-let lvl = parseInt(localStorage.getItem('nexa_sling_lvl')) || 1;
-let ammo = 3;
-let slingPos = { x: 0, y: 0 };
-let pulling = false;
-let pullPos = { x: 0, y: 0 };
-let armSwing = 0; // Katapult atış sonrası kol salınımı
-
-let projectiles = [];
-let blocks = [];
-let targets = [];
-let particles = [];
-let shake = 0;
-let levelState = 'play';
-
-function addBurst(x, y, col, cnt = 12){
-  for(let i = 0; i < cnt; i++){
-    const a = Math.random() * Math.PI * 2;
-    const s = 60 + Math.random() * 200;
-    particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s - 60, a: 1, col, sz: 4 + Math.random()*5 });
+  const tg = window.Telegram?.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
   }
-}
 
-function explodeTNT(tx, ty){
-  shake = 0.45;
-  sfx(160, 40, 0.35, 'sawtooth');
-  addBurst(tx, ty, '#f97316', 35);
-  addBurst(tx, ty, '#fde047', 20);
-  const rad = 140;
+  // Oyun Durumu (LocalStorage ile kalıcı)
+  let state = JSON.parse(localStorage.getItem('nexaStarSave')) || {
+    balance: 0,
+    jarGold: 0,
+    powerLevel: 1,
+    capLevel: 1,
+    completedTasks: [],
+    wallet: ''
+  };
 
-  blocks.forEach(b => {
-    const d = Math.hypot(b.x - tx, b.y - ty);
-    if(d < rad){
-      b.hp -= 150;
-      const ang = Math.atan2(b.y - ty, b.x - tx);
-      b.vx += Math.cos(ang) * 320;
-      b.vy += Math.sin(ang) * 320 - 120;
-    }
-  });
-  targets.forEach(t => {
-    const d = Math.hypot(t.x - tx, t.y - ty);
-    if(d < rad) t.hp -= 150;
-  });
-}
+  const tasksData = [
+    { id: 'daily', title: 'Günlük Giriş Ödülü', reward: 250, url: '' },
+    { id: 'tg_channel', title: 'Nexa Star Duyuru Kanalına Katıl', reward: 500, url: 'https://t.me' },
+    { id: 'x_follow', title: 'Resmi X (Twitter) Hesabını Takip Et', reward: 400, url: 'https://x.com' },
+    { id: 'ad_watch', title: 'Sponsor Bağlantıyı Ziyaret Et', reward: 300, url: 'https://telegram.org' }
+  ];
 
-function loadLevel(n){
-  lvl = n;
-  localStorage.setItem('nexa_sling_lvl', lvl);
-  levelState = 'play';
-  ammo = 3 + Math.floor(lvl / 4);
-  projectiles = [];
-  blocks = [];
-  targets = [];
-  particles = [];
-  armSwing = 0;
-  document.getElementById('endModal').classList.remove('open');
-
-  slingPos = { x: Math.max(82, W * 0.20), y: groundY - 68 };
-  pullPos = { ...slingPos };
-
-  const baseX = W * 0.72;
-  const cols = Math.min(4, 2 + Math.floor(lvl / 2));
-  const rows = Math.min(4, 2 + Math.floor((lvl + 1) / 2));
-  const bw = 26, bh = 54;
-
-  for(let r = 0; r < rows; r++){
-    for(let c = 0; c < cols; c++){
-      const bx = baseX + (c - (cols - 1) / 2) * 56;
-      const by = groundY - bh / 2 - r * (bh + 14);
-      const isTnt = (r === 0 && c === Math.floor(cols / 2) && lvl >= 2);
-      const mat = isTnt ? 'tnt' : (r === 0 && lvl >= 3 ? 'stone' : (r === rows - 1 ? 'glass' : 'wood'));
-      const hp = mat === 'stone' ? 65 : (mat === 'wood' ? 32 : 16);
-      blocks.push({ x: bx, y: by, w: isTnt ? 36 : bw, h: isTnt ? 36 : bh, vx: 0, vy: 0, hp, mat });
-
-      if(c < cols - 1){
-        blocks.push({
-          x: bx + 28, y: by - bh/2 - 7,
-          w: 62, h: 14, vx: 0, vy: 0, hp: 22, mat: 'wood'
-        });
-      }
-    }
-    const tx = baseX + ((r % 2 === 0 ? -1 : 1) * 26);
-    const ty = groundY - 22 - r * (bh + 14);
-    targets.push({ x: tx, y: ty, r: 20, vx: 0, vy: 0, hp: 20 });
+  function saveState() {
+    localStorage.setItem('nexaStarSave', JSON.stringify(state));
+    updateUI();
   }
-}
-loadLevel(lvl);
 
-function nextLvl(){ loadLevel(lvl + 1); }
+  function getGoldPerDrop() {
+    return state.powerLevel * 10;
+  }
 
-canvas.addEventListener('pointerdown', (e) => {
-  if(levelState !== 'play') return;
+  function getJarCapacity() {
+    return state.capLevel * 200;
+  }
 
-  // Havada uçan dev kedi varsa 3'e böl!
-  const flying = projectiles.find(p => p.active && !p.splitUsed && p.vy < 250);
-  if(flying){
-    flying.splitUsed = true;
-    sfx(750, 1200, 0.12);
-    addBurst(flying.x, flying.y, '#38bdf8', 14);
-    [-115, 115].forEach(offsetY => {
-      projectiles.push({
-        x: flying.x, y: flying.y,
-        vx: flying.vx * 1.05, vy: flying.vy + offsetY,
-        r: 44, active: true, splitUsed: true, life: 5
-      });
+  function updateUI() {
+    document.getElementById('balance-display').innerText = state.balance.toLocaleString();
+    document.getElementById('jar-amount').innerText = `${state.jarGold} / ${getJarCapacity()}`;
+
+    const fillPercent = Math.min(100, (state.jarGold / getJarCapacity()) * 100);
+    document.getElementById('jar-fill').style.height = fillPercent + '%';
+
+    document.getElementById('lvl-power').innerText = state.powerLevel;
+    document.getElementById('next-power').innerText = (state.powerLevel + 1) * 10;
+    const powerCost = state.powerLevel * 100;
+    const btnPower = document.getElementById('btn-power');
+    btnPower.innerText = `${powerCost} 🪙`;
+    btnPower.disabled = state.balance < powerCost;
+
+    document.getElementById('lvl-cap').innerText = state.capLevel;
+    const capCost = state.capLevel * 150;
+    const btnCap = document.getElementById('btn-cap');
+    btnCap.innerText = `${capCost} 🪙`;
+    btnCap.disabled = state.balance < capCost;
+
+    if (state.wallet) {
+      document.getElementById('wallet-address').value = state.wallet;
+    }
+
+    renderTasks();
+  }
+
+  // Yeşil Goblin SVG Oluşturucu ve Uçuş Animasyonu
+  function spawnGoblin() {
+    const layer = document.getElementById('goblin-layer');
+    const goblin = document.createElement('div');
+    goblin.className = 'goblin-runner';
+    goblin.style.top = (10 + Math.random() * 45) + '%';
+    const duration = 4.5 + Math.random() * 1.5;
+    goblin.style.animationDuration = duration + 's';
+
+    goblin.innerHTML = `
+      <svg viewBox="0 0 100 100" width="68" height="68">
+        <!-- Kanat -->
+        <ellipse cx="35" cy="30" rx="16" ry="9" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2" transform="rotate(-25 35 30)"/>
+        <!-- Goblin Gövde & Kafa -->
+        <circle cx="52" cy="45" r="22" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
+        <!-- Sivri Kulak -->
+        <polygon points="30,40 14,32 28,50" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
+        <!-- Gözler -->
+        <circle cx="60" cy="40" r="5" fill="#fff"/>
+        <circle cx="62" cy="40" r="2.5" fill="#0f172a"/>
+        <!-- Gülümseme -->
+        <path d="M 52 53 Q 60 59 68 52" stroke="#14532d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- Taşıdığı Altın Kesesi -->
+        <circle cx="52" cy="76" r="14" fill="#facc15" stroke="#b45309" stroke-width="3"/>
+        <text x="52" y="81" font-size="14" font-weight="bold" text-anchor="middle" fill="#78350f">$</text>
+      </svg>
+    `;
+
+    layer.appendChild(goblin);
+
+    // Ortaya geldiğinde kavanoza altın bırak
+    setTimeout(() => {
+      dropCoinFromGoblin();
+    }, duration * 480);
+
+    setTimeout(() => {
+      goblin.remove();
+    }, duration * 1000);
+  }
+
+  function dropCoinFromGoblin() {
+    const stage = document.getElementById('game-stage');
+    const coin = document.createElement('div');
+    coin.className = 'falling-coin';
+    coin.innerText = '★';
+    coin.style.left = 'calc(50% - 12px)';
+    coin.style.top = '35%';
+    stage.appendChild(coin);
+
+    setTimeout(() => {
+      coin.remove();
+      addGoldToJar(getGoldPerDrop());
+    }, 800);
+  }
+
+  function addGoldToJar(amount) {
+    const cap = getJarCapacity();
+    if (state.jarGold < cap) {
+      state.jarGold = Math.min(cap, state.jarGold + amount);
+      showFloatingText(`+${amount}`, '50%', '55%');
+      saveState();
+    }
+  }
+
+  function manualTap(e) {
+    const gain = Math.max(1, Math.floor(getGoldPerDrop() / 2));
+    addGoldToJar(gain);
+  }
+
+  function showFloatingText(text, left, top) {
+    const stage = document.getElementById('game-stage');
+    const el = document.createElement('div');
+    el.className = 'floating-plus';
+    el.innerText = text;
+    el.style.left = left;
+    el.style.top = top;
+    stage.appendChild(el);
+    setTimeout(() => el.remove(), 950);
+  }
+
+  function collectJar() {
+    if (state.jarGold <= 0) return;
+    state.balance += state.jarGold;
+    showFloatingText(`+${state.jarGold} 🪙`, '45%', '48%');
+    state.jarGold = 0;
+    saveState();
+  }
+
+  function upgradePower() {
+    const cost = state.powerLevel * 100;
+    if (state.balance >= cost) {
+      state.balance -= cost;
+      state.powerLevel++;
+      saveState();
+    }
+  }
+
+  function upgradeCapacity() {
+    const cost = state.capLevel * 150;
+    if (state.balance >= cost) {
+      state.balance -= cost;
+      state.capLevel++;
+      saveState();
+    }
+  }
+
+  function renderTasks() {
+    const container = document.getElementById('tasks-list');
+    container.innerHTML = '';
+    tasksData.forEach(task => {
+      const isDone = state.completedTasks.includes(task.id);
+      const div = document.createElement('div');
+      div.className = 'card-item';
+      div.innerHTML = `
+        <div class="card-info">
+          <h4>${task.title}</h4>
+          <p>Ödül: +${task.reward} 🪙</p>
+        </div>
+        <button class="action-btn" ${isDone ? 'disabled' : ''} onclick="completeTask('${task.id}', ${task.reward}, '${task.url}')">
+          ${isDone ? 'Alındı ✓' : 'Tamamla'}
+        </button>
+      `;
+      container.appendChild(div);
     });
-    return;
   }
 
-  // Katapultu germe
-  if(ammo > 0 && Math.hypot(e.clientX - slingPos.x, e.clientY - slingPos.y) < 105){
-    pulling = true;
-    pullPos = { x: e.clientX, y: e.clientY };
-  }
-});
-
-canvas.addEventListener('pointermove', (e) => {
-  if(!pulling) return;
-  const dx = e.clientX - slingPos.x;
-  const dy = e.clientY - slingPos.y;
-  const dist = Math.hypot(dx, dy);
-  const maxPull = 95;
-  if(dist > maxPull){
-    pullPos.x = slingPos.x + (dx / dist) * maxPull;
-    pullPos.y = slingPos.y + (dy / dist) * maxPull;
-  } else {
-    pullPos.x = e.clientX;
-    pullPos.y = e.clientY;
-  }
-});
-
-window.addEventListener('pointerup', () => {
-  if(!pulling) return;
-  pulling = false;
-  const dx = slingPos.x - pullPos.x;
-  const dy = slingPos.y - pullPos.y;
-  if(Math.hypot(dx, dy) > 18 && ammo > 0){
-    ammo--;
-    armSwing = 1.0;
-    sfx(280, 650, 0.16);
-    projectiles.push({
-      x: slingPos.x, y: slingPos.y - 10,
-      vx: dx * 9.8, vy: dy * 9.8,
-      r: 48, active: true, splitUsed: false, life: 6
-    });
-  }
-  pullPos = { ...slingPos };
-});
-
-// Tekerlekli Ahşap Katapult (Mancınık) Çizimi
-function drawCatapult(baseX, baseY, armAngle, cupX, cupY, hasCat){
-  ctx.save();
-
-  // Alt ahşap şase
-  ctx.fillStyle = '#5c2d0c';
-  ctx.strokeStyle = '#2d1404';
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.roundRect(baseX - 46, baseY - 22, 92, 14, 5);
-  ctx.fill(); ctx.stroke();
-
-  // A-çerçeve destek direkleri
-  ctx.fillStyle = '#78350f';
-  ctx.beginPath();
-  ctx.moveTo(baseX - 24, baseY - 20);
-  ctx.lineTo(baseX - 4, baseY - 64);
-  ctx.lineTo(baseX + 8, baseY - 64);
-  ctx.lineTo(baseX + 26, baseY - 20);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  // Pivot noktası (Kolun döndüğü eksen)
-  const pivX = baseX + 2;
-  const pivY = baseY - 56;
-
-  // Fırlatma Kolu ve Kepçesi
-  ctx.save();
-  ctx.translate(pivX, pivY);
-  ctx.rotate(armAngle);
-
-  // Uzun ahşap kol
-  ctx.fillStyle = '#92400e';
-  ctx.strokeStyle = '#451a03';
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.roundRect(-64, -6, 94, 12, 5);
-  ctx.fill(); ctx.stroke();
-
-  // Karşı ağırlık (Sağ uçta demir blok)
-  ctx.fillStyle = '#334155';
-  ctx.beginPath();
-  ctx.roundRect(22, -11, 18, 22, 4);
-  ctx.fill(); ctx.stroke();
-
-  // Kepçe (Sol uçta kedinin oturduğu hazne)
-  ctx.fillStyle = '#b45309';
-  ctx.beginPath();
-  ctx.arc(-60, -4, 22, 0, Math.PI, false);
-  ctx.fill(); ctx.stroke();
-
-  // Kepçe içindeki DEV KEDİ (135px)
-  if(hasCat){
-    ctx.save();
-    ctx.translate(-60, -34);
-    ctx.rotate(-armAngle * 0.6); // Kedi hep dik dursun
-    if(catReady){
-      const r = catImg.width / catImg.height;
-      const sz = 135;
-      ctx.drawImage(catImg, -(sz*r)/2, -sz/2, sz*r, sz);
-    } else {
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI*2); ctx.fill();
-    }
-    ctx.restore();
-  }
-  ctx.restore();
-
-  // Pivot demir perçin
-  ctx.fillStyle = '#94a3b8';
-  ctx.beginPath(); ctx.arc(pivX, pivY, 6, 0, Math.PI*2); ctx.fill();
-
-  // İki büyük ahşap tekerlek
-  [-28, 28].forEach(wx => {
-    const cx = baseX + wx, cy = baseY - 12;
-    ctx.fillStyle = '#451a03';
-    ctx.strokeStyle = '#1c0a00';
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#cbd5e1';
-    ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI*2); ctx.fill();
-  });
-
-  ctx.restore();
-}
-
-let last = performance.now();
-function loop(now){
-  requestAnimationFrame(loop);
-  const dt = Math.min((now - last) / 1000, 0.05);
-  last = now;
-  if(armSwing > 0) armSwing = Math.max(0, armSwing - dt * 4.5);
-
-  ctx.save();
-  if(shake > 0){
-    shake = Math.max(0, shake - dt);
-    ctx.translate((Math.random()-0.5)*12, (Math.random()-0.5)*12);
+  function completeTask(id, reward, url) {
+    if (state.completedTasks.includes(id)) return;
+    if (url) window.open(url, '_blank');
+    state.completedTasks.push(id);
+    state.balance += reward;
+    saveState();
   }
 
-  // 1. Gökyüzü ve Zemin
-  const sky = ctx.createLinearGradient(0, 0, 0, groundY);
-  sky.addColorStop(0, '#0f172a');
-  sky.addColorStop(0.6, '#1e3a8a');
-  sky.addColorStop(1, '#38bdf8');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, W, H);
-
-  ctx.fillStyle = '#15803d';
-  ctx.fillRect(0, groundY, W, H - groundY);
-  ctx.fillStyle = '#4ade80';
-  ctx.fillRect(0, groundY, W, 10);
-
-  // 2. Katapult Açısı Hesapla ve Çiz
-  let armAngle = -0.18; // Hazır bekleme açısı
-  if(pulling){
-    const dx = slingPos.x - pullPos.x;
-    const dy = slingPos.y - pullPos.y;
-    const pullMag = Math.min(1, Math.hypot(dx, dy) / 95);
-    armAngle = -0.18 - pullMag * 0.85; // Geriye doğru yay gibi eğilir
-
-    // Noktalı atış yörüngesi tahmini
-    const vx = dx * 9.8;
-    const vy = dy * 9.8;
-    ctx.fillStyle = 'rgba(255,255,255,0.8)';
-    for(let t = 0.08; t < 0.92; t += 0.08){
-      const px = slingPos.x + vx * t;
-      const py = (slingPos.y - 10) + vy * t + 0.5 * 680 * t * t;
-      ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI*2); ctx.fill();
-    }
-  } else if(armSwing > 0){
-    armAngle = -0.18 + Math.sin(armSwing * Math.PI) * 1.15; // Fırlatma savrulması
+  function copyInvite() {
+    const userId = tg?.initDataUnsafe?.user?.id || '12345';
+    const inviteLink = `https://t.me{userId}`;
+    navigator.clipboard.writeText(inviteLink);
+    alert('Davet linkin kopyalandı:\n' + inviteLink);
   }
 
-  drawCatapult(slingPos.x, groundY, armAngle, pullPos.x, pullPos.y, ammo > 0);
-
-  // 3. Fırlatılan DEV KEDİ Mermileri Fiziği
-  const GRAVITY = 680;
-  for(let i = projectiles.length - 1; i >= 0; i--){
-    const p = projectiles[i];
-    p.life -= dt;
-    if(p.life <= 0 || p.x > W + 90 || p.x < -90){
-      projectiles.splice(i, 1);
-      continue;
+  function saveWallet() {
+    const addr = document.getElementById('wallet-address').value.trim();
+    if (addr.length < 10) {
+      alert('Lütfen geçerli bir TON veya USDT cüzdan adresi girin.');
+      return;
     }
-
-    p.vy += GRAVITY * dt;
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-
-    if(p.y + p.r > groundY){
-      p.y = groundY - p.r;
-      p.vy *= -0.52;
-      p.vx *= 0.82;
-      if(Math.abs(p.vy) < 40) p.active = false;
-    }
-
-    blocks.forEach(b => {
-      if(Math.abs(p.x - b.x) < p.r + b.w/2 && Math.abs(p.y - b.y) < p.r + b.h/2){
-        const speed = Math.hypot(p.vx, p.vy);
-        const dmg = speed * 0.095;
-        b.hp -= dmg;
-        b.vx += p.vx * 0.48;
-        b.vy += p.vy * 0.38 - 40;
-        p.vx *= 0.72;
-        p.vy *= 0.72;
-        sfx(240, 120, 0.08);
-        addBurst(b.x, b.y, b.mat === 'glass' ? '#bae6fd' : '#d97706', 6);
-      }
-    });
-
-    targets.forEach(t => {
-      if(Math.hypot(p.x - t.x, p.y - t.y) < p.r + t.r){
-        t.hp -= 60;
-        p.vx *= 0.78;
-        sfx(500, 800, 0.1);
-      }
-    });
-
-    // Uçan DEV KEDİ Çizimi (140px)
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.rotate(Math.atan2(p.vy, p.vx) * 0.35 + now * 0.01);
-    if(catReady){
-      const r = catImg.width / catImg.height;
-      const sz = p.r * 2.9;
-      ctx.drawImage(catImg, -(sz*r)/2, -sz/2, sz*r, sz);
-    } else {
-      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI*2); ctx.fill();
-    }
-    ctx.restore();
+    state.wallet = addr;
+    saveState();
+    alert('Cüzdan adresiniz airdrop dağıtımı için kaydedildi!');
   }
 
-  // 4. Blokların Yerçekimi ve Yıkımı
-  for(let i = blocks.length - 1; i >= 0; i--){
-    const b = blocks[i];
-    b.vy += GRAVITY * dt;
-    b.x += b.vx * dt;
-    b.y += b.vy * dt;
-    b.vx *= 0.92;
-
-    if(b.y + b.h/2 > groundY){
-      b.y = groundY - b.h/2;
-      if(b.vy > 220) b.hp -= b.vy * 0.06;
-      b.vy = 0;
-    }
-
-    for(let j = 0; j < blocks.length; j++){
-      if(i === j) continue;
-      const o = blocks[j];
-      if(Math.abs(b.x - o.x) < (b.w + o.w) * 0.45 && b.y < o.y && b.y + b.h/2 > o.y - o.h/2){
-        b.y = o.y - o.h/2 - b.h/2;
-        if(b.vy > 220){ b.hp -= b.vy * 0.05; o.hp -= b.vy * 0.05; }
-        b.vy = 0;
-      }
-    }
-
-    if(b.hp <= 0){
-      if(b.mat === 'tnt') explodeTNT(b.x, b.y);
-      else addBurst(b.x, b.y, b.mat === 'glass' ? '#7dd3fc' : '#b45309', 10);
-      blocks.splice(i, 1);
-      continue;
-    }
-
-    ctx.save();
-    ctx.translate(b.x, b.y);
-    if(b.mat === 'tnt'){
-      ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(-b.w/2, -b.h/2, b.w, b.h, 6); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#fff'; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('TNT', 0, 4);
-    } else {
-      ctx.fillStyle = b.mat === 'stone' ? '#64748b' : (b.mat === 'glass' ? 'rgba(186,230,253,0.65)' : '#b45309');
-      ctx.strokeStyle = b.mat === 'stone' ? '#334155' : (b.mat === 'glass' ? '#e0f2fe' : '#78350f');
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(-b.w/2, -b.h/2, b.w, b.h, 4); ctx.fill(); ctx.stroke();
-    }
-    ctx.restore();
+  function openModal(id) {
+    closeModals();
+    document.getElementById(id).classList.add('open');
   }
 
-  // 5. Hedef Düşmanlar
-  for(let i = targets.length - 1; i >= 0; i--){
-    const t = targets[i];
-    t.vy += GRAVITY * dt;
-    t.y += t.vy * dt;
-    if(t.y + t.r > groundY){
-      t.y = groundY - t.r;
-      if(t.vy > 200) t.hp -= t.vy * 0.08;
-      t.vy = 0;
-    }
-    for(let j = 0; j < blocks.length; j++){
-      const b = blocks[j];
-      if(Math.abs(t.x - b.x) < t.r + b.w/2 && t.y < b.y && t.y + t.r > b.y - b.h/2){
-        t.y = b.y - b.h/2 - t.r;
-        t.vy = 0;
-      }
-    }
-
-    if(t.hp <= 0){
-      addBurst(t.x, t.y, '#4ade80', 16);
-      sfx(600, 950, 0.14);
-      targets.splice(i, 1);
-      continue;
-    }
-
-    ctx.font = '34px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('🐭', t.x, t.y + 11);
+  function closeModals() {
+    document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
   }
 
-  // 6. Parçacıklar
-  for(let p = particles.length - 1; p >= 0; p--){
-    const pt = particles[p];
-    pt.vy += 400 * dt;
-    pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.a -= dt * 1.4;
-    if(pt.a <= 0){ particles.splice(p, 1); continue; }
-    ctx.globalAlpha = pt.a;
-    ctx.fillStyle = pt.col;
-    ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.sz, 0, Math.PI*2); ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-  ctx.restore();
-
-  document.getElementById('lvlTxt').innerText = lvl;
-  document.getElementById('ammoTxt').innerText = ammo > 0 ? '🐱'.repeat(ammo) : '❌';
-
-  if(levelState === 'play'){
-    if(targets.length === 0){
-      levelState = 'win';
-      document.getElementById('mIcon').innerText = '🎉';
-      document.getElementById('mTitle').innerText = 'KULE YIKILDI!';
-      document.getElementById('mDesc').innerText = `Bölüm ${lvl} başarıyla tamamlandı!`;
-      document.getElementById('mBtn').innerText = 'Sonraki Bölüm ➔';
-      document.getElementById('mBtn').onclick = nextLvl;
-      document.getElementById('endModal').classList.add('open');
-    } else if(ammo === 0 && projectiles.length === 0){
-      levelState = 'lose';
-      document.getElementById('mIcon').innerText = '😿';
-      document.getElementById('mTitle').innerText = 'KEDİ BİTTİ!';
-      document.getElementById('mDesc').innerText = 'Kulede hala ayakta kalan hedefler var.';
-      document.getElementById('mBtn').innerText = '🔄 Tekrar Dene';
-      document.getElementById('mBtn').onclick = () => loadLevel(lvl);
-      document.getElementById('endModal').classList.add('open');
-    }
-  }
-}
-requestAnimationFrame(loop);
+  // Başlatma
+  updateUI();
+  spawnGoblin();
+  setInterval(spawnGoblin, 2800);
 </script>
 </body>
 </html>
