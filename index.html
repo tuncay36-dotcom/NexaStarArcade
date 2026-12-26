@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>NexaStar Kedi Yıkımı</title>
+<title>NexaStar Katapult Yıkımı</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;font-family:'Segoe UI',system-ui,sans-serif}
 body,html{width:100%;height:100%;overflow:hidden;background:#0c192c;color:#fff}
@@ -31,7 +31,7 @@ body,html{width:100%;height:100%;overflow:hidden;background:#0c192c;color:#fff}
   <button class="rbtn" onclick="loadLevel(lvl)">🔄 Yenile</button>
 </div>
 
-<div class="hint" id="hintTxt">🎯 Sapanı geriye çek ve bırak! Havadayken dokun = 3'e Bölün!</div>
+<div class="hint" id="hintTxt">🎯 Katapultu geriye çek ve bırak! Havadayken dokun = 3'e Bölün!</div>
 
 <div class="modal" id="endModal">
   <div class="mbox">
@@ -83,13 +83,14 @@ let ammo = 3;
 let slingPos = { x: 0, y: 0 };
 let pulling = false;
 let pullPos = { x: 0, y: 0 };
+let armSwing = 0; // Katapult atış sonrası kol salınımı
 
-let projectiles = []; // { x, y, vx, vy, r, active, splitUsed, life }
-let blocks = [];      // { x, y, w, h, vx, vy, hp, mat: 'wood'|'stone'|'glass'|'tnt' }
-let targets = [];     // { x, y, r, vx, vy, hp }
+let projectiles = [];
+let blocks = [];
+let targets = [];
 let particles = [];
 let shake = 0;
-let levelState = 'play'; // 'play', 'win', 'lose'
+let levelState = 'play';
 
 function addBurst(x, y, col, cnt = 12){
   for(let i = 0; i < cnt; i++){
@@ -104,7 +105,7 @@ function explodeTNT(tx, ty){
   sfx(160, 40, 0.35, 'sawtooth');
   addBurst(tx, ty, '#f97316', 35);
   addBurst(tx, ty, '#fde047', 20);
-  const rad = 135;
+  const rad = 140;
 
   blocks.forEach(b => {
     const d = Math.hypot(b.x - tx, b.y - ty);
@@ -130,12 +131,12 @@ function loadLevel(n){
   blocks = [];
   targets = [];
   particles = [];
+  armSwing = 0;
   document.getElementById('endModal').classList.remove('open');
 
-  slingPos = { x: Math.max(75, W * 0.18), y: groundY - 95 };
+  slingPos = { x: Math.max(82, W * 0.20), y: groundY - 68 };
   pullPos = { ...slingPos };
 
-  // Kule İnşası (Sağ tarafta)
   const baseX = W * 0.72;
   const cols = Math.min(4, 2 + Math.floor(lvl / 2));
   const rows = Math.min(4, 2 + Math.floor((lvl + 1) / 2));
@@ -150,7 +151,6 @@ function loadLevel(n){
       const hp = mat === 'stone' ? 65 : (mat === 'wood' ? 32 : 16);
       blocks.push({ x: bx, y: by, w: isTnt ? 36 : bw, h: isTnt ? 36 : bh, vx: 0, vy: 0, hp, mat });
 
-      // Yatay kiriş
       if(c < cols - 1){
         blocks.push({
           x: bx + 28, y: by - bh/2 - 7,
@@ -158,7 +158,6 @@ function loadLevel(n){
         });
       }
     }
-    // Kat arasına hedef düşman (Kötü Fare / Robot) yerleştir
     const tx = baseX + ((r % 2 === 0 ? -1 : 1) * 26);
     const ty = groundY - 22 - r * (bh + 14);
     targets.push({ x: tx, y: ty, r: 20, vx: 0, vy: 0, hp: 20 });
@@ -168,28 +167,27 @@ loadLevel(lvl);
 
 function nextLvl(){ loadLevel(lvl + 1); }
 
-// Sapan Kontrolleri
 canvas.addEventListener('pointerdown', (e) => {
   if(levelState !== 'play') return;
 
-  // Havada uçan kedi varsa 3'e böl!
+  // Havada uçan dev kedi varsa 3'e böl!
   const flying = projectiles.find(p => p.active && !p.splitUsed && p.vy < 250);
   if(flying){
     flying.splitUsed = true;
     sfx(750, 1200, 0.12);
-    addBurst(flying.x, flying.y, '#38bdf8', 12);
-    [-110, 110].forEach(offsetY => {
+    addBurst(flying.x, flying.y, '#38bdf8', 14);
+    [-115, 115].forEach(offsetY => {
       projectiles.push({
         x: flying.x, y: flying.y,
         vx: flying.vx * 1.05, vy: flying.vy + offsetY,
-        r: 28, active: true, splitUsed: true, life: 5
+        r: 44, active: true, splitUsed: true, life: 5
       });
     });
     return;
   }
 
-  // Sapanı germe
-  if(ammo > 0 && Math.hypot(e.clientX - slingPos.x, e.clientY - slingPos.y) < 85){
+  // Katapultu germe
+  if(ammo > 0 && Math.hypot(e.clientX - slingPos.x, e.clientY - slingPos.y) < 105){
     pulling = true;
     pullPos = { x: e.clientX, y: e.clientY };
   }
@@ -217,21 +215,108 @@ window.addEventListener('pointerup', () => {
   const dy = slingPos.y - pullPos.y;
   if(Math.hypot(dx, dy) > 18 && ammo > 0){
     ammo--;
-    sfx(320, 680, 0.15);
+    armSwing = 1.0;
+    sfx(280, 650, 0.16);
     projectiles.push({
-      x: slingPos.x, y: slingPos.y,
+      x: slingPos.x, y: slingPos.y - 10,
       vx: dx * 9.8, vy: dy * 9.8,
-      r: 32, active: true, splitUsed: false, life: 6
+      r: 48, active: true, splitUsed: false, life: 6
     });
   }
   pullPos = { ...slingPos };
 });
+
+// Tekerlekli Ahşap Katapult (Mancınık) Çizimi
+function drawCatapult(baseX, baseY, armAngle, cupX, cupY, hasCat){
+  ctx.save();
+
+  // Alt ahşap şase
+  ctx.fillStyle = '#5c2d0c';
+  ctx.strokeStyle = '#2d1404';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.roundRect(baseX - 46, baseY - 22, 92, 14, 5);
+  ctx.fill(); ctx.stroke();
+
+  // A-çerçeve destek direkleri
+  ctx.fillStyle = '#78350f';
+  ctx.beginPath();
+  ctx.moveTo(baseX - 24, baseY - 20);
+  ctx.lineTo(baseX - 4, baseY - 64);
+  ctx.lineTo(baseX + 8, baseY - 64);
+  ctx.lineTo(baseX + 26, baseY - 20);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  // Pivot noktası (Kolun döndüğü eksen)
+  const pivX = baseX + 2;
+  const pivY = baseY - 56;
+
+  // Fırlatma Kolu ve Kepçesi
+  ctx.save();
+  ctx.translate(pivX, pivY);
+  ctx.rotate(armAngle);
+
+  // Uzun ahşap kol
+  ctx.fillStyle = '#92400e';
+  ctx.strokeStyle = '#451a03';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.roundRect(-64, -6, 94, 12, 5);
+  ctx.fill(); ctx.stroke();
+
+  // Karşı ağırlık (Sağ uçta demir blok)
+  ctx.fillStyle = '#334155';
+  ctx.beginPath();
+  ctx.roundRect(22, -11, 18, 22, 4);
+  ctx.fill(); ctx.stroke();
+
+  // Kepçe (Sol uçta kedinin oturduğu hazne)
+  ctx.fillStyle = '#b45309';
+  ctx.beginPath();
+  ctx.arc(-60, -4, 22, 0, Math.PI, false);
+  ctx.fill(); ctx.stroke();
+
+  // Kepçe içindeki DEV KEDİ (135px)
+  if(hasCat){
+    ctx.save();
+    ctx.translate(-60, -34);
+    ctx.rotate(-armAngle * 0.6); // Kedi hep dik dursun
+    if(catReady){
+      const r = catImg.width / catImg.height;
+      const sz = 135;
+      ctx.drawImage(catImg, -(sz*r)/2, -sz/2, sz*r, sz);
+    } else {
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // Pivot demir perçin
+  ctx.fillStyle = '#94a3b8';
+  ctx.beginPath(); ctx.arc(pivX, pivY, 6, 0, Math.PI*2); ctx.fill();
+
+  // İki büyük ahşap tekerlek
+  [-28, 28].forEach(wx => {
+    const cx = baseX + wx, cy = baseY - 12;
+    ctx.fillStyle = '#451a03';
+    ctx.strokeStyle = '#1c0a00';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI*2); ctx.fill();
+  });
+
+  ctx.restore();
+}
 
 let last = performance.now();
 function loop(now){
   requestAnimationFrame(loop);
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
+  if(armSwing > 0) armSwing = Math.max(0, armSwing - dt * 4.5);
 
   ctx.save();
   if(shake > 0){
@@ -239,7 +324,7 @@ function loop(now){
     ctx.translate((Math.random()-0.5)*12, (Math.random()-0.5)*12);
   }
 
-  // 1. Gökyüzü ve Dağ Arka Planı
+  // 1. Gökyüzü ve Zemin
   const sky = ctx.createLinearGradient(0, 0, 0, groundY);
   sky.addColorStop(0, '#0f172a');
   sky.addColorStop(0.6, '#1e3a8a');
@@ -247,67 +332,40 @@ function loop(now){
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
 
-  // Zemin
   ctx.fillStyle = '#15803d';
   ctx.fillRect(0, groundY, W, H - groundY);
   ctx.fillStyle = '#4ade80';
   ctx.fillRect(0, groundY, W, 10);
 
-  // 2. Sapan Çizimi ve Nişan Yayı
-  ctx.strokeStyle = '#78350f';
-  ctx.lineWidth = 8;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(slingPos.x, groundY);
-  ctx.lineTo(slingPos.x, slingPos.y + 18);
-  ctx.lineTo(slingPos.x - 14, slingPos.y - 12);
-  ctx.moveTo(slingPos.x, slingPos.y + 18);
-  ctx.lineTo(slingPos.x + 14, slingPos.y - 12);
-  ctx.stroke();
-
+  // 2. Katapult Açısı Hesapla ve Çiz
+  let armAngle = -0.18; // Hazır bekleme açısı
   if(pulling){
-    // Lastik çizgisi
-    ctx.strokeStyle = '#f59e0b';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(slingPos.x - 12, slingPos.y - 10);
-    ctx.lineTo(pullPos.x, pullPos.y);
-    ctx.lineTo(slingPos.x + 12, slingPos.y - 10);
-    ctx.stroke();
+    const dx = slingPos.x - pullPos.x;
+    const dy = slingPos.y - pullPos.y;
+    const pullMag = Math.min(1, Math.hypot(dx, dy) / 95);
+    armAngle = -0.18 - pullMag * 0.85; // Geriye doğru yay gibi eğilir
 
     // Noktalı atış yörüngesi tahmini
-    const vx = (slingPos.x - pullPos.x) * 9.8;
-    const vy = (slingPos.y - pullPos.y) * 9.8;
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    for(let t = 0.08; t < 0.9; t += 0.08){
+    const vx = dx * 9.8;
+    const vy = dy * 9.8;
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    for(let t = 0.08; t < 0.92; t += 0.08){
       const px = slingPos.x + vx * t;
-      const py = slingPos.y + vy * t + 0.5 * 680 * t * t;
-      ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI*2); ctx.fill();
+      const py = (slingPos.y - 10) + vy * t + 0.5 * 680 * t * t;
+      ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI*2); ctx.fill();
     }
+  } else if(armSwing > 0){
+    armAngle = -0.18 + Math.sin(armSwing * Math.PI) * 1.15; // Fırlatma savrulması
   }
 
-  // Sapandaki hazır büyük kedi
-  if(ammo > 0){
-    const cx = pulling ? pullPos.x : slingPos.x;
-    const cy = pulling ? pullPos.y : slingPos.y - 6;
-    ctx.save();
-    ctx.translate(cx, cy);
-    if(catReady){
-      const r = catImg.width / catImg.height;
-      const sz = 78;
-      ctx.drawImage(catImg, -(sz*r)/2, -sz/2, sz*r, sz);
-    } else {
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI*2); ctx.fill();
-    }
-    ctx.restore();
-  }
+  drawCatapult(slingPos.x, groundY, armAngle, pullPos.x, pullPos.y, ammo > 0);
 
-  // 3. Fırlatılan Kedi Mermileri Fiziği
+  // 3. Fırlatılan DEV KEDİ Mermileri Fiziği
   const GRAVITY = 680;
   for(let i = projectiles.length - 1; i >= 0; i--){
     const p = projectiles[i];
     p.life -= dt;
-    if(p.life <= 0 || p.x > W + 80 || p.x < -80){
+    if(p.life <= 0 || p.x > W + 90 || p.x < -90){
       projectiles.splice(i, 1);
       continue;
     }
@@ -316,7 +374,6 @@ function loop(now){
     p.x += p.vx * dt;
     p.y += p.vy * dt;
 
-    // Yerden sekme
     if(p.y + p.r > groundY){
       p.y = groundY - p.r;
       p.vy *= -0.52;
@@ -324,37 +381,35 @@ function loop(now){
       if(Math.abs(p.vy) < 40) p.active = false;
     }
 
-    // Bloklarla çarpışma
     blocks.forEach(b => {
       if(Math.abs(p.x - b.x) < p.r + b.w/2 && Math.abs(p.y - b.y) < p.r + b.h/2){
         const speed = Math.hypot(p.vx, p.vy);
-        const dmg = speed * 0.085;
+        const dmg = speed * 0.095;
         b.hp -= dmg;
-        b.vx += p.vx * 0.45;
-        b.vy += p.vy * 0.35 - 40;
-        p.vx *= 0.68;
-        p.vy *= 0.68;
+        b.vx += p.vx * 0.48;
+        b.vy += p.vy * 0.38 - 40;
+        p.vx *= 0.72;
+        p.vy *= 0.72;
         sfx(240, 120, 0.08);
-        addBurst(b.x, b.y, b.mat === 'glass' ? '#bae6fd' : '#d97706', 5);
+        addBurst(b.x, b.y, b.mat === 'glass' ? '#bae6fd' : '#d97706', 6);
       }
     });
 
-    // Hedef düşmanlarla çarpışma
     targets.forEach(t => {
       if(Math.hypot(p.x - t.x, p.y - t.y) < p.r + t.r){
-        t.hp -= 50;
-        p.vx *= 0.75;
+        t.hp -= 60;
+        p.vx *= 0.78;
         sfx(500, 800, 0.1);
       }
     });
 
-    // Uçan Büyük Kedi Çizimi
+    // Uçan DEV KEDİ Çizimi (140px)
     ctx.save();
     ctx.translate(p.x, p.y);
-    ctx.rotate(Math.atan2(p.vy, p.vx) * 0.4 + now * 0.01);
+    ctx.rotate(Math.atan2(p.vy, p.vx) * 0.35 + now * 0.01);
     if(catReady){
       const r = catImg.width / catImg.height;
-      const sz = p.r * 2.5;
+      const sz = p.r * 2.9;
       ctx.drawImage(catImg, -(sz*r)/2, -sz/2, sz*r, sz);
     } else {
       ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI*2); ctx.fill();
@@ -362,7 +417,7 @@ function loop(now){
     ctx.restore();
   }
 
-  // 4. Blokların Yerçekimi, Devrilme ve Kırılması
+  // 4. Blokların Yerçekimi ve Yıkımı
   for(let i = blocks.length - 1; i >= 0; i--){
     const b = blocks[i];
     b.vy += GRAVITY * dt;
@@ -376,7 +431,6 @@ function loop(now){
       b.vy = 0;
     }
 
-    // Diğer blokların üzerinde durma
     for(let j = 0; j < blocks.length; j++){
       if(i === j) continue;
       const o = blocks[j];
@@ -410,7 +464,7 @@ function loop(now){
     ctx.restore();
   }
 
-  // 5. Hedef Düşmanlar (Kötü Fare / Robotlar)
+  // 5. Hedef Düşmanlar
   for(let i = targets.length - 1; i >= 0; i--){
     const t = targets[i];
     t.vy += GRAVITY * dt;
@@ -453,7 +507,6 @@ function loop(now){
   ctx.globalAlpha = 1;
   ctx.restore();
 
-  // HUD ve Kazanma/Kaybetme Kontrolü
   document.getElementById('lvlTxt').innerText = lvl;
   document.getElementById('ammoTxt').innerText = ammo > 0 ? '🐱'.repeat(ammo) : '❌';
 
