@@ -3,52 +3,64 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>NexaStar Dev Kedi Mermisi</title>
+<title>NexaStar Kedi Arenası</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;font-family:'Segoe UI',system-ui,sans-serif}
-body,html{width:100%;height:100%;overflow:hidden;background:#0f172a;color:#fff}
+body,html{width:100%;height:100%;overflow:hidden;background:#090d16;color:#fff}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:none}
 
-/* Üst Bar */
-.hud{position:fixed;top:0;left:0;right:0;z-index:3;padding:10px 12px;pointer-events:none;max-width:520px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
-.pill{background:rgba(15,23,42,.85);backdrop-filter:blur(8px);border:1.5px solid rgba(255,255,255,.18);border-radius:14px;padding:7px 13px;font-weight:900;font-size:15px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
-.lvl{background:linear-gradient(135deg,#3b82f6,#1d4ed8);border-color:#93c5fd}
+/* Üst HUD */
+.hud{position:fixed;top:0;left:0;right:0;z-index:3;padding:10px 12px;pointer-events:none;max-width:540px;margin:0 auto}
+.top-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.pill{background:rgba(15,23,42,.88);border:1.5px solid rgba(255,255,255,.16);border-radius:12px;padding:6px 11px;font-weight:800;font-size:13px;display:flex;align-items:center;gap:5px}
+.xp-bar{width:100%;height:10px;background:rgba(15,23,42,.9);border:1.5px solid #334155;border-radius:8px;overflow:hidden}
+.xp-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#818cf8);transition:width .15s}
 
-/* Alt Yükseltme Barı */
-.bottom{position:fixed;bottom:0;left:0;right:0;z-index:4;padding:10px;max-width:520px;margin:0 auto;display:flex;gap:8px;pointer-events:auto}
-.ubtn{flex:1;background:linear-gradient(180deg,#1e293b,#0f172a);border:1.5px solid #475569;border-bottom:4px solid #020617;border-radius:14px;padding:8px 6px;color:#fff;text-align:center;cursor:pointer}
-.ubtn.can{background:linear-gradient(180deg,#2563eb,#1d4ed8);border-color:#93c5fd;border-bottom-color:#1e3a8a}
-.ubtn:active{transform:translateY(2px)}
-.ubtn b{display:block;font-size:12px}
-.ubtn span{display:block;font-size:12px;font-weight:900;color:#fde047;margin-top:2px}
+/* Yetenek Seçim Ekranı (Seviye Atlama) */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:20;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.mbox{width:100%;max-width:380px;background:#1e293b;border:2px solid #fbbf24;border-radius:22px;padding:18px;text-align:center;box-shadow:0 15px 40px rgba(0,0,0,.7)}
+.skill-card{background:linear-gradient(180deg,#283548,#172030);border:2px solid #475569;border-radius:14px;padding:12px;margin-top:10px;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer}
+.skill-card:active{transform:scale(0.97);border-color:#fbbf24}
+.s-icon{font-size:32px;background:rgba(0,0,0,.35);width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 
-/* Bölüm Sonu Ekranı */
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:10;display:none;align-items:center;justify-content:center;padding:20px}
-.overlay.open{display:flex}
-.obox{width:100%;max-width:340px;background:#1e293b;border:2px solid #fbbf24;border-radius:22px;padding:22px;text-align:center;box-shadow:0 15px 35px rgba(0,0,0,.6)}
-.next-btn{width:100%;margin-top:16px;padding:14px;border-radius:14px;border:none;border-bottom:4px solid #047857;background:linear-gradient(180deg,#10b981,#059669);color:#fff;font-size:17px;font-weight:900;cursor:pointer}
+/* Oyun Sonu / Kalıcı Yükseltme */
+.ubtn{width:100%;background:linear-gradient(180deg,#2563eb,#1d4ed8);border:none;border-bottom:3px solid #1e3a8a;color:#fff;font-weight:800;font-size:13px;padding:10px;border-radius:12px;margin-top:8px;cursor:pointer}
+.ubtn:disabled{opacity:.4}
+.play-btn{width:100%;background:linear-gradient(180deg,#10b981,#059669);border:none;border-bottom:4px solid #047857;color:#fff;font-weight:900;font-size:17px;padding:14px;border-radius:14px;margin-top:14px;cursor:pointer}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 
 <div class="hud">
-  <div class="pill lvl">🏆 Bölüm <span id="lvlTxt">1</span></div>
-  <div class="pill">🪙 <span id="goldTxt">0</span></div>
+  <div class="top-row">
+    <div class="pill">⚡ Lv.<span id="lvlTxt">1</span></div>
+    <div class="pill" style="color:#f87171">💀 <span id="killTxt">0</span></div>
+    <div class="pill" style="color:#fbbf24">🪙 <span id="goldTxt">0</span></div>
+  </div>
+  <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
 </div>
 
-<div class="bottom">
-  <button class="ubtn" id="btnRate" onclick="upg('rate')"><b>⚡ Atış Hızı Lv.<i id="lvRate">1</i></b><span id="cRate">50 🪙</span></button>
-  <button class="ubtn" id="btnPow" onclick="upg('pow')"><b>💪 Kedi Gücü Lv.<i id="lvPow">1</i></b><span id="cPow">60 🪙</span></button>
-  <button class="ubtn" id="btnGold" onclick="upg('gold')"><b>💰 Altın x<i id="lvGold">1</i></b><span id="cGold">80 🪙</span></button>
+<!-- Seviye Atlama Kartları -->
+<div class="modal" id="levelModal">
+  <div class="mbox">
+    <h2 style="color:#fde047;font-size:20px">🎉 SEVİYE ATLADIN!</h2>
+    <p style="font-size:12px;color:#cbd5e1;margin-top:4px">Bir süper kedi gücü seç:</p>
+    <div id="skillChoices"></div>
+  </div>
 </div>
 
-<div class="overlay" id="winModal">
-  <div class="obox">
-    <div style="font-size:44px;margin-bottom:6px">🎉</div>
-    <h2 style="font-size:22px;color:#fde047">KALE YIKILDI!</h2>
-    <p style="font-size:14px;color:#cbd5e1;margin-top:8px">Kazanılan Ödül: <b style="color:#34d399" id="winReward">+150 🪙</b></p>
-    <button class="next-btn" onclick="nextLevel()">Sonraki Bölüm ➔</button>
+<!-- Oyun Bitti & Kalıcı Geliştirme -->
+<div class="modal" id="overModal">
+  <div class="mbox">
+    <div style="font-size:42px">😿</div>
+    <h2 style="color:#f87171;font-size:22px;margin-top:4px">ARENA BİTTİ!</h2>
+    <p style="font-size:13px;color:#cbd5e1;margin-top:6px">Skor: <b id="finalKills">0</b> Düşman • Toplam Altın: <b style="color:#fbbf24" id="bankGold">0</b> 🪙</p>
+
+    <button class="ubtn" id="upgDmgBtn" onclick="buyPerm('dmg')">💪 Kalıcı Mermi Gücü Lv.<span id="pDmg">1</span> (<span id="cDmg">50</span> 🪙)</button>
+    <button class="ubtn" id="upgHpBtn" onclick="buyPerm('hp')">❤️ Kalıcı Can Lv.<span id="pHp">1</span> (<span id="cHp">50</span> 🪙)</button>
+    <button class="play-btn" onclick="startRun()">🔄 Tekrar Oyna</button>
   </div>
 </div>
 
@@ -57,16 +69,16 @@ const tg = window.Telegram && window.Telegram.WebApp;
 if(tg){ tg.ready(); tg.expand(); }
 
 const actx = new (window.AudioContext || window.webkitAudioContext)();
-function playPop(freq = 600){
+function playSfx(freq = 500, type = 'sine'){
   if(actx.state === 'suspended') actx.resume();
   const o = actx.createOscillator(), g = actx.createGain();
-  o.type = 'sine';
+  o.type = type;
   o.frequency.setValueAtTime(freq, actx.currentTime);
-  o.frequency.exponentialRampToValueAtTime(freq * 1.5, actx.currentTime + 0.06);
+  o.frequency.exponentialRampToValueAtTime(freq * 1.4, actx.currentTime + 0.07);
   g.gain.setValueAtTime(0.04, actx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.07);
+  g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.08);
   o.connect(g); g.connect(actx.destination);
-  o.start(); o.stop(actx.currentTime + 0.07);
+  o.start(); o.stop(actx.currentTime + 0.08);
 }
 
 const catImg = new Image();
@@ -75,21 +87,8 @@ catImg.onload = () => { catReady = true; };
 catImg.onerror = () => { if(!catImg.src.endsWith('.png.png')) catImg.src = 'kedi.png.png'; };
 catImg.src = 'kedi.png';
 
-let st = JSON.parse(localStorage.getItem('nexa_mob_v1')) || {
-  lvl: 1, gold: 0, rateLvl: 1, powLvl: 1, goldLvl: 1
-};
-function save(){ localStorage.setItem('nexa_mob_v1', JSON.stringify(st)); }
-
-function rateCost(){ return Math.floor(50 * Math.pow(1.55, st.rateLvl - 1)); }
-function powCost(){ return Math.floor(60 * Math.pow(1.6, st.powLvl - 1)); }
-function goldCost(){ return Math.floor(80 * Math.pow(1.7, st.goldLvl - 1)); }
-
-function upg(type){
-  if(type === 'rate'){ const c = rateCost(); if(st.gold >= c){ st.gold -= c; st.rateLvl++; } }
-  else if(type === 'pow'){ const c = powCost(); if(st.gold >= c){ st.gold -= c; st.powLvl++; } }
-  else if(type === 'gold'){ const c = goldCost(); if(st.gold >= c){ st.gold -= c; st.goldLvl++; } }
-  save();
-}
+let perm = JSON.parse(localStorage.getItem('nexa_arena_perm')) || { gold: 0, dmgLvl: 1, hpLvl: 1 };
+function savePerm(){ localStorage.setItem('nexa_arena_perm', JSON.stringify(perm)); }
 
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
@@ -103,107 +102,145 @@ function resize(){
 window.addEventListener('resize', resize);
 resize();
 
-let launcherX = W * 0.5;
-let isFiring = false;
-let fireCooldown = 0;
-let feverCharge = 0;
-let shakeTime = 0;
-let levelWon = false;
+// Oyun İçi Durum
+let paused = false;
+let gameOver = false;
+let runTime = 0;
+let kills = 0;
+let level = 1;
+let xp = 0;
+let maxXp = 30;
+let shake = 0;
 
-let cats = [];
-let gates = [];
-let blockers = [];
+let player = { x: 0, y: 0, hp: 100, maxHp: 100, speed: 210, fireTimer: 0 };
+let build = {
+  multiShot: 1,   // Aynı anda atılan kedi sayısı
+  bounce: 0,      // Sekme sayısı
+  orbitCats: 0,   // Etrafında dönen kalkan kedi sayısı
+  giantBullet: 0, // Mermi boyutu ve patlama
+  fireRate: 1     // Atış hızı çarpanı
+};
+
+let bullets = [];
+let enemies = [];
+let gems = [];
 let particles = [];
-let castle = { hp: 100, maxHp: 100 };
+let spawnTimer = 0;
+let bossTimer = 25;
 
-function setupLevel(){
-  levelWon = false;
-  cats = [];
-  particles = [];
-  feverCharge = 0;
-  document.getElementById('winModal').classList.remove('open');
-
-  const maxHp = Math.floor(60 * Math.pow(1.38, st.lvl - 1));
-  castle = { hp: maxHp, maxHp };
-
-  gates = [];
-  const laneTop = H * 0.26;
-  const laneBot = H * 0.68;
-
-  const mul1 = (st.lvl % 3 === 0) ? 3 : 2;
-  gates.push({
-    x: W * 0.35, y: laneTop + (laneBot - laneTop) * 0.28,
-    w: Math.min(135, W * 0.35), h: 38,
-    vx: 85 + st.lvl * 6,
-    type: 'mul', val: mul1
-  });
-
-  gates.push({
-    x: W * 0.65, y: laneTop + (laneBot - laneTop) * 0.68,
-    w: Math.min(145, W * 0.37), h: 38,
-    vx: -(95 + st.lvl * 6),
-    type: st.lvl >= 2 ? 'add' : 'mul',
-    val: st.lvl >= 2 ? (8 + st.lvl * 4) : 2
-  });
-
-  blockers = [];
-  if(st.lvl >= 2){
-    const bHp = Math.floor(maxHp * 0.25);
-    blockers.push({
-      x: W * 0.5, y: laneTop + (laneBot - laneTop) * 0.48,
-      w: Math.min(115, W * 0.3), h: 30,
-      hp: bHp, maxHp: bHp
-    });
-  }
-}
-setupLevel();
-
-function nextLevel(){
-  st.lvl++;
-  save();
-  setupLevel();
-}
-
-function updatePointer(e){
-  const rect = canvas.getBoundingClientRect();
-  const px = e.clientX - rect.left;
-  const margin = 52;
-  launcherX = Math.max(margin, Math.min(W - margin, px));
-}
-
+// Dokunmatik Sanal Joystick
+let joy = { active: false, sx: 0, sy: 0, dx: 0, dy: 0 };
 canvas.addEventListener('pointerdown', (e) => {
-  if(levelWon) return;
-  isFiring = true;
-  updatePointer(e);
+  joy.active = true; joy.sx = e.clientX; joy.sy = e.clientY; joy.dx = 0; joy.dy = 0;
 });
 canvas.addEventListener('pointermove', (e) => {
-  if(!isFiring) return;
-  updatePointer(e);
+  if(!joy.active) return;
+  const rx = e.clientX - joy.sx, ry = e.clientY - joy.sy;
+  const dist = Math.hypot(rx, ry);
+  if(dist > 4){
+    joy.dx = rx / dist;
+    joy.dy = ry / dist;
+  } else {
+    joy.dx = 0; joy.dy = 0;
+  }
 });
-window.addEventListener('pointerup', () => { isFiring = false; });
+window.addEventListener('pointerup', () => { joy.active = false; joy.dx = 0; joy.dy = 0; });
 
-function spawnCat(x, y, isGiant = false){
-  if(cats.length > 220 && !isGiant) return;
-  cats.push({
-    x: x + (Math.random() * 14 - 7),
-    y,
-    vx: (Math.random() - 0.5) * 35,
-    vy: isGiant ? -310 : -360,
-    isGiant,
-    passed: new Set()
+const SKILL_POOL = [
+  { id: 'multi', icon: '🔫', title: 'Çoklu Kedi Mermisi', desc: 'Aynı anda fırlatılan kedi sayısını +1 artırır' },
+  { id: 'bounce', icon: '🏀', title: 'Seken Mermiler', desc: 'Kedi mermileri düşmanlardan ve duvarlardan +2 kez seker' },
+  { id: 'orbit', icon: '🛡️', title: 'Dönen Kalkan Kedi', desc: 'Etrafında hızla dönüp düşmanları ezen +1 uydu kedi ekler' },
+  { id: 'giant', icon: '💥', title: 'Mega Patlayıcı Kedi', desc: 'Mermileri devleştirir ve çarpınca alan hasarı patlatır' },
+  { id: 'rate', icon: '⚡', title: 'Makinalı Kedi Atışı', desc: 'Atış hızını ve mermi hızını %30 artırır' }
+];
+
+function openLevelUp(){
+  paused = true;
+  const box = document.getElementById('skillChoices');
+  box.innerHTML = '';
+  const shuffled = [...SKILL_POOL].sort(() => 0.5 - Math.random()).slice(0, 3);
+  shuffled.forEach(sk => {
+    const div = document.createElement('div');
+    div.className = 'skill-card';
+    div.innerHTML = `
+      <div class="s-icon">${sk.icon}</div>
+      <div><b style="font-size:15px;color:#fbbf24">${sk.title}</b><div style="font-size:12px;color:#cbd5e1;margin-top:2px">${sk.desc}</div></div>`;
+    div.onclick = () => {
+      if(sk.id === 'multi') build.multiShot++;
+      else if(sk.id === 'bounce') build.bounce += 2;
+      else if(sk.id === 'orbit') build.orbitCats++;
+      else if(sk.id === 'giant') build.giantBullet++;
+      else if(sk.id === 'rate') build.fireRate += 0.3;
+      player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.25);
+      document.getElementById('levelModal').classList.remove('open');
+      paused = false;
+    };
+    box.appendChild(div);
+  });
+  document.getElementById('levelModal').classList.add('open');
+}
+
+function buyPerm(type){
+  const cost = type === 'dmg' ? perm.dmgLvl * 50 : perm.hpLvl * 50;
+  if(perm.gold < cost) return;
+  perm.gold -= cost;
+  if(type === 'dmg') perm.dmgLvl++;
+  else perm.hpLvl++;
+  savePerm();
+  updateOverModal();
+}
+
+function updateOverModal(){
+  document.getElementById('finalKills').innerText = kills;
+  document.getElementById('bankGold').innerText = perm.gold;
+  const cD = perm.dmgLvl * 50, cH = perm.hpLvl * 50;
+  document.getElementById('pDmg').innerText = perm.dmgLvl;
+  document.getElementById('pHp').innerText = perm.hpLvl;
+  document.getElementById('cDmg').innerText = cD;
+  document.getElementById('cHp').innerText = cH;
+  document.getElementById('upgDmgBtn').disabled = perm.gold < cD;
+  document.getElementById('upgHpBtn').disabled = perm.gold < cH;
+}
+
+function startRun(){
+  paused = false;
+  gameOver = false;
+  runTime = 0; kills = 0; level = 1; xp = 0; maxXp = 30;
+  const maxHp = 100 + (perm.hpLvl - 1) * 35;
+  player = { x: W * 0.5, y: H * 0.5, hp: maxHp, maxHp, speed: 215, fireTimer: 0 };
+  build = { multiShot: 1, bounce: 0, orbitCats: 0, giantBullet: 0, fireRate: 1 };
+  bullets = []; enemies = []; gems = []; particles = [];
+  spawnTimer = 0; bossTimer = 25;
+  document.getElementById('overModal').classList.remove('open');
+  document.getElementById('levelModal').classList.remove('open');
+}
+startRun();
+
+function spawnEnemy(isBoss = false){
+  const edge = Math.floor(Math.random() * 4);
+  let x = 0, y = 0;
+  if(edge === 0){ x = Math.random() * W; y = -30; }
+  else if(edge === 1){ x = W + 30; y = Math.random() * H; }
+  else if(edge === 2){ x = Math.random() * W; y = H + 30; }
+  else { x = -30; y = Math.random() * H; }
+
+  const scale = 1 + runTime * 0.035;
+  const hp = isBoss ? Math.floor(140 * scale) : Math.floor(12 * scale);
+  const icons = ['🤖', '🦇', '👾', '🐺', '🦂'];
+  enemies.push({
+    x, y, hp, maxHp: hp,
+    spd: isBoss ? 55 : (65 + Math.random() * 35),
+    r: isBoss ? 34 : 18,
+    isBoss,
+    icon: isBoss ? '👹' : icons[Math.floor(Math.random() * icons.length)]
   });
 }
 
-function addBurst(x, y, color, count = 10){
-  for(let i = 0; i < count; i++){
-    const ang = Math.random() * Math.PI * 2;
-    const spd = 40 + Math.random() * 140;
-    particles.push({
-      x, y,
-      vx: Math.cos(ang) * spd,
-      vy: Math.sin(ang) * spd,
-      a: 1, color, sz: 4 + Math.random() * 4
-    });
+function addBurst(x, y, color, cnt = 8){
+  for(let i = 0; i < cnt; i++){
+    const a = Math.random() * Math.PI * 2;
+    const s = 50 + Math.random() * 140;
+    particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, a: 1, color, sz: 4 + Math.random()*3 });
   }
 }
 
@@ -213,222 +250,251 @@ function loop(now){
   const dt = Math.min((now - last) / 1000, 0.08);
   last = now;
 
+  if(paused || gameOver) return;
+  runTime += dt;
+
   ctx.save();
-  if(shakeTime > 0){
-    shakeTime = Math.max(0, shakeTime - dt);
-    ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+  if(shake > 0){
+    shake = Math.max(0, shake - dt);
+    ctx.translate((Math.random()-0.5)*10, (Math.random()-0.5)*10);
   }
 
-  const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#1e3a8a');
-  bg.addColorStop(0.5, '#0f172a');
-  bg.addColorStop(1, '#020617');
-  ctx.fillStyle = bg;
+  // 1. Karanlık Neon Arena Zemini
+  ctx.fillStyle = '#0b101b';
   ctx.fillRect(0, 0, W, H);
 
-  const roadLeft = 24;
-  const roadW = W - 48;
-  const roadTop = H * 0.16;
-  const roadBot = H * 0.82;
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.07)';
+  ctx.lineWidth = 1.5;
+  const grid = 48;
+  for(let x = 0; x < W; x += grid){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for(let y = 0; y < H; y += grid){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
 
-  ctx.fillStyle = '#1e293b';
-  ctx.beginPath(); ctx.roundRect(roadLeft, roadTop, roadW, roadBot - roadTop, 18); ctx.fill();
-  ctx.strokeStyle = '#334155';
-  ctx.lineWidth = 4;
-  ctx.stroke();
+  // 2. Oyuncu Hareketi
+  player.x += joy.dx * player.speed * dt;
+  player.y += joy.dy * player.speed * dt;
+  player.x = Math.max(28, Math.min(W - 28, player.x));
+  player.y = Math.max(70, Math.min(H - 28, player.y));
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-  ctx.setLineDash([18, 18]);
-  ctx.beginPath();
-  ctx.moveTo(W * 0.5, roadTop + 40);
-  ctx.lineTo(W * 0.5, roadBot - 40);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  const castleY = roadTop + 26;
-  ctx.fillStyle = '#d97706';
-  ctx.strokeStyle = '#fef08a';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.roundRect(W * 0.5 - 75, castleY - 26, 150, 52, 12);
-  ctx.fill(); ctx.stroke();
-
-  [-55, -20, 15, 50].forEach(bx => {
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(W * 0.5 + bx - 10, castleY - 36, 20, 12);
-  });
-
-  const hpRatio = Math.max(0, castle.hp / castle.maxHp);
-  ctx.fillStyle = '#0f172a';
-  ctx.beginPath(); ctx.roundRect(W * 0.5 - 60, castleY - 10, 120, 22, 7); ctx.fill();
-  ctx.fillStyle = hpRatio > 0.35 ? '#10b981' : '#ef4444';
-  ctx.beginPath(); ctx.roundRect(W * 0.5 - 58, castleY - 8, 116 * hpRatio, 18, 6); ctx.fill();
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '900 13px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(`🏰 ${Math.ceil(castle.hp)}`, W * 0.5, castleY + 6);
-
-  gates.forEach((g) => {
-    g.x += g.vx * dt;
-    if(g.x - g.w/2 < roadLeft + 6){ g.x = roadLeft + 6 + g.w/2; g.vx *= -1; }
-    if(g.x + g.w/2 > roadLeft + roadW - 6){ g.x = roadLeft + roadW - 6 - g.w/2; g.vx *= -1; }
-
-    const grad = ctx.createLinearGradient(g.x - g.w/2, 0, g.x + g.w/2, 0);
-    grad.addColorStop(0, 'rgba(37, 99, 235, 0.85)');
-    grad.addColorStop(0.5, 'rgba(56, 189, 248, 0.95)');
-    grad.addColorStop(1, 'rgba(37, 99, 235, 0.85)');
-    ctx.fillStyle = grad;
-    ctx.strokeStyle = '#bae6fd';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.roundRect(g.x - g.w/2, g.y - g.h/2, g.w, g.h, 10);
-    ctx.fill(); ctx.stroke();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '900 18px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(g.type === 'mul' ? `x${g.val}` : `+${g.val}`, g.x, g.y + 6);
-  });
-
-  for(let b = blockers.length - 1; b >= 0; b--){
-    const bl = blockers[b];
-    ctx.fillStyle = '#dc2626';
-    ctx.strokeStyle = '#fca5a5';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(bl.x - bl.w/2, bl.y - bl.h/2, bl.w, bl.h, 8); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.font = '800 13px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(`🧱 ${Math.ceil(bl.hp)}`, bl.x, bl.y + 5);
+  // 3. Düşman Doğurma
+  spawnTimer -= dt;
+  if(spawnTimer <= 0){
+    spawnTimer = Math.max(0.22, 0.95 - runTime * 0.012);
+    spawnEnemy(false);
+  }
+  bossTimer -= dt;
+  if(bossTimer <= 0){
+    bossTimer = 30;
+    spawnEnemy(true);
+    shake = 0.25;
   }
 
-  const launcherY = roadBot - 18;
-  if(isFiring && !levelWon){
-    fireCooldown -= dt;
-    const interval = Math.max(0.06, 0.22 - (st.rateLvl - 1) * 0.02);
-    if(fireCooldown <= 0){
-      fireCooldown = interval;
-      feverCharge += 6;
-      if(feverCharge >= 100){
-        feverCharge = 0;
-        spawnCat(launcherX, launcherY - 34, true);
-        playPop(320);
-        shakeTime = 0.15;
-      } else {
-        spawnCat(launcherX, launcherY - 28, false);
-        playPop(700 + Math.random()*200);
-      }
-    }
-  }
-
-  // Büyük Fırlatıcı Namlu
-  ctx.save();
-  ctx.translate(launcherX, launcherY);
-  ctx.fillStyle = feverCharge > 75 ? '#f59e0b' : '#3b82f6';
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.roundRect(-30, -28, 60, 44, 14); ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(-32, 20, 64, 7);
-  ctx.fillStyle = '#fbbf24';
-  ctx.fillRect(-31, 21, 62 * (feverCharge / 100), 5);
-  ctx.restore();
-
-  const catPower = 1 + (st.powLvl - 1) * 0.45;
-  const newClones = [];
-
-  for(let i = cats.length - 1; i >= 0; i--){
-    const c = cats[i];
-    c.x += c.vx * dt;
-    c.y += c.vy * dt;
-
-    if(c.x < roadLeft + 26){ c.x = roadLeft + 26; c.vx = Math.abs(c.vx); }
-    if(c.x > roadLeft + roadW - 26){ c.x = roadLeft + roadW - 26; c.vx = -Math.abs(c.vx); }
-
-    gates.forEach((g, gIdx) => {
-      if(!c.passed.has(gIdx) && Math.abs(c.y - g.y) < 22 && Math.abs(c.x - g.x) < g.w * 0.54){
-        c.passed.add(gIdx);
-        playPop(950);
-        const cloneCount = g.type === 'mul' ? (g.val - 1) : Math.min(20, g.val);
-        for(let k = 0; k < cloneCount; k++){
-          if(cats.length + newClones.length < 240){
-            const nc = {
-              x: c.x + (Math.random() * 34 - 17),
-              y: c.y + (Math.random() * 18 - 9),
-              vx: (Math.random() - 0.5) * 95,
-              vy: c.vy,
-              isGiant: c.isGiant,
-              passed: new Set(c.passed)
-            };
-            newClones.push(nc);
-          }
-        }
-      }
+  // 4. Otomatik Büyük Kedi Mermisi Ateşleme
+  player.fireTimer -= dt;
+  const interval = Math.max(0.14, 0.45 / build.fireRate);
+  if(player.fireTimer <= 0 && enemies.length > 0){
+    player.fireTimer = interval;
+    // En yakın düşmanı bul
+    let nearest = enemies[0], bestD = Infinity;
+    enemies.forEach(en => {
+      const d = Math.hypot(en.x - player.x, en.y - player.y);
+      if(d < bestD){ bestD = d; nearest = en; }
     });
 
-    let hitBlocker = false;
-    for(let b = blockers.length - 1; b >= 0; b--){
-      const bl = blockers[b];
-      if(Math.abs(c.y - bl.y) < 22 && Math.abs(c.x - bl.x) < bl.w * 0.54){
-        const dmg = c.isGiant ? catPower * 6 : catPower;
-        bl.hp -= dmg;
-        addBurst(c.x, c.y, '#fca5a5', 4);
-        if(bl.hp <= 0){
-          addBurst(bl.x, bl.y, '#ef4444', 18);
-          blockers.splice(b, 1);
-          shakeTime = 0.15;
+    const baseAng = Math.atan2(nearest.y - player.y, nearest.x - player.x);
+    const count = build.multiShot;
+    const spread = 0.22;
+    const bSpd = 380 + build.fireRate * 40;
+    const baseDmg = 10 + (perm.dmgLvl - 1) * 5 + build.giantBullet * 6;
+
+    for(let i = 0; i < count; i++){
+      const ang = baseAng + (i - (count - 1) / 2) * spread;
+      bullets.push({
+        x: player.x, y: player.y,
+        vx: Math.cos(ang) * bSpd,
+        vy: Math.sin(ang) * bSpd,
+        dmg: baseDmg,
+        bounces: build.bounce,
+        sz: 62 + build.giantBullet * 20, // BÜYÜK KEDİ MERMİSİ (62px -> 100px+)
+        splash: build.giantBullet > 0 ? (45 + build.giantBullet * 20) : 0,
+        hitList: new Set()
+      });
+    }
+    playSfx(620 + Math.random()*150);
+  }
+
+  // 5. Kristal (XP ve Altın) Toplama
+  for(let g = gems.length - 1; g >= 0; g--){
+    const gm = gems[g];
+    const dist = Math.hypot(player.x - gm.x, player.y - gm.y);
+    if(dist < 110){
+      gm.x += ((player.x - gm.x) / dist) * 340 * dt;
+      gm.y += ((player.y - gm.y) / dist) * 340 * dt;
+    }
+    if(dist < 24){
+      xp += gm.xp;
+      perm.gold += gm.gold;
+      gems.splice(g, 1);
+      if(xp >= maxXp){
+        xp -= maxXp;
+        level++;
+        maxXp = Math.floor(maxXp * 1.35);
+        playSfx(980, 'triangle');
+        openLevelUp();
+      }
+      continue;
+    }
+    ctx.fillStyle = gm.gold > 1 ? '#fbbf24' : '#38bdf8';
+    ctx.beginPath(); ctx.arc(gm.x, gm.y, gm.gold > 1 ? 7 : 5, 0, Math.PI*2); ctx.fill();
+  }
+
+  // 6. Kedi Mermileri Güncelle ve Çiz
+  for(let b = bullets.length - 1; b >= 0; b--){
+    const bl = bullets[b];
+    bl.x += bl.vx * dt;
+    bl.y += bl.vy * dt;
+
+    // Ekran kenarlarından sekme
+    if(bl.x < 20 || bl.x > W - 20){
+      if(bl.bounces > 0){ bl.vx *= -1; bl.bounces--; bl.hitList.clear(); }
+      else { bullets.splice(b, 1); continue; }
+    }
+    if(bl.y < 55 || bl.y > H - 20){
+      if(bl.bounces > 0){ bl.vy *= -1; bl.bounces--; bl.hitList.clear(); }
+      else { bullets.splice(b, 1); continue; }
+    }
+
+    // Düşmana çarpma
+    let destroyed = false;
+    for(let e = enemies.length - 1; e >= 0; e--){
+      const en = enemies[e];
+      if(!bl.hitList.has(en) && Math.hypot(bl.x - en.x, bl.y - en.y) < en.r + bl.sz * 0.35){
+        bl.hitList.add(en);
+        en.hp -= bl.dmg;
+        addBurst(en.x, en.y, '#fde047', 5);
+
+        // Alan patlaması (Mega Kedi varsa)
+        if(bl.splash > 0){
+          enemies.forEach(other => {
+            if(other !== en && Math.hypot(other.x - bl.x, other.y - bl.y) < bl.splash){
+              other.hp -= bl.dmg * 0.6;
+            }
+          });
+          addBurst(bl.x, bl.y, '#fb923c', 8);
         }
-        if(!c.isGiant){
-          cats.splice(i, 1);
-          hitBlocker = true;
+
+        if(bl.bounces > 0){
+          bl.bounces--;
+          bl.vx = -bl.vx + (Math.random()-0.5)*150;
+          bl.vy = -bl.vy + (Math.random()-0.5)*150;
+        } else {
+          bullets.splice(b, 1);
+          destroyed = true;
         }
         break;
       }
     }
-    if(hitBlocker) continue;
+    if(destroyed) continue;
 
-    if(c.y <= castleY + 32){
-      const dmg = c.isGiant ? catPower * 8 : catPower;
-      castle.hp -= dmg;
-      addBurst(c.x, castleY + 20, '#fde047', c.isGiant ? 16 : 5);
-      if(c.isGiant) shakeTime = 0.2;
-      cats.splice(i, 1);
-
-      if(castle.hp <= 0 && !levelWon){
-        castle.hp = 0;
-        levelWon = true;
-        shakeTime = 0.4;
-        addBurst(W * 0.5, castleY, '#fbbf24', 45);
-        const reward = Math.floor((80 + st.lvl * 45) * (1 + (st.goldLvl - 1) * 0.35));
-        st.gold += reward;
-        save();
-        document.getElementById('winReward').innerText = `+${reward} 🪙`;
-        document.getElementById('winModal').classList.add('open');
-        if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-      }
-      continue;
-    }
-
-    // BÜYÜTÜLMÜŞ KEDİ MERMİSİ BOYUTLARI (Normal: 64px, Dev Patron Kedi: 115px)
-    const sz = c.isGiant ? 115 : 64;
+    // Büyük Gözlüklü Kedi Mermisi Çizimi
     ctx.save();
-    ctx.translate(c.x, c.y);
-    ctx.rotate(Math.sin(now * 0.02 + i) * 0.15);
+    ctx.translate(bl.x, bl.y);
+    ctx.rotate(now * 0.015 + b);
     if(catReady){
       const r = catImg.width / catImg.height;
-      ctx.drawImage(catImg, -(sz*r)/2, -sz/2, sz*r, sz);
+      ctx.drawImage(catImg, -(bl.sz*r)/2, -bl.sz/2, bl.sz*r, bl.sz);
     } else {
-      ctx.fillStyle = c.isGiant ? '#fbbf24' : '#fff';
-      ctx.beginPath(); ctx.arc(0, 0, sz*0.35, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(0, 0, bl.sz*0.35, 0, Math.PI*2); ctx.fill();
     }
     ctx.restore();
   }
 
-  if(newClones.length > 0) cats.push(...newClones);
+  // 7. Etrafında Dönen Kalkan Kediler (Orbit Cats)
+  for(let o = 0; o < build.orbitCats; o++){
+    const ang = now * 0.0045 + (o * Math.PI * 2 / build.orbitCats);
+    const ox = player.x + Math.cos(ang) * 78;
+    const oy = player.y + Math.sin(ang) * 78;
 
+    enemies.forEach(en => {
+      if(Math.hypot(ox - en.x, oy - en.y) < en.r + 24){
+        en.hp -= (25 + perm.dmgLvl * 8) * dt * 5;
+        addBurst(en.x, en.y, '#38bdf8', 2);
+      }
+    });
+
+    ctx.save();
+    ctx.translate(ox, oy);
+    if(catReady){
+      const r = catImg.width / catImg.height;
+      const sz = 54;
+      ctx.drawImage(catImg, -(sz*r)/2, -sz/2, sz*r, sz);
+    } else {
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 8. Düşman Hareketi, Ölüm ve Oyuncu Hasarı
+  for(let e = enemies.length - 1; e >= 0; e--){
+    const en = enemies[e];
+    if(en.hp <= 0){
+      kills++;
+      addBurst(en.x, en.y, en.isBoss ? '#fbbf24' : '#f87171', en.isBoss ? 25 : 8);
+      gems.push({ x: en.x, y: en.y, xp: en.isBoss ? 40 : 6, gold: en.isBoss ? 25 : 1 });
+      if(en.isBoss) shake = 0.3;
+      enemies.splice(e, 1);
+      continue;
+    }
+
+    const ang = Math.atan2(player.y - en.y, player.x - en.x);
+    en.x += Math.cos(ang) * en.spd * dt;
+    en.y += Math.sin(ang) * en.spd * dt;
+
+    // Oyuncuya değme
+    if(Math.hypot(player.x - en.x, player.y - en.y) < en.r + 20){
+      player.hp -= (en.isBoss ? 35 : 18) * dt;
+      if(player.hp <= 0){
+        gameOver = true;
+        savePerm();
+        updateOverModal();
+        document.getElementById('overModal').classList.add('open');
+        return;
+      }
+    }
+
+    // Düşman Çizimi
+    ctx.font = `${en.isBoss ? 54 : 30}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(en.icon, en.x, en.y + 10);
+
+    if(en.isBoss){
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(en.x - 30, en.y - 36, 60, 7);
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(en.x - 29, en.y - 35, 58 * (en.hp / en.maxHp), 5);
+    }
+  }
+
+  // 9. Ana Kahraman Kedi (Ortada) ve Can Barı
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+  ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI*2); ctx.fill();
+
+  if(catReady){
+    const r = catImg.width / catImg.height;
+    const h = 76;
+    ctx.drawImage(catImg, -(h*r)/2, -h/2, h*r, h);
+  } else {
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI*2); ctx.fill();
+  }
+
+  // Can barı
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(-26, 40, 52, 7);
+  ctx.fillStyle = '#10b981'; ctx.fillRect(-25, 41, 50 * Math.max(0, player.hp / player.maxHp), 5);
+  ctx.restore();
+
+  // 10. Parçacıklar
   for(let p = particles.length - 1; p >= 0; p--){
     const pt = particles[p];
-    pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.a -= dt * 1.8;
+    pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.a -= dt * 2;
     if(pt.a <= 0){ particles.splice(p, 1); continue; }
     ctx.globalAlpha = pt.a;
     ctx.fillStyle = pt.color;
@@ -437,18 +503,11 @@ function loop(now){
   ctx.globalAlpha = 1;
   ctx.restore();
 
-  document.getElementById('lvlTxt').innerText = st.lvl;
-  document.getElementById('goldTxt').innerText = Math.floor(st.gold);
-  document.getElementById('lvRate').innerText = st.rateLvl;
-  document.getElementById('lvPow').innerText = st.powLvl;
-  document.getElementById('lvGold').innerText = st.goldLvl;
-  document.getElementById('cRate').innerText = rateCost() + ' 🪙';
-  document.getElementById('cPow').innerText = powCost() + ' 🪙';
-  document.getElementById('cGold').innerText = goldCost() + ' 🪙';
-
-  document.getElementById('btnRate').className = 'ubtn' + (st.gold >= rateCost() ? ' can' : '');
-  document.getElementById('btnPow').className = 'ubtn' + (st.gold >= powCost() ? ' can' : '');
-  document.getElementById('btnGold').className = 'ubtn' + (st.gold >= goldCost() ? ' can' : '');
+  // HUD Güncelle
+  document.getElementById('lvlTxt').innerText = level;
+  document.getElementById('killTxt').innerText = kills;
+  document.getElementById('goldTxt').innerText = perm.gold;
+  document.getElementById('xpFill').style.width = Math.min(100, (xp / maxXp) * 100) + '%';
 }
 requestAnimationFrame(loop);
 </script>
