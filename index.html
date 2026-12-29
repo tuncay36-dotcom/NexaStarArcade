@@ -875,7 +875,7 @@
     }
 
     async function buyRig(rigId) {
-      if ((user.miners || []).length >= 6) return showToast("All 6 field slots are full!");
+      if ((user.miners || []).length >= 12) return showToast("All 12 field slots are full!");
       const rig = RIG_CATALOG.find(function(r) { return r.id === rigId; });
       if (!rig) return;
       if ((user.balance || 0) < rig.cost) return showToast("Need " + rig.cost + " USDT!");
