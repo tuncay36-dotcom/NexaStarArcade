@@ -1171,6 +1171,18 @@
 
     init();
   })();
+  setInterval(() => {
+    const grid = document.querySelector(".rack-grid");
+    if (grid && grid.children.length >= 6 && grid.children.length < 12) {
+      for (let i = grid.children.length + 1; i <= 12; i++) {
+        const card = document.createElement("div");
+        card.className = "plot-card empty";
+        card.onclick = () => switchTab("shop");
+        card.innerHTML = `<div style="font-size:22px;color:#d6b88d;">+</div><div style="font-size:11px;color:#fde68a;font-weight:bold;text-align:center;">Slot #${i} Empty<br>Buy Equipment</div>`;
+        grid.appendChild(card);
+      }
+    }
+  }, 500);
 
   </script>
 </body>
