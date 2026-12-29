@@ -1143,7 +1143,35 @@
       if (name === "admin") loadAdmin();
     }
 
-    setTimeout(init, 300);
+      (async function startSafe() {
+    let tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+    if (!tgUser || !tgUser.id) {
+      for (let i = 0; i < 6; i++) {
+        await new Promise(r => setTimeout(r, 200));
+        tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+        if (tgUser && tgUser.id) break;
+      }
+    }
+
+    if (!tgUser || !tgUser.id) {
+      document.body.innerHTML = `
+        <div style="position:fixed; inset:0; z-index:999999; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#0b1120; color:#fff; font-family:sans-serif; text-align:center; padding:24px;">
+          <h2 style="margin-bottom:12px;">⚠️ Telegram Uygulaması Gerekli</h2>
+          <p style="color:#94a3b8; max-width:340px; margin-bottom:24px; line-height:1.5;">
+            Oyuna giriş yapmak ve kazanç sağlamak için lütfen bu uygulamayı Telegram üzerinden açın.
+          </p>
+          <a href="https://t.me" 
+             style="background:#2481cc; color:#fff; padding:14px 28px; border-radius:12px; text-decoration:none; font-weight:bold;">
+             Telegram'da Aç
+          </a>
+        </div>
+      `;
+      return;
+    }
+
+    init();
+  })();
+
   </script>
 </body>
 </html>
